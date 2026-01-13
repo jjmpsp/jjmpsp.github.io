@@ -1,0 +1,40 @@
+---
+const { currentTitle } = Astro.props;
+const getBreadcrumbs = (path) => {
+    const parts = path.split('/').filter(Boolean);
+    let crumbs = [{ title: 'Home', url: '/' }];
+    let currentPath = '';
+
+    parts.forEach((part, index) => {
+        currentPath += `/${part}`;
+        // Map common paths to titles usually
+        // For now, using part name capitalized as fallback
+        const title = part.charAt(0).toUpperCase() + part.slice(1);
+        crumbs.push({ title: title, url: currentPath });
+    });
+    
+    // Override last crumb title if provided
+    if (currentTitle && crumbs.length > 0) {
+        crumbs[crumbs.length - 1].title = currentTitle;
+    }
+    
+    return crumbs;
+};
+
+const breadcrumbs = getBreadcrumbs(Astro.url.pathname);
+---
+
+<nav class="breadcrumb top-breadcrumb py-4" aria-label="Breadcrumb">
+    <ol class="flex text-sm text-gray-500">
+        {breadcrumbs.map((crumb, index) => (
+            <li class="flex items-center">
+                 {index > 0 && <span class="mx-2 text-gray-400">/</span>}
+                 {index === breadcrumbs.length - 1 ? (
+                    <span class="text-gray-700 font-medium" aria-current="page">{crumb.title}</span>
+                 ) : (
+                    <a href={crumb.url} class="hover:text-primary transition-colors">{crumb.title}</a>
+                 )}
+            </li>
+        ))}
+    </ol>
+</nav>

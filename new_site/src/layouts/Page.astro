@@ -1,0 +1,16 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+
+const { frontmatter } = Astro.props;
+---
+
+<BaseLayout title={frontmatter.title} description={frontmatter.description}>
+    <div class="card bg-white p-8 rounded-lg shadow-sm">
+        <Breadcrumbs currentTitle={frontmatter.title} />
+        <h1 class="text-4xl font-bold font-brand text-primary mb-8">{frontmatter.title}</h1>
+        <div class="prose prose-lg max-w-none">
+            <slot />
+        </div>
+    </div>
+</BaseLayout>

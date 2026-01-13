@@ -1,0 +1,59 @@
+---
+import Navigation from '../components/Navigation.astro';
+import Footer from '../components/Footer.astro';
+import Sidebar from '../components/Sidebar.astro';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+import ScrollToTop from '../components/ScrollToTop.astro';
+
+const { title, description = "The personal website of Joel Murphy - Developer and Leader" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="h-full">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content={description} />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9259836823539954"
+     crossorigin="anonymous"></script>
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+        
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={Astro.url} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        
+        <!-- Twitter -->
+        <meta property="twitter:card" content="summary_large_image" />
+        <meta property="twitter:url" content={Astro.url} />
+        <meta property="twitter:title" content={title} />
+        <meta property="twitter:description" content={description} />
+        
+        <link rel="sitemap" href="/sitemap-index.xml" />
+	</head>
+	<body class="bg-gray-50 text-gray-900 font-sans antialiased text-base flex flex-col min-h-full">
+        <Navigation />
+        <main class="flex-grow container mx-auto px-4 py-8" id="site-container">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <aside class="w-full lg:w-1/3 side lg:order-first" id="side">
+                     <Sidebar />
+                </aside>
+                <article class="w-full lg:w-2/3 content" id="content">
+                    <slot />
+                </article>
+            </div>
+        </main>
+        <Footer />
+        <ScrollToTop />
+	</body>
+</html>

@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import PostPreview from '../../../../components/PostPreview.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  
+  // Generate all year/month combinations
+  const paths = [];
+  
+  posts.forEach(post => {
+      const year = post.data.date.getFullYear().toString();
+      const month = (post.data.date.getMonth() + 1).toString().padStart(2, '0');
+      
+      // Check if path already exists to dedupe
+      const exists = paths.find(p => p.params.year === year && p.params.month === month);
+      
+      if (!exists) {
+          paths.push({
+              params: { year, month },
+              props: { year, month } // Pass minimal props, filter in logic for safety/simplicity or pass filtered posts
+          });
+      }
+  });
+
+  return paths.map(path => {
+      const year = path.params.year;
+      const month = path.params.month;
+      const filteredPosts = posts.filter(post => {
+           const pYear = post.data.date.getFullYear().toString();
+           const pMonth = (post.data.date.getMonth() + 1).toString().padStart(2, '0');
+           return pYear === year && pMonth === month;
+      }).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+      
+      return {
+          params: { year, month },
+          props: { year, month, posts: filteredPosts }
+      };
+  });
+}
+
+const { year, month, posts } = Astro.props;
+const monthName = new Date(parseInt(year), parseInt(month) - 1).toLocaleString('default', { month: 'long' });
+---
+
+<BaseLayout title={`Archive for ${monthName} ${year} | Joel Murphy`}>
+    <div class="bg-white p-8 rounded-lg shadow-sm border border-gray-200">
+        <div class="mb-8 border-b border-gray-100 pb-4">
+             <span class="text-sm text-gray-500 uppercase tracking-widest">Archive</span>
+             <h1 class="text-3xl font-bold font-brand text-primary mt-1">{monthName} {year}</h1>
+        </div>
+        
+        <div class="space-y-8">
+            {posts.map((post) => (
+                <PostPreview post={post} />
+            ))}
+        </div>
+    </div>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort(
+	(a, b) => (b.data.date?.valueOf() || 0) - (a.data.date?.valueOf() || 0)
+);
+---
+
+<BaseLayout title="Work & Projects | Joel Murphy">
+    <div class="bg-white p-8 rounded-lg shadow-sm border border-gray-200">
+        <h1 class="text-4xl font-bold font-brand text-primary mb-8">Work & Projects</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {projects.map((project) => (
+                <article class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow bg-white">
+                    <a href={`/projects/${project.slug}/`} class="block h-full flex flex-col">
+                        {project.data.heroImage && (
+                            <img src={project.data.heroImage} alt="" class="w-full h-48 object-cover" />
+                        )}
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary">
+                                {project.data.title}
+                            </h2>
+                            <p class="text-gray-600 flex-grow line-clamp-3 mb-4">
+                                {project.data.description}
+                            </p>
+                            <span class="text-primary font-medium hover:underline">View Project &rarr;</span>
+                        </div>
+                    </a>
+                </article>
+            ))}
+        </div>
+    </div>
+</BaseLayout>

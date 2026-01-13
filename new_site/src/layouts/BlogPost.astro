@@ -1,0 +1,50 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Tags from '../components/Tags.astro';
+import SimilarPosts from '../components/SimilarPosts.astro';
+// ... props
+const { post } = Astro.props;
+const { title, description, date, updated, heroImage, tags, archived } = post.data;
+
+const formattedDate = date ? date.toLocaleDateString('en-GB', {
+	day: 'numeric',
+	month: 'short',
+	year: 'numeric',
+}) : '';
+---
+
+<BaseLayout title={title} description={description}>
+    <Breadcrumbs currentTitle={title} />
+	<article class="bg-white p-8 rounded-lg shadow-sm border border-gray-200">
+		<header class="mb-8">
+            {heroImage && <img src={heroImage} alt="" class="w-full h-auto rounded-lg mb-6" />}
+			<h1 class="text-4xl font-bold font-brand text-primary mb-2">{title}</h1>
+			<div class="text-gray-600 text-sm">
+				{date && <time datetime={date.toISOString()}>{formattedDate}</time>}
+				{updated && <span class="italic ml-2">(Updated: {updated.toLocaleDateString('en-GB')})</span>}
+			</div>
+			<Tags tags={tags} />
+		</header>
+		{(archived || (date && date.getFullYear() < 2019)) && (
+			<div class="mb-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded">
+				<div class="flex">
+					<div class="flex-shrink-0">
+						<svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+							<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+						</svg>
+					</div>
+					<div class="ml-3">
+						<p class="text-sm text-yellow-700">
+							<strong>Archived Content:</strong> This post is from {formattedDate}. It is now in an archived state and the information contained may no longer be relevant, but it has been left for archival purposes.
+						</p>
+					</div>
+				</div>
+			</div>
+		)}
+		<div class="prose prose-lg prose-slate max-w-none">
+			<slot />
+		</div>
+		<SimilarPosts currentPostId={post.id} currentTags={tags} />
+	</article>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import Tags from './Tags.astro';
+
+interface Props {
+	post: any; // Using any for simplicity with Content Collections types, but optimally explicit CollectionEntry<'blog'>
+}
+
+const { post } = Astro.props;
+---
+<article class="border-b border-gray-200 pb-8 last:border-0 hover:bg-gray-50 transition-colors p-4 rounded-lg -mx-4">
+    <a href={`/blog/${post.slug}/`} class="block group">
+        <header>
+            <h2 class="text-2xl font-bold text-gray-900 group-hover:text-primary mb-2">
+                {post.data.title}
+            </h2>
+            <time datetime={post.data.date.toISOString()} class="text-gray-500 text-sm mb-2 block">
+                {post.data.date.toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                })}
+            </time>
+        </header>
+        <p class="text-gray-700 mt-2 line-clamp-3">
+            {post.data.description}
+        </p>
+        <Tags tags={post.data.tags} />
+        <span class="inline-block mt-4 text-primary font-medium group-hover:underline">Read more &rarr;</span>
+    </a>
+</article>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+// import { getCollection } from 'astro:content';
+// const items = await getCollection('timeline');
+// Sort by date desc
+// items.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title="Tech Timeline | Joel Murphy">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-4xl font-bold font-brand text-primary mb-8">Tech Timeline</h1>
+        <div class="prose prose-lg">
+            <p>A chronological progression of technology and career.</p>
+            <!-- Timeline component placeholder -->
+             <div class="border-l-4 border-accent ml-4 pl-8 py-4 space-y-8">
+                {/* items.map(item => (
+                    <div class="relative">
+                        <div class="absolute -left-11 top-1 w-6 h-6 rounded-full bg-primary border-4 border-white"></div>
+                        <h3 class="text-xl font-bold">{item.data.title}</h3>
+                        <time class="block text-sm text-gray-500 mb-2">{item.data.date.toLocaleDateString()}</time>
+                        <p>{item.data.description}</p>
+                    </div>
+                )) */}
+                <p class="text-gray-500 italic">Timeline content coming soon...</p>
+             </div>
+        </div>
+    </div>
+</BaseLayout>

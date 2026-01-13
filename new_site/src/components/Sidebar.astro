@@ -1,0 +1,81 @@
+---
+import ArchiveList from './ArchiveList.astro';
+---
+
+<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200">
+    <div class="text-center">
+        <div class="profile-image-container mx-auto mb-4 w-3/4">
+             <a href="/">
+                <img src="/static/img/joel-murphy.jpg" alt="Picture of Joel Murphy" class="rounded-full border-4 border-gray-200/20 shadow-sm w-full h-auto hover:scale-105 transition-transform duration-300" />
+             </a>
+        </div>
+
+        <h4 class="font-brand text-xl mb-2 text-black font-normal">Joel Murphy</h4>
+        <div class="text-gray-600 mb-4">Senior Full Stack Developer</div>
+        
+        <a href="https://www.google.co.uk/maps/place/Cardiff,Wales" target="_blank" class="block text-center font-medium mb-4 text-gray-700 hover:text-black">
+             <span class="text-accent">📍</span> Cardiff, Wales, UK
+        </a>
+
+        <div class="flex justify-center space-x-2 mb-4">
+            <img src="/static/img/php.png" alt="PHP Icon" class="h-8 w-auto bg-white p-1 rounded border border-gray-100" />
+            <img src="/static/img/html.png" alt="HTML Icon" class="h-8 w-auto bg-white p-1 rounded border border-gray-100" />
+            <img src="/static/img/js.png" alt="JS Icon" class="h-8 w-auto bg-white p-1 rounded border border-gray-100" />
+            <img src="/static/img/css.png" alt="CSS Icon" class="h-8 w-auto bg-white p-1 rounded border border-gray-100" />
+        </div>
+
+        <a href="/about/technical-skills/" class="block w-full bg-primary text-white font-bold py-3 rounded-full hover:bg-primary-hover transition-colors mb-6">
+            See Joel's Full Skillset
+        </a>
+    </div>
+</div>
+
+<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200">
+    <h5 class="font-brand text-lg mb-4 text-black font-normal">💼 Current Job Role:</h5>
+    <div class="mb-4">
+        <img src="/static/img/nhs_wales.png" alt="NHS NWIS Logo" class="mx-auto" />
+    </div>
+    <p class="text-gray-600 text-sm">Proudly working at the NHS to enhance their I.T systems with the aim of improving health-care across Wales.</p>
+</div>
+
+<div class="mb-6">
+    <a href="/money-saving/" class="block hover:opacity-90 transition-opacity mb-4">
+        <img class="w-full rounded shadow-sm" src="/static/img/money-saving-tips-banner.png" alt="Money Saving Tips by Joel" />
+    </a>
+    <a href="/product-reviews/" class="block hover:opacity-90 transition-opacity">
+        <img class="w-full rounded shadow-sm" src="/static/img/product-reviews-banner.png" alt="Product Reviews by Joel" />
+    </a>
+</div>
+
+<ArchiveList />
+
+<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200">
+    <h5 class="font-brand text-lg mb-4 text-black font-normal">🖇️ Joel's Social Media profiles:</h5>
+    <p class="text-gray-600 mb-4 text-sm">Joel's social profiles elsewhere on the internet:</p>
+    
+    <div class="space-y-2">
+        <a href="https://github.com/jjmpsp" target="_blank" class="flex items-center text-gray-700 hover:text-primary">
+            <span class="w-6 mr-2 text-center">GH</span> <span class="border-b border-dashed border-gray-200 hover:border-gray-400">Github</span>
+        </a>
+        <a href="https://twitter.com/jjmpsp" target="_blank" class="flex items-center text-gray-700 hover:text-primary">
+            <span class="w-6 mr-2 text-center">X</span> <span class="border-b border-dashed border-gray-200 hover:border-gray-400">Twitter</span>
+        </a>
+        <a href="https://linkedin.com/in/joeljmurphy" target="_blank" class="flex items-center text-gray-700 hover:text-primary">
+             <span class="w-6 mr-2 text-center">LI</span> <span class="border-b border-dashed border-gray-200 hover:border-gray-400">LinkedIn</span>
+        </a>
+    </div>
+
+    <div class="mt-6 text-center">
+         <a href="https://stackoverflow.com/users/1007680/joel-murphy">
+            <img src="https://stackoverflow.com/users/flair/1007680.png" alt="Stack Overflow" class="mx-auto" />
+         </a>
+    </div>
+</div>
+
+<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200">
+    <h5 class="font-brand text-lg mb-4 text-black font-normal">✉ Get in touch:</h5>
+    <p class="text-gray-600 mb-4 text-sm">Got questions? Want to tell me something? Looking for advice?</p>
+    <a href="mailto:contact@joel-murphy.co.uk" class="block w-full text-center border-2 border-secondary text-secondary font-bold py-2 rounded hover:bg-secondary hover:text-white transition-colors">
+        Contact Joel
+    </a>
+</div>
