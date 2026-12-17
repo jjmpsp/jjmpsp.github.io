@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('resources', ({ data }) => !data.draft)).sort(
+	(a, b) => (b.data.date?.valueOf() || 0) - (a.data.date?.valueOf() || 0) || a.data.title.localeCompare(b.data.title)
+);
+---
+
+<BaseLayout pageType="CollectionPage" title="Resources | Joel Murphy" description="Templates and examples from Joel Murphy that you are welcome to use, including a UCAS personal statement.">
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs />
+		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Resources</h1>
+		<p class="text-gray-600 mb-8">Templates and examples you are welcome to use.</p>
+		<CardGrid items={items} basePath="/resources" linkText="Read more" />
+	</div>
+</BaseLayout>

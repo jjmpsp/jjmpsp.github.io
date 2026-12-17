@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { pageNode, ids } from '../utils/schema';
+
+const { frontmatter } = Astro.props;
+
+// About pages describe Joel, so they point at the Person node; legal pages are plain WebPages.
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const isAbout = Astro.url.pathname.startsWith('/about');
+const schema = pageNode(isAbout ? 'AboutPage' : 'WebPage', url, frontmatter.title, frontmatter.description,
+	isAbout ? { about: { '@id': ids.person }, mainEntity: { '@id': ids.person } } : {});
+---
+
+<BaseLayout title={`${frontmatter.title} | Joel Murphy`} description={frontmatter.description} image={frontmatter.heroImage} schema={schema}>
+    <div class="card bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+        <Breadcrumbs currentTitle={frontmatter.title} />
+        <h1 class="text-3xl sm:text-4xl font-brand text-primary mb-8">{frontmatter.title}</h1>
+        <div class="prose sm:prose-lg max-w-none prose-headings:font-brand prose-a:text-primary">
+            <slot />
+        </div>
+    </div>
+</BaseLayout>

@@ -1,0 +1,165 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-primary: #4a7a32; /* brand green, darkened from #5D9040 for 4.5:1 text contrast */
+  --color-primary-hover: #3b6427;
+  --color-primary-light: #9fce7f; /* brand green for text on the dark header and footer (6:1) */
+  --color-secondary: #2563c9; /* darkened from #2e83e6 for contrast */
+  --color-accent: #ee432e;
+  --color-dark: #343a40;
+  --color-highlight: orange;
+
+  --font-brand: 'Varela Round', sans-serif;
+  --font-body: 'Open Sans', sans-serif;
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* keep headings clear of the sticky header */
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+
+  body {
+    background-image: url("/static/img/subtle_dots_@2X.png");
+    background-color: #f9fafb;
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-brand);
+  }
+}
+/* Legacy Bootstrap classes still used inside migrated Markdown content
+   (image cards with captions, responsive images). */
+@layer components {
+  .prose .card {
+    @apply my-6 overflow-hidden rounded-lg border border-gray-200 bg-white;
+  }
+  .prose .card-img-top {
+    @apply m-0 block h-auto w-full;
+  }
+  .prose .card-body {
+    @apply px-4 py-3 text-sm text-gray-600;
+  }
+  .prose .card-body.bg-light,
+  .prose .bg-light {
+    @apply bg-gray-50;
+  }
+  .prose .img-fluid {
+    @apply h-auto max-w-full;
+  }
+}
+
+/* Screenshot galleries on project pages. Unlayered so they override the
+   typography plugin's figure and image margins. */
+.prose .gallery {
+  @apply my-6 grid gap-4 sm:grid-cols-2;
+}
+.prose .gallery.gallery-phone {
+  @apply max-w-lg grid-cols-2;
+}
+.prose .gallery figure,
+.prose figure.shot {
+  @apply m-0 overflow-hidden rounded-lg border border-gray-200 bg-white;
+}
+.prose figure.shot {
+  @apply my-6;
+}
+.prose .gallery a,
+.prose figure.shot a {
+  @apply block;
+}
+.prose .gallery img,
+.prose figure.shot img {
+  @apply m-0 block h-auto w-full;
+}
+.prose .gallery figcaption,
+.prose figure.shot figcaption {
+  @apply m-0 bg-gray-50 px-3 py-2 text-sm text-gray-600;
+}
+
+
+/* Event schedule embedded in the Cloud Native London 2019 post. */
+@layer components {
+  .prose #external .card {
+    @apply my-3;
+  }
+  .prose #external .card-divider {
+    @apply flex flex-wrap items-baseline gap-x-4 bg-gray-50 px-4 py-2;
+  }
+  .prose #external .special_event .card-divider {
+    @apply bg-primary/10;
+  }
+  .prose #external .card-divider .time {
+    @apply min-w-14 font-semibold text-primary;
+  }
+  .prose #external .card-divider .title {
+    @apply font-medium text-gray-900;
+  }
+  .prose #external .card-section {
+    @apply px-4 py-3 text-base;
+  }
+  .prose #external h1 {
+    @apply text-2xl;
+  }
+  .prose #external img {
+    @apply my-0;
+  }
+  .prose #external .tags {
+    @apply mt-1 flex flex-wrap gap-2;
+  }
+  .prose #external .tag {
+    @apply rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600;
+  }
+}
+
+/* Waving hand on the home page: waves twice on load, and again on hover. */
+@layer components {
+  .wave {
+    display: inline-block;
+    transform-origin: 70% 70%;
+    animation: wave 2.4s ease-in-out 0.4s 2;
+  }
+  h1:hover .wave {
+    animation: wave 2.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wave,
+    h1:hover .wave {
+      animation: none;
+    }
+  }
+}
+
+@keyframes wave {
+  0%   { transform: rotate(0deg); }
+  10%  { transform: rotate(14deg); }
+  20%  { transform: rotate(-8deg); }
+  30%  { transform: rotate(14deg); }
+  40%  { transform: rotate(-4deg); }
+  50%  { transform: rotate(10deg); }
+  60%, 100% { transform: rotate(0deg); }
+}
+
+/* Dark header and footer: a light focus ring, since the blue one is hard to see on dark grey. */
+.site-dark :focus-visible {
+  outline-color: var(--color-primary-light);
+}

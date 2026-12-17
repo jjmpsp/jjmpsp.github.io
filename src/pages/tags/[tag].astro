@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostPreview from '../../components/PostPreview.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { getTagGroups } from '../../utils/tags';
+import { pageUrl } from '../../utils/urls';
+
+export async function getStaticPaths() {
+	const groups = await getTagGroups();
+	return groups.map(({ slug, tag, posts }) => ({
+		params: { tag: slug },
+		props: { tag, posts },
+	}));
+}
+
+const { tag, posts } = Astro.props;
+const count = posts.length === 1 ? '1 post' : `${posts.length} posts`;
+const description = `${count} by Joel Murphy tagged ${tag}, including "${posts[0].data.title}". Notes and lessons from real projects.`;
+---
+
+<BaseLayout pageType="CollectionPage" title={`Posts tagged "${tag}" | Joel Murphy`} description={description}>
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs currentTitle={`Tag: ${tag}`} />
+		<div class="mb-8">
+			<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-2">
+				Posts tagged <span class="text-primary/80">"{tag}"</span>
+			</h1>
+			<p class="text-gray-600">
+				{posts.length} {posts.length === 1 ? 'post' : 'posts'} found
+			</p>
+		</div>
+
+		<div>
+			{posts.map((post) => (
+				<PostPreview post={post} />
+			))}
+		</div>
+
+		<div class="mt-8 pt-8 border-t border-gray-200">
+			<a href={pageUrl('/tags')} class="text-primary hover:underline">
+				← View all tags
+			</a>
+		</div>
+	</div>
+</BaseLayout>

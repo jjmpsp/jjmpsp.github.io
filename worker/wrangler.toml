@@ -1,0 +1,9 @@
+# Cloudflare Worker that receives the website's contact form and emails it on.
+# Deploy from this folder: npx wrangler deploy   (see worker/README.md)
+name = "joel-murphy-contact"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+FROM_EMAIL = "Website contact form <contact-form@joel-murphy.co.uk>"
+ALLOWED_ORIGINS = "https://joel-murphy.co.uk,https://www.joel-murphy.co.uk"

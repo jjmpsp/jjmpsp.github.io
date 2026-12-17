@@ -1,0 +1,66 @@
+---
+// A grid of cards linking to the entries of a content collection.
+import fs from 'node:fs';
+import path from 'node:path';
+import { pageUrl } from '../utils/urls';
+
+interface Item {
+	slug: string;
+	data: { title: string; description?: string | null; heroImage?: string | null };
+}
+
+interface Props {
+	items: Item[];
+	basePath: string; // e.g. "/projects"
+	linkText?: string;
+	/** Give every card an image: a thumbnail if one exists, otherwise a placeholder. */
+	images?: boolean;
+}
+
+const { items, basePath, linkText = 'Read more', images = false } = Astro.props;
+
+// Thumbnails live at /static/img/thumbs/<section>/<slug>.webp (800x450).
+function thumbnail(item: Item): string | undefined {
+	if (item.data.heroImage) return item.data.heroImage;
+	const file = `/static/img/thumbs${basePath}/${item.slug}.webp`;
+	return fs.existsSync(path.join(process.cwd(), 'public', file)) ? file : undefined;
+}
+
+// Placeholder icon, picked from the title.
+function placeholderIcon(title: string): string {
+	if (/windows phone|\bapp\b/i.test(title)) return '📱';
+	if (/windows ?8|windows/i.test(title)) return '💻';
+	if (/website|web/i.test(title)) return '🌐';
+	return '🛠️';
+}
+---
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+	{items.map((item) => {
+		const image = images ? thumbnail(item) : item.data.heroImage;
+		return (
+			<article class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow bg-white">
+				<a href={pageUrl(`${basePath}/${item.slug}`)} class="group h-full flex flex-col">
+					{image ? (
+						<div class="aspect-video overflow-hidden bg-gray-100 border-b border-gray-200">
+							<img src={image} alt="" width="800" height="450" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" />
+						</div>
+					) : images && (
+						<div class="aspect-video flex items-center justify-center bg-gradient-to-br from-primary/80 to-secondary/70 text-white border-b border-gray-200" aria-hidden="true">
+							<span class="text-6xl drop-shadow-sm group-hover:scale-110 transition-transform duration-300">{placeholderIcon(item.data.title)}</span>
+						</div>
+					)}
+					<div class="p-6 flex flex-col flex-grow">
+						<h2 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary">
+							{item.data.title}
+						</h2>
+						{item.data.description && (
+							<p class="text-gray-600 flex-grow line-clamp-3 mb-4">{item.data.description}</p>
+						)}
+						<span class="mt-auto text-primary font-medium group-hover:underline">{linkText} &rarr;</span>
+					</div>
+				</a>
+			</article>
+		);
+	})}
+</div>

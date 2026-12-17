@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+
+// Aggregate posts by Year-Month
+const archiveMap = new Map();
+
+posts.forEach((post) => {
+    const date = post.data.date;
+    const year = date.getFullYear();
+    const month = date.getMonth(); // 0-indexed
+    const key = `${year}-${month}`;
+    
+    if (archiveMap.has(key)) {
+        archiveMap.get(key).count++;
+    } else {
+        archiveMap.set(key, { year, month, count: 1 });
+    }
+});
+
+// Convert to array and sort by date descending
+const archives = Array.from(archiveMap.values()).sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    return b.month - a.month;
+});
+
+
+
+
+// Group by year so the list stays short.
+
+const archivesByYear = new Map();
+archives.forEach(item => {
+    if (!archivesByYear.has(item.year)) {
+        archivesByYear.set(item.year, []);
+    }
+    archivesByYear.get(item.year).push(item);
+});
+
+// Sort years descending
+const sortedYears = Array.from(archivesByYear.keys()).sort((a, b) => b - a);
+---
+
+<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200">
+    <h5 class="font-brand text-lg mb-4 text-black font-normal">📂 Archives</h5>
+    
+    <div class="space-y-4">
+        {sortedYears.map(year => (
+            <details class="group">
+                <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-gray-700 hover:text-primary">
+                    <span>{year}</span>
+                    <span class="transition group-open:rotate-180">
+                        <svg fill="none" height="16" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="16"><path d="M6 9l6 6 6-6"></path></svg>
+                    </span>
+                </summary>
+                <div class="mt-2 ml-2 space-y-1 border-l-2 border-gray-100 pl-2">
+                    {archivesByYear.get(year).map((item) => {
+                         const monthName = new Date(item.year, item.month).toLocaleString('en-GB', { month: 'long' });
+                         const monthSlug = (item.month + 1).toString().padStart(2, '0');
+                         return (
+                            <a href={`/blog/${item.year}/${monthSlug}.html`} class="block text-sm text-gray-500 hover:text-primary py-1">
+                                {monthName} <span class="text-gray-300">({item.count})</span>
+                            </a>
+                         );
+                    })}
+                </div>
+            </details>
+        ))}
+    </div>
+</div>

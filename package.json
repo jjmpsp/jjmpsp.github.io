@@ -1,40 +1,24 @@
 {
-  "name": "jjmpsp.github.io",
+  "name": "joel-murphy-co-uk",
+  "type": "module",
   "version": "1.0.0",
-  "description": "Personal website of Joel Murphy",
   "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "set JEKYLL_ENV=development && bundle exec jekyll serve --incremental && node_modules\\.bin\\webpack --watch ",
-    "build": "set JEKYLL_ENV=development && bundle exec jekyll build && node_modules\\.bin\\webpack"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check:seo": "node scripts/check-seo.mjs",
+    "og-image": "node scripts/make-og-image.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/jjmpsp/jjmpsp.github.io.git"
-  },
-  "keywords": [
-    "joel",
-    "murphy",
-    "website"
-  ],
-  "author": "Joel Murphy",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/jjmpsp/jjmpsp.github.io/issues"
-  },
-  "homepage": "https://github.com/jjmpsp/jjmpsp.github.io#readme",
-  "devDependencies": {
-    "@babel/core": "^7.5.5",
-    "@babel/preset-env": "^7.5.5",
-    "@fortawesome/fontawesome-free": "^5.10.1",
-    "babel-loader": "^8.0.6",
-    "bootstrap": "^4.3.1",
-    "css-loader": "^3.2.0",
-    "node-sass": "^4.12.0",
-    "sass-loader": "^7.2.0",
-    "style-loader": "^1.0.0",
-    "url-loader": "^2.1.0",
-    "webpack": "^4.39.2",
-    "webpack-cli": "^3.3.6"
+  "dependencies": {
+    "@astrojs/rss": "^4.0.14",
+    "@astrojs/sitemap": "^3.6.1",
+    "@fontsource/open-sans": "^5.3.1",
+    "@fontsource/varela-round": "^5.3.1",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "^5.16.9",
+    "tailwindcss": "^4.1.18"
   }
 }

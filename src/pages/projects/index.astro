@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { pageUrl } from "../../utils/urls";
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+	(a, b) => (b.data.date?.valueOf() || 0) - (a.data.date?.valueOf() || 0) || a.data.title.localeCompare(b.data.title)
+);
+---
+
+<BaseLayout pageType="CollectionPage" title="Work & Projects | Joel Murphy" description="Apps, websites and side projects I have built over the years.">
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs />
+		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Work &amp; Projects</h1>
+		<p class="text-gray-600 mb-8">Apps, websites and side projects I have built over the years. For client and employer work, see my <a href={pageUrl("/portfolio")} class="text-primary hover:underline">portfolio</a>.</p>
+		<CardGrid items={items} basePath="/projects" linkText="View project" images />
+	</div>
+</BaseLayout>

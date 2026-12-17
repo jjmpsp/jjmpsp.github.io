@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { getTrips, getGuides, placeName, regionName, coverImage } from '../../utils/travel';
+import { pageUrl } from '../../utils/urls';
+
+const trips = await getTrips();
+const guides = await getGuides();
+
+const regions = [...new Set(trips.map(regionName))].sort();
+---
+
+<BaseLayout pageType="CollectionPage" title="Travel | Joel Murphy" description="The countries and cities Joel Murphy has visited across Europe and Africa, with photos and notes from each trip.">
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs />
+		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Travel</h1>
+		<p class="text-gray-600 mb-8">
+			I love to travel. So far I have visited {trips.length} countries and cities. Here they are.
+		</p>
+
+		{regions.map((region) => (
+			<section class="mb-10">
+				<h2 class="text-2xl font-brand text-gray-900 mb-4">{region}</h2>
+				<ul class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+					{trips.filter((t) => regionName(t) === region).map((trip) => {
+						const image = coverImage(trip);
+						return (
+							<li>
+								<a href={pageUrl(`/travel/${trip.slug}`)} class="group block rounded-lg overflow-hidden border border-gray-200 hover:shadow-md transition-shadow">
+									{image ? (
+										<img src={image} alt="" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+									) : (
+										<div class="w-full h-28 flex items-center justify-center bg-gradient-to-br from-primary/80 to-secondary/70 text-white text-4xl" aria-hidden="true">✈</div>
+									)}
+									<span class="block px-3 py-2 font-medium text-gray-800 group-hover:text-primary">{placeName(trip)}</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</section>
+		))}
+
+		{guides.length > 0 && (
+			<section>
+				<h2 class="text-2xl font-brand text-gray-900 mb-4">Travel guides</h2>
+				<CardGrid items={guides} basePath="/travel" />
+			</section>
+		)}
+	</div>
+</BaseLayout>

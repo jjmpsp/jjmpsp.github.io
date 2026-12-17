@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BlogPost from '../../layouts/BlogPost.astro';
+import { placeName, coverImage } from '../../utils/travel';
+import { pageUrl } from '../../utils/urls';
+import { pageNode, abs, ids } from '../../utils/schema';
+
+export async function getStaticPaths() {
+	const items = await getCollection('travel', ({ data }) => !data.draft);
+	return items.map((item) => ({
+		params: { slug: item.slug },
+		props: { item },
+	}));
+}
+
+const { item } = Astro.props;
+const { Content } = await item.render();
+const isGuide = item.slug.startsWith('guides/');
+const place = placeName(item);
+const cover = coverImage(item);
+const photos = (item.data.images ?? []).filter((src) => src !== cover);
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const description = `Photos and notes from Joel Murphy's travels in ${place}: places visited, highlights and tips for your own trip.`;
+const schema = pageNode('WebPage', url, item.data.title, description, {
+	about: { '@type': 'Country', name: place },
+	author: { '@id': ids.person },
+	...(cover ? { primaryImageOfPage: { '@type': 'ImageObject', url: abs(cover) } } : {}),
+	...(item.data.images?.length ? { image: item.data.images.map(abs) } : {}),
+});
+---
+
+{isGuide ? (
+	<BlogPost post={item}>
+		<Content />
+	</BlogPost>
+) : (
+	<BaseLayout title={`${item.data.title} | Joel Murphy`} description={description} image={cover} imageAlt={`Photo of ${place}`} schema={schema}>
+		<article class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+			<Breadcrumbs currentTitle={place} />
+			{cover && <img src={cover} alt={`Photo of ${place}`} class="w-full max-h-96 object-cover rounded-lg mb-6" />}
+			<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-6">{item.data.title}</h1>
+
+			<div class="prose sm:prose-lg max-w-none">
+				<Content />
+			</div>
+
+			{photos.length > 0 && (
+				<section class="mt-8">
+					<h2 class="text-2xl font-brand text-gray-900 mb-4">Photos</h2>
+					<div class="columns-1 sm:columns-2 gap-4">
+						{photos.map((src) => (
+							<img src={src} alt={`Photo from ${place}`} class="w-full mb-4 rounded-lg break-inside-avoid" loading="lazy" />
+						))}
+					</div>
+				</section>
+			)}
+
+			<p class="mt-8 pt-6 border-t border-gray-200">
+				<a href={pageUrl('/travel')} class="text-primary hover:underline">← All the places I have visited</a>
+			</p>
+		</article>
+	</BaseLayout>
+)}

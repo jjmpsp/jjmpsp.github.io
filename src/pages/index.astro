@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TagCloud from '../components/TagCloud.astro';
+import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../utils/tags';
+import { getTrips } from '../utils/travel';
+import { pageUrl } from '../utils/urls';
+import { readingTime } from '../utils/reading-time';
+import { formatDate } from '../utils/dates';
+import { pageNode, ids } from '../utils/schema';
+import { SITE } from '../config/site';
+
+const posts = await getPublishedPosts();
+const latest = posts.slice(0, 3);
+const projects = await getCollection('projects', ({ data }) => !data.draft);
+const portfolio = await getCollection('portfolio', ({ data }) => !data.draft);
+const trips = await getTrips();
+
+const sections = [
+	{ title: 'Writing', href: '/blog.html', icon: '✍️', text: `${posts.length} posts on development, DevOps, leadership and learning.` },
+	{ title: 'Work & Projects', href: '/projects.html', icon: '🛠️', text: `${projects.length + portfolio.length} apps, websites and client projects.` },
+	{ title: 'Travel', href: '/travel.html', icon: '✈️', text: `${trips.length} countries and cities visited so far.` },
+	{ title: 'About me', href: '/about.html', icon: '👋', text: 'My background, skills and life outside of tech.' },
+];
+
+const fmt = formatDate;
+
+// The homepage is Joel's profile page: Google can show it as a ProfilePage rich result.
+const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.description, {
+	mainEntity: { '@id': ids.person },
+	about: { '@id': ids.person },
+});
+---
+
+<BaseLayout title={SITE.title} type="profile" schema={profile}>
+	<div class="space-y-8">
+		<section class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+			<h1 class="text-4xl sm:text-5xl font-brand text-primary mb-4">Hey, I'm Joel <span class="wave" aria-hidden="true">👋</span></h1>
+			<p class="text-xl text-gray-700 leading-relaxed mb-4">
+				Welcome to my corner of the internet. I'm a developer, leader, tinkerer, and lifelong learner who loves building things, leading teams, and solving complex problems.
+			</p>
+			<div class="prose sm:prose-lg max-w-none text-gray-700">
+				<p>
+					I created this site to <strong>document the things I've worked on and created</strong> over the years—from side projects and experiments to lessons learned from real-world challenges. Think of it as my digital workshop where I share what I'm building, what I'm learning, and what I've figured out along the way.
+				</p>
+				<blockquote>The best way to learn is to build, break things, and share what you've learned along the way.</blockquote>
+				<p>
+					Whether it's exploring new technologies, solving tricky technical problems, or just sharing thoughts on development and IT, I hope you'll find something useful here. If even one person learns something new or avoids a mistake I've already made, then this site has done its job.
+				</p>
+			</div>
+			<div class="flex flex-wrap gap-3 mt-6">
+				<a href="/blog.html" class="bg-primary text-white font-semibold px-6 py-3 rounded-full hover:bg-primary-hover transition-colors">Read my writing</a>
+				<a href="/projects.html" class="border-2 border-primary text-primary font-semibold px-6 py-2.5 rounded-full hover:bg-primary hover:text-white transition-colors">See my work</a>
+			</div>
+		</section>
+
+		<section aria-labelledby="latest-heading">
+			<div class="flex items-baseline justify-between mb-4">
+				<h2 id="latest-heading" class="text-2xl font-brand text-gray-900">Latest writing</h2>
+				<a href="/blog.html" class="text-primary font-semibold hover:underline">All posts →</a>
+			</div>
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+				{latest.map((post) => (
+					<article class="group relative flex flex-col bg-white p-5 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-primary/40 transition">
+						<p class="text-sm text-gray-500 mb-2">
+							<time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time> · {readingTime(post.body)} min read
+						</p>
+						<h3 class="font-bold text-lg text-gray-900 group-hover:text-primary leading-snug mb-2">
+							<a href={pageUrl(`/blog/${post.slug}`)} class="after:absolute after:inset-0">{post.data.title}</a>
+						</h3>
+						{post.data.description && <p class="text-gray-600 text-sm line-clamp-3">{post.data.description}</p>}
+					</article>
+				))}
+			</div>
+		</section>
+
+		<section aria-labelledby="explore-heading">
+			<h2 id="explore-heading" class="text-2xl font-brand text-gray-900 mb-4">Explore</h2>
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				{sections.map((s) => (
+					<a href={s.href} class="group flex gap-4 items-start bg-white p-5 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-primary/40 transition">
+						<span class="text-3xl" aria-hidden="true">{s.icon}</span>
+						<span>
+							<span class="block font-bold text-lg text-gray-900 group-hover:text-primary">{s.title}</span>
+							<span class="block text-gray-600 text-sm">{s.text}</span>
+						</span>
+					</a>
+				))}
+			</div>
+		</section>
+
+		<TagCloud />
+	</div>
+</BaseLayout>

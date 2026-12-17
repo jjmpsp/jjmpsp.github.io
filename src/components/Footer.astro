@@ -1,0 +1,24 @@
+---
+const today = new Date();
+const links = [
+	{ text: 'Search', href: '/search.html' },
+	{ text: 'Sitemap', href: '/sitemap.html' },
+	{ text: 'RSS', href: '/rss.xml' },
+	{ text: 'Cookie Policy', href: '/cookie-policy.html' },
+	{ text: 'Disclaimer', href: '/disclaimer.html' },
+	{ text: 'Credits', href: '/credits.html' },
+];
+---
+
+<footer class="site-dark bg-dark text-gray-300 mt-auto">
+	<div class="container mx-auto px-4 py-8 flex flex-col md:flex-row justify-between items-center gap-4">
+		<p class="text-sm text-gray-400">&copy; 2010–{today.getFullYear()} Joel Murphy. All rights reserved.</p>
+		<nav aria-label="Footer">
+			<ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+				{links.map((l) => (
+					<li><a href={l.href} class="text-sm text-gray-300 hover:text-primary-light transition-colors">{l.text}</a></li>
+				))}
+			</ul>
+		</nav>
+	</div>
+</footer>

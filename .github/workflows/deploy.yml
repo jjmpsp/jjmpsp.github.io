@@ -1,15 +1,22 @@
 name: Deploy to GitHub Pages
 
+# Source lives on `gh-pages`. GitHub Pages serves the built site from `master`
+# (Settings → Pages → Deploy from a branch → master / root), so this workflow
+# builds the Astro site and force-pushes the output to `master`.
 on:
   push:
-    branches: [ main ]
+    branches: [ gh-pages ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -18,21 +25,32 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
-          cache-dependency-path: 'new_site/package-lock.json'
 
-      - name: Install Dependencies
-        working-directory: new_site
+      - name: Install dependencies
         run: npm ci
 
       - name: Build
-        working-directory: new_site
         run: npm run build
+        env:
+          PUBLIC_ADS_MODE: live # real AdSense ads; any other build shows test banners
+          # Contact form Worker URL and optional Turnstile site key: repository variables
+          # (Settings > Secrets and variables > Actions > Variables). Unset = form in test mode.
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.CONTACT_ENDPOINT }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Check SEO tags, structured data and old URLs
+        run: npm run check:seo
+
+      - name: Deploy to master
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./new_site/dist
+          publish_dir: ./dist
+          publish_branch: master
           force_orphan: true
+          cname: joel-murphy.co.uk
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
+          commit_message: 'Deploy'

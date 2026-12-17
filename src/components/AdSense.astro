@@ -1,0 +1,46 @@
+---
+// One AdSense ad unit. Outside the live build it shows a labelled test banner
+// instead (see src/config/ads.ts).
+import { ADS_LIVE, ADSENSE_CLIENT, AD_SLOTS, type AdSlotName } from '../config/ads';
+
+interface Props {
+	slot: AdSlotName;
+	format?: 'auto' | 'fluid' | 'rectangle' | 'horizontal' | 'vertical';
+	layout?: string; // e.g. "in-article" for fluid in-article ads
+	class?: string;
+}
+
+const { slot, format = 'auto', layout, class: className = '' } = Astro.props;
+const slotId = AD_SLOTS[slot];
+---
+
+{ADS_LIVE ? (
+	slotId && (
+		<div class={`adsense-container text-center ${className}`}>
+			<span class="text-xs text-gray-400 uppercase tracking-widest block mb-2">Advertisement</span>
+			<ins
+				class="adsbygoogle"
+				style="display:block"
+				data-ad-client={ADSENSE_CLIENT}
+				data-ad-slot={slotId}
+				data-ad-format={format}
+				data-ad-layout={layout}
+				data-full-width-responsive="true"
+			></ins>
+			<script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+		</div>
+	)
+) : (
+	<div
+		class={`ad-test-banner flex flex-col items-center justify-center text-center gap-1 rounded-lg border-2 border-dashed border-amber-400 bg-amber-50 text-amber-800 px-4 py-6 ${className}`}
+		data-ad-slot-name={slot}
+		role="note"
+		aria-label="Test advertisement placeholder"
+	>
+		<span class="text-xs font-semibold uppercase tracking-widest">Test ad</span>
+		<span class="text-sm font-medium">Ad slot: <code>{slot}</code> · format: {format}</span>
+		<span class="text-xs text-amber-700">
+			{slotId ? `Ad unit ${slotId}` : 'No ad unit ID yet — auto ads only'} · real ads load in the live build
+		</span>
+	</div>
+)}

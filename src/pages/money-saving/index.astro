@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CardGrid from '../../components/CardGrid.astro';
+import { getCollection } from 'astro:content';
+
+const items = (await getCollection('money_savings', ({ data }) => !data.draft)).sort(
+	(a, b) => (b.data.date?.valueOf() || 0) - (a.data.date?.valueOf() || 0) || a.data.title.localeCompare(b.data.title)
+);
+---
+
+<BaseLayout pageType="CollectionPage" title="Money Saving Tips | Joel Murphy" description="Practical ways to save money that have worked for me.">
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs />
+		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Money Saving Tips</h1>
+		<p class="text-gray-600 mb-8">Practical ways to save money that have worked for me.</p>
+		<CardGrid items={items} basePath="/money-saving" linkText="Read more" />
+	</div>
+</BaseLayout>

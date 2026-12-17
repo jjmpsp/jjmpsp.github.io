@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { getSiteIndex } from '../utils/site-index';
+
+const entries = await getSiteIndex();
+---
+
+<BaseLayout noindex pageType="SearchResultsPage" title="Search | Joel Murphy" description="Search Joel Murphy's writing, projects, portfolio and travel pages on joel-murphy.co.uk.">
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs currentTitle="Search" />
+		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-6">Search</h1>
+
+		<form role="search" class="mb-8" action="/search.html" method="get">
+			<label for="search-input" class="sr-only">Search the site</label>
+			<input
+				id="search-input"
+				name="q"
+				type="search"
+				autocomplete="off"
+				placeholder="Search posts, projects, travel…"
+				class="w-full border border-gray-300 rounded-lg px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+			/>
+		</form>
+
+		<p id="search-status" class="text-gray-600 mb-4" aria-live="polite"></p>
+		<ol id="search-results" class="space-y-6"></ol>
+	</div>
+
+	<script id="search-index" type="application/json" is:inline set:html={JSON.stringify(entries).replace(/</g, String.fromCharCode(92) + "u003c")} />
+</BaseLayout>
+
+<script>
+	interface Entry { title: string; url: string; description: string; section: string; tags: string[]; date?: string; displayDate?: string }
+
+	const index: Entry[] = JSON.parse(document.getElementById('search-index')!.textContent!);
+	const input = document.getElementById('search-input') as HTMLInputElement;
+	const status = document.getElementById('search-status')!;
+	const results = document.getElementById('search-results')!;
+
+	function score(entry: Entry, words: string[]): number {
+		const title = entry.title.toLowerCase();
+		const tags = entry.tags.join(' ').toLowerCase();
+		const desc = entry.description.toLowerCase();
+		let total = 0;
+		for (const w of words) {
+			const s = (title.includes(w) ? 5 : 0) + (tags.includes(w) ? 3 : 0) + (desc.includes(w) ? 1 : 0);
+			if (s === 0) return 0; // every word must match somewhere
+			total += s;
+		}
+		return total;
+	}
+
+	function render(query: string) {
+		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+		results.replaceChildren();
+		if (!words.length) {
+			status.textContent = `Search ${index.length} pages.`;
+			return;
+		}
+		const hits = index
+			.map((e) => ({ e, s: score(e, words) }))
+			.filter((h) => h.s > 0)
+			.sort((a, b) => b.s - a.s || (b.e.date ?? '').localeCompare(a.e.date ?? ''));
+		status.textContent = `${hits.length} ${hits.length === 1 ? 'result' : 'results'} for “${query}”`;
+		for (const { e } of hits.slice(0, 50)) {
+			const li = document.createElement('li');
+			const a = document.createElement('a');
+			a.href = e.url;
+			a.textContent = e.title;
+			a.className = 'text-xl font-bold text-gray-900 hover:text-primary';
+			const meta = document.createElement('div');
+			meta.className = 'text-sm text-gray-500';
+			meta.textContent = [e.section, e.displayDate].filter(Boolean).join(' · ');
+			const p = document.createElement('p');
+			p.className = 'text-gray-700';
+			p.textContent = e.description;
+			li.append(a, meta, p);
+			results.append(li);
+		}
+	}
+
+	const initial = new URLSearchParams(location.search).get('q') ?? '';
+	input.value = initial;
+	render(initial);
+	input.addEventListener('input', () => {
+		const q = input.value.trim();
+		history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+		render(q);
+	});
+</script>

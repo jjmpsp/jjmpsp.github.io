@@ -1,0 +1,83 @@
+---
+import { pageUrl } from '../utils/urls';
+
+interface Props {
+	currentTitle?: string;
+}
+
+const { currentTitle } = Astro.props;
+
+// Sections that have their own index page, and the name to show for them.
+const sections: Record<string, string> = {
+	'/about': 'About',
+	'/blog': 'Writing',
+	'/projects': 'Work',
+	'/portfolio': 'Portfolio',
+	'/travel': 'Travel',
+	'/tags': 'Tags',
+	'/money-saving': 'Money Saving',
+	'/product-reviews': 'Product Reviews',
+	'/resources': 'Resources',
+};
+
+const titleCase = (s: string) =>
+	s.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+const parts = Astro.url.pathname.replace(/\.html$/, '').split('/').filter(Boolean);
+const crumbs: { title: string; url?: string }[] = [{ title: 'Home', url: '/' }];
+
+let path = '';
+parts.forEach((part, index) => {
+	path += `/${part}`;
+	const isLast = index === parts.length - 1;
+	if (isLast) {
+		crumbs.push({ title: currentTitle ?? sections[path] ?? titleCase(part) });
+	} else {
+		// Only link levels that have a page; others (e.g. /travel/europe) are plain text.
+		crumbs.push({ title: sections[path] ?? titleCase(part), url: sections[path] ? pageUrl(path) : undefined });
+	}
+});
+
+// Structured data so search engines can show the trail in results.
+const jsonLd = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	// Google needs an `item` URL on every crumb, so levels without a page (e.g. "Europe") are left out.
+	itemListElement: crumbs
+		.map((c, i) => ({ name: c.title, url: i === crumbs.length - 1 ? Astro.url.pathname : c.url }))
+		.filter((c) => c.url)
+		.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.url!, Astro.site).href })),
+});
+---
+
+<nav class="breadcrumb mb-6 pb-4 border-b border-gray-100" aria-label="Breadcrumb">
+	<ol class="flex flex-wrap items-center gap-y-1 text-sm text-gray-600">
+		{crumbs.map((crumb, index) => {
+			const isLast = index === crumbs.length - 1;
+			return (
+				<li class={`flex items-center min-w-0 ${isLast ? 'flex-1' : ''}`}>
+					{index > 0 && (
+						<svg class="mx-1.5 h-4 w-4 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+							<path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.17 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+						</svg>
+					)}
+					{isLast ? (
+						<span class="truncate font-semibold text-gray-900" aria-current="page" title={crumb.title}>{crumb.title}</span>
+					) : index === 0 ? (
+						<a href={crumb.url} class="flex items-center gap-1 rounded px-1 -mx-1 hover:text-primary hover:bg-primary/5 transition-colors">
+							<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+								<path fill-rule="evenodd" d="M9.29 2.29a1 1 0 011.42 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-3v-4H8v4H5a1 1 0 01-1-1v-6H3a1 1 0 01-.7-1.71l7-7z" clip-rule="evenodd" />
+							</svg>
+							<span class="sr-only sm:not-sr-only">{crumb.title}</span>
+						</a>
+					) : crumb.url ? (
+						<a href={crumb.url} class="whitespace-nowrap rounded px-1 -mx-1 hover:text-primary hover:bg-primary/5 transition-colors">{crumb.title}</a>
+					) : (
+						<span class="whitespace-nowrap text-gray-500">{crumb.title}</span>
+					)}
+				</li>
+			);
+		})}
+	</ol>
+</nav>
+<script type="application/ld+json" set:html={jsonLd} />
