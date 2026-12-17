@@ -1,5 +1,5 @@
 ---
-title: Joel's Travels in Israel
+title: "Joel's Travels in Israel, Asia"
 featuredImage: israel.jpg
 tags:
   - Israel

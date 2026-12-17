@@ -109,6 +109,7 @@ export default defineConfig({
     "/tutorials": "/blog.html",
     "/travel-guides": "/travel.html",
     "/money-saving-guides": "/money-saving.html",
+    "/travel/europe/israel": "/travel/asia/israel.html",
     "/money-saving-guides/how-to-find-products-cheap-on-amazon": "/money-saving/how-to-find-products-cheap-on-amazon.html",
     "/money-saving-guides/making-the-most-out-of-student-discounts": "/money-saving/making-the-most-out-of-student-discounts.html",
     // The travel guides are drafts in this version of the site, so send their readers to the travel page.

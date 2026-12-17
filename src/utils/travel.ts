@@ -17,13 +17,14 @@ export async function getGuides() {
 
 /** "Joel's Travels in Croatia, Europe" -> "Croatia". */
 export function placeName(trip: Trip): string {
-	return trip.data.title.replace(/^Joel's Travels in /, '').replace(/, (Europe|Africa|South Africa)$/, '');
+	return trip.data.title
+		.replace(/^Joel's Travels in (the )?/, '')
+		.replace(/, (Europe|Africa|South Africa|Asia|North America)$/, '');
 }
 
-/** "europe/croatia" -> "Europe" */
+/** "europe/croatia" -> "Europe", "north-america/canada" -> "North America" */
 export function regionName(trip: Trip): string {
-	const region = trip.id.split('/')[0];
-	return region.charAt(0).toUpperCase() + region.slice(1);
+	return trip.id.split('/')[0].split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
 /** The image to show for a trip: its featured image if the file exists, else its first photo. */
