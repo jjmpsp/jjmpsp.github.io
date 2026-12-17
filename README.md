@@ -71,10 +71,17 @@ Ads are set up in `src/config/ads.ts`. They are only live when the site is built
 a local `npm run build`) the AdSense script is not loaded and each ad slot shows a yellow
 "Test ad" banner instead.
 
-In the live build the AdSense script enables auto ads on every page. Three fixed slots are also
-placed: `sidebar`, `inArticle` (after each post) and `blogListing` (in the blog list). They show
-ads once you paste ad unit IDs from AdSense into `AD_SLOTS`; a slot without an ID renders nothing
-live. To add another, use `<AdSense slot="…" />` from `src/components/AdSense.astro`.
+In the live build the AdSense script enables auto ads on every page that allows ads. Fixed placements:
+`sidebar` (below the profile and role boxes), `sidebarSticky` (desktop only), `midArticle` (moved into
+the middle of posts over 700 words), `inArticle` (end of every post), `listing` (blog and tag lists) and
+`travel` (travel pages with 150+ words). Each shows once it has an ad unit ID in `AD_SLOTS`; `default`
+fills any placement left empty, so one responsive display unit switches them all on.
+
+AdSense policy rules followed here: no ads on the 404, search, contact, sitemap or tag index pages
+(`ads={false}` on `BaseLayout`); ads are labelled "Advertisement" and kept away from buttons and the
+pagination; `public/ads.txt` names the publisher ID; the cookie policy has the required Google
+advertising disclosure. Consent for UK/EEA visitors comes from Google's own consent message, which is
+switched on in AdSense (Privacy & messaging), not in this code.
 
 To see the live markup locally: `$env:PUBLIC_ADS_MODE="live"; npm run build` (PowerShell).
 

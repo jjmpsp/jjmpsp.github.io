@@ -27,7 +27,7 @@ const regions = [...new Set(trips.map(regionName))].sort();
 						const image = coverImage(trip);
 						return (
 							<li>
-								<a href={pageUrl(`/travel/${trip.slug}`)} class="group block rounded-lg overflow-hidden border border-gray-200 hover:shadow-md transition-shadow">
+								<a href={pageUrl(`/travel/${trip.id}`)} class="group block rounded-lg overflow-hidden border border-gray-200 hover:shadow-md transition-shadow">
 									{image ? (
 										<img src={image} alt="" class="w-full h-28 object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
 									) : (

@@ -6,7 +6,7 @@ import { getSiteIndex } from '../utils/site-index';
 const entries = await getSiteIndex();
 ---
 
-<BaseLayout noindex pageType="SearchResultsPage" title="Search | Joel Murphy" description="Search Joel Murphy's writing, projects, portfolio and travel pages on joel-murphy.co.uk.">
+<BaseLayout noindex ads={false} pageType="SearchResultsPage" title="Search | Joel Murphy" description="Search Joel Murphy's writing, projects, portfolio and travel pages on joel-murphy.co.uk.">
 	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs currentTitle="Search" />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-6">Search</h1>

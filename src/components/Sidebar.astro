@@ -3,6 +3,7 @@ import ArchiveList from './ArchiveList.astro';
 import AdSense from './AdSense.astro';
 import { socials } from '../data/socials';
 
+const { ads = true } = Astro.props as { ads?: boolean };
 const { pathname } = Astro.url;
 // The archive list is only useful while browsing writing.
 const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags');
@@ -33,8 +34,6 @@ const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags')
 		</div>
 	</section>
 
-	<AdSense slot="sidebar" format="rectangle" />
-
 	{showArchive && <ArchiveList />}
 
 	<section class="card bg-white p-6 shadow-sm rounded-lg border border-gray-200">
@@ -42,6 +41,9 @@ const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags')
 		<img src="/static/img/nhs_wales.png" alt="NHS Wales Informatics Service" class="mx-auto mb-3 max-h-20 w-auto" loading="lazy" />
 		<p class="text-gray-600 text-sm">Proudly working at the NHS to enhance their I.T systems with the aim of improving health-care across Wales.</p>
 	</section>
+
+	<!-- Kept away from the profile buttons above so nobody clicks an ad by mistake. -->
+	{ads && <AdSense slot="sidebar" format="rectangle" />}
 
 	<nav class="grid grid-cols-2 lg:grid-cols-1 gap-4" aria-label="More from Joel">
 		<a href="/money-saving.html" class="block rounded-lg overflow-hidden shadow-sm hover:opacity-90 transition-opacity">
@@ -51,4 +53,11 @@ const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags')
 			<img class="w-full" src="/static/img/product-reviews-banner.png" alt="Product Reviews by Joel" loading="lazy" />
 		</a>
 	</nav>
+
+	<!-- A second unit that stays in view on desktop; hidden on phones, where the sidebar comes after the content. -->
+	{ads && (
+		<div class="hidden lg:block lg:sticky lg:top-6">
+			<AdSense slot="sidebarSticky" format="vertical" />
+		</div>
+	)}
 </div>

@@ -13,7 +13,7 @@ export async function GET(context) {
             title: post.data.title,
             pubDate: post.data.date || new Date(),
             description: post.data.description || '',
-            link: `/blog/${post.slug}.html`,
+            link: `/blog/${post.id}.html`,
         })),
         customData: `<language>en-gb</language>`,
     });

@@ -68,8 +68,13 @@ function legacyRedirects() {
 export default defineConfig({
   site: SITE,
 
+  // Astro 7 changed the default to 'jsx', which drops the spaces between inline elements.
+  compressHTML: true,
+
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    // Vite 8 minifies CSS with Lightning CSS; keep the prefixes these browsers still need.
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] },
   },
 
   integrations: [

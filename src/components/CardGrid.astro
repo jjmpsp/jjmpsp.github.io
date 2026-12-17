@@ -22,7 +22,7 @@ const { items, basePath, linkText = 'Read more', images = false } = Astro.props;
 // Thumbnails live at /static/img/thumbs/<section>/<slug>.webp (800x450).
 function thumbnail(item: Item): string | undefined {
 	if (item.data.heroImage) return item.data.heroImage;
-	const file = `/static/img/thumbs${basePath}/${item.slug}.webp`;
+	const file = `/static/img/thumbs${basePath}/${item.id}.webp`;
 	return fs.existsSync(path.join(process.cwd(), 'public', file)) ? file : undefined;
 }
 
@@ -40,7 +40,7 @@ function placeholderIcon(title: string): string {
 		const image = images ? thumbnail(item) : item.data.heroImage;
 		return (
 			<article class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow bg-white">
-				<a href={pageUrl(`${basePath}/${item.slug}`)} class="group h-full flex flex-col">
+				<a href={pageUrl(`${basePath}/${item.id}`)} class="group h-full flex flex-col">
 					{image ? (
 						<div class="aspect-video overflow-hidden bg-gray-100 border-b border-gray-200">
 							<img src={image} alt="" width="800" height="450" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" />

@@ -1,17 +1,19 @@
 ---
 // One AdSense ad unit. Outside the live build it shows a labelled test banner
 // instead (see src/config/ads.ts).
-import { ADS_LIVE, ADSENSE_CLIENT, AD_SLOTS, type AdSlotName } from '../config/ads';
+import { ADS_LIVE, ADSENSE_CLIENT, adSlotId, type AdSlotName } from '../config/ads';
 
 interface Props {
 	slot: AdSlotName;
 	format?: 'auto' | 'fluid' | 'rectangle' | 'horizontal' | 'vertical';
 	layout?: string; // e.g. "in-article" for fluid in-article ads
 	class?: string;
+	/** Don't request the ad yet: a script moves it into place first and requests it then. */
+	deferred?: boolean;
 }
 
-const { slot, format = 'auto', layout, class: className = '' } = Astro.props;
-const slotId = AD_SLOTS[slot];
+const { slot, format = 'auto', layout, class: className = '', deferred = false } = Astro.props;
+const slotId = adSlotId(slot);
 ---
 
 {ADS_LIVE ? (
@@ -27,7 +29,7 @@ const slotId = AD_SLOTS[slot];
 				data-ad-layout={layout}
 				data-full-width-responsive="true"
 			></ins>
-			<script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+			{!deferred && <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>}
 		</div>
 	)
 ) : (

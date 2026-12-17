@@ -28,6 +28,8 @@ interface Props {
 	section?: string;
 	/** Keep the page out of search results (404, redirects, search results). */
 	noindex?: boolean;
+	/** Show ads on this page. Off for pages AdSense doesn't allow ads on (see src/config/ads.ts). */
+	ads?: boolean;
 	/** schema.org type for the page when no `schema` is given: CollectionPage, ContactPage, ... */
 	pageType?: string;
 	/** Page-specific schema.org nodes. Without one, the page is described by `pageType`. */
@@ -45,11 +47,13 @@ const {
 	tags = [],
 	section,
 	noindex = false,
+	ads = true,
 	pageType = 'WebPage',
 	schema,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Astro 7 reports the homepage as /index.html; its canonical address is /.
+const canonical = new URL(Astro.url.pathname.replace(/(^|\/)index\.html$/, '$1'), Astro.site).href;
 const isDefaultImage = !image;
 const ogImage = abs(image || SITE.image.src);
 const ogImageAlt = isDefaultImage ? SITE.image.alt : imageAlt ?? title;
@@ -75,7 +79,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
 		<link rel="manifest" href="/site.webmanifest" />
 		<meta name="msapplication-config" content="/browserconfig.xml" />
 		<!-- Google AdSense (auto ads + ad units). Only loaded in the live build: see src/config/ads.ts -->
-		{ADS_LIVE && (
+		{ADS_LIVE && ads && (
 			<script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>
 		)}
 		<meta name="generator" content={Astro.generator} />
@@ -124,7 +128,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
                     <slot />
                 </div>
                 <aside class="w-full lg:w-64 lg:shrink-0 side lg:order-first" id="side" aria-label="About Joel and more">
-                     <Sidebar />
+                     <Sidebar ads={ads} />
                 </aside>
             </div>
         </main>

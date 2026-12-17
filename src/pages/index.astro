@@ -66,7 +66,7 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 							<time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time> · {readingTime(post.body)} min read
 						</p>
 						<h3 class="font-bold text-lg text-gray-900 group-hover:text-primary leading-snug mb-2">
-							<a href={pageUrl(`/blog/${post.slug}`)} class="after:absolute after:inset-0">{post.data.title}</a>
+							<a href={pageUrl(`/blog/${post.id}`)} class="after:absolute after:inset-0">{post.data.title}</a>
 						</h3>
 						{post.data.description && <p class="text-gray-600 text-sm line-clamp-3">{post.data.description}</p>}
 					</article>

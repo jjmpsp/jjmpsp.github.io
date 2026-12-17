@@ -22,7 +22,7 @@ export function placeName(trip: Trip): string {
 
 /** "europe/croatia" -> "Europe" */
 export function regionName(trip: Trip): string {
-	const region = trip.slug.split('/')[0];
+	const region = trip.id.split('/')[0];
 	return region.charAt(0).toUpperCase() + region.slice(1);
 }
 

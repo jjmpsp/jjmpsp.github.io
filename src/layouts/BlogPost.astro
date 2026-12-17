@@ -117,18 +117,41 @@ const schema = articleNode({
 			<slot />
 		</div>
 
+		{words >= 700 && (
+			<div id="mid-article-ad" hidden>
+				<AdSense slot="midArticle" format="fluid" layout="in-article" class="my-8 not-prose" deferred />
+			</div>
+			<script is:inline>
+				// Move the ad to the middle of the post, just before a heading or paragraph, then request it.
+				(() => {
+					const box = document.getElementById('mid-article-ad');
+					const prose = box && box.previousElementSibling;
+					if (!prose) return;
+					const blocks = [...prose.children].filter((el) => /^(P|H2|H3|UL|OL|PRE|BLOCKQUOTE|FIGURE|TABLE)$/.test(el.tagName));
+					if (blocks.length < 8) return box.remove();
+					const middle = Math.floor(blocks.length / 2);
+					const target = blocks.slice(middle - 1, middle + 3).find((el) => el.tagName === 'H2' || el.tagName === 'H3')
+						|| blocks.slice(middle).find((el) => el.tagName === 'P');
+					if (!target) return box.remove();
+					target.before(box);
+					box.hidden = false;
+					if (box.querySelector('ins.adsbygoogle')) (window.adsbygoogle = window.adsbygoogle || []).push({});
+				})();
+			</script>
+		)}
+
 		<AdSense slot="inArticle" format="fluid" layout="in-article" class="mt-10" />
 
 		{(older || newer) && (
 			<nav class="mt-10 pt-8 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="More posts">
 				{older ? (
-					<a href={pageUrl(`/blog/${older.slug}`)} class="group block p-4 rounded-lg border border-gray-200 hover:border-primary/40 hover:bg-gray-50 transition">
+					<a href={pageUrl(`/blog/${older.id}`)} class="group block p-4 rounded-lg border border-gray-200 hover:border-primary/40 hover:bg-gray-50 transition">
 						<span class="block text-sm text-gray-500">← Previous post</span>
 						<span class="block font-semibold text-gray-900 group-hover:text-primary">{older.data.title}</span>
 					</a>
 				) : <span />}
 				{newer && (
-					<a href={pageUrl(`/blog/${newer.slug}`)} class="group block p-4 rounded-lg border border-gray-200 hover:border-primary/40 hover:bg-gray-50 transition sm:text-right">
+					<a href={pageUrl(`/blog/${newer.id}`)} class="group block p-4 rounded-lg border border-gray-200 hover:border-primary/40 hover:bg-gray-50 transition sm:text-right">
 						<span class="block text-sm text-gray-500">Next post →</span>
 						<span class="block font-semibold text-gray-900 group-hover:text-primary">{newer.data.title}</span>
 					</a>

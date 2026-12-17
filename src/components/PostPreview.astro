@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const url = pageUrl(`/blog/${post.slug}`);
+const url = pageUrl(`/blog/${post.id}`);
 const tags = (post.data.tags ?? []).slice(0, 4);
 ---
 <!-- The title link stretches over the whole card; tag links sit above it. -->

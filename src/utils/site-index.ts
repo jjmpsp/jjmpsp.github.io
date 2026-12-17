@@ -28,7 +28,7 @@ export async function getSiteIndex(): Promise<IndexEntry[]> {
 
 	const entries: IndexEntry[] = (await getPublishedPosts()).map((post) => ({
 		title: post.data.title,
-		url: pageUrl(`/blog/${post.slug}`),
+		url: pageUrl(`/blog/${post.id}`),
 		description: post.data.description ?? '',
 		section: 'Writing',
 		tags: post.data.tags ?? [],
@@ -42,7 +42,7 @@ export async function getSiteIndex(): Promise<IndexEntry[]> {
 		for (const item of items) {
 			entries.push({
 				title: item.data.title,
-				url: pageUrl(`${base}/${item.slug}`),
+				url: pageUrl(`${base}/${item.id}`),
 				description: item.data.description ?? '',
 				section,
 				tags: item.data.tags ?? [],

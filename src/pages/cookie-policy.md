@@ -48,15 +48,12 @@ This is the Cookie Policy for Joel Murphy's personal website, accessible at [htt
 
 <ul>
 <li>
-<p>This site uses Google Analytics which is one of the most widespread and trusted analytics solution on the web for helping us to understand how you use the site and identify ways that we can improve your experience on this website. These cookies may track things such as how long you spend on the site and the pages that you visit so we can continue to produce engaging content.</p>
-<p>For more information on Google Analytics cookies, see the official Google Analytics page.</p>
-</li>
-<li>
 <p>From time-to-time, we test new features and make subtle changes to the way that the site is delivered to you, the visitor. When we are testing new features, cookies may be used to ensure that you receive a consistent experience on the site, whilst ensuring we understand which optimisations our users appreciate the most.</p>
 </li>
-<li>
-<p>The Google AdSense service we use to serve advertising uses a DoubleClick cookie to serve more relevant ads across the web and limit the number of times that a given ad is shown to you.</p>
-<p>For more information on Google AdSense see the official Google AdSense privacy FAQ.</p>
+<li id="advertising">
+<p><strong>Advertising (Google AdSense).</strong> This site shows ads served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this website and other websites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the internet. Cookies are also used to limit how often you see an ad and to measure how ads perform.</p>
+<p>You can opt out of personalised advertising in Google's <a href="https://adssettings.google.com/" rel="nofollow noopener">Ads Settings</a>, and opt out of some other vendors' use of cookies for personalised advertising at <a href="https://www.aboutads.info/choices/" rel="nofollow noopener">aboutads.info</a> or, in the UK and Europe, <a href="https://www.youronlinechoices.eu/" rel="nofollow noopener">youronlinechoices.eu</a>. Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener">How Google uses information from sites or apps that use its services</a>.</p>
+<p>Visitors in the UK, the European Economic Area and Switzerland are asked for consent before personalised ads are shown, and can change their choice at any time from the privacy link Google shows on the page.</p>
 </li>
 <li>
 <p>We also use social media buttons and/or plugins on this site that allow you to connect with your social network in various ways. For these to work the following social media sites including; Twitter, Facebook, and Instagram, will set cookies through our site which may be used to enhance your profile on their site, or contribute to the data they hold for various purposes outlined in their respective privacy policies.</p>
@@ -69,4 +66,4 @@ This is the Cookie Policy for Joel Murphy's personal website, accessible at [htt
 
 <p>However if you are still looking for more information then you can get in touch using the <a href="/contact.html">contact form</a>.</p>
 
-<p><strong>This policy was last updated on the 14<sup>th</sup> of May, 2019.</strong></p>
+<p><strong>This policy was last updated on the 17<sup>th</sup> of December, 2026.</strong></p>
