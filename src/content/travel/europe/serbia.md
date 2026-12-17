@@ -7,3 +7,16 @@ tags:
 description: Joel Murphy's travels in Serbia.
 ogDescription: Joel Murphy's travels in Serbia.
 ---
+
+Serbia is a landlocked country in the central Balkans, where the Sava river meets the Danube. It is one of the places on Joel's travel map.
+
+## Quick facts
+
+- **Capital:** Belgrade
+- **Language:** Serbian, written in both Cyrillic and Latin script
+- **Currency:** Serbian dinar
+- **Known for:** nightlife, hearty food and riverside fortresses
+
+## Highlights
+
+Belgrade's Kalemegdan Fortress overlooks the meeting of the Sava and the Danube, and the city's floating river clubs, called splavovi, are famous across the region. The Church of Saint Sava is one of the largest Orthodox churches in the world, and Skadarlija is the old bohemian street of restaurants and live music. Novi Sad, in the north, hosts the EXIT music festival each summer in its Petrovaradin Fortress. In the south-west, Studenica monastery is a UNESCO World Heritage Site, and Tara National Park and the Drina river canyon draw hikers and rafters. Serbian grilled meats, such as ćevapi and pljeskavica, are a staple.
