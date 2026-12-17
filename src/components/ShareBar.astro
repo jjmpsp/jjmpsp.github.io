@@ -1,0 +1,100 @@
+---
+// "Share this post" links under posts and other articles. Plain links that open each site's own
+// share page (no third-party scripts or tracking), plus copy-link and the phone's share sheet.
+import { shareIcons } from '../data/share-icons';
+
+interface Props {
+	url: string;
+	title: string;
+	description?: string | null;
+	image?: string;
+	/** "post" for blog posts, "page" for projects, portfolio entries and the rest. */
+	noun?: string;
+}
+
+const { url, title, description, image, noun = 'post' } = Astro.props;
+const e = encodeURIComponent;
+
+const targets = [
+	{ name: 'X', icon: 'x', color: 'hover:bg-black', href: `https://x.com/intent/post?text=${e(title)}&url=${e(url)}` },
+	{ name: 'Facebook', icon: 'facebook', color: 'hover:bg-[#1877f2]', href: `https://www.facebook.com/sharer/sharer.php?u=${e(url)}` },
+	{ name: 'LinkedIn', icon: 'linkedin', color: 'hover:bg-[#0a66c2]', href: `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}` },
+	{ name: 'WhatsApp', icon: 'whatsapp', color: 'hover:bg-[#1e8e4f]', href: `https://wa.me/?text=${e(`${title} ${url}`)}` },
+	{ name: 'Reddit', icon: 'reddit', color: 'hover:bg-[#ff4500]', href: `https://www.reddit.com/submit?url=${e(url)}&title=${e(title)}` },
+	{
+		name: 'Pinterest',
+		icon: 'pinterest',
+		color: 'hover:bg-[#e60023]',
+		href: `https://www.pinterest.com/pin/create/button/?url=${e(url)}&description=${e(title)}${image ? `&media=${e(image)}` : ''}`,
+	},
+	{
+		name: 'Email',
+		icon: 'email',
+		color: 'hover:bg-gray-700',
+		href: `mailto:?subject=${e(title)}&body=${e(`${description ? `${description}\n\n` : ''}${url}`)}`,
+	},
+];
+
+const button =
+	'flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors';
+---
+
+<section class="share-bar mt-10 pt-8 border-t border-gray-200" aria-labelledby="share-heading" data-share-url={url} data-share-title={title}>
+	<h2 id="share-heading" class="font-brand text-xl text-gray-900 mb-4">Share this {noun} with friends, family, or a colleague</h2>
+	<ul class="flex flex-wrap gap-3">
+		{targets.map((t) => (
+			<li>
+				<a
+					href={t.href}
+					target={t.icon === 'email' ? undefined : '_blank'}
+					rel="noopener nofollow"
+					class={`${button} ${t.color}`}
+					aria-label={t.icon === 'email' ? 'Share by email' : `Share on ${t.name}`}
+					title={t.icon === 'email' ? 'Share by email' : `Share on ${t.name}`}
+				>
+					<svg class="h-5 w-5" viewBox={shareIcons[t.icon].viewBox} fill="currentColor" aria-hidden="true"><path d={shareIcons[t.icon].path} /></svg>
+				</a>
+			</li>
+		))}
+		<li>
+			<button type="button" class={`${button} hover:bg-primary`} data-share-copy aria-label="Copy link" title="Copy link">
+				<svg class="h-5 w-5" viewBox={shareIcons.link.viewBox} fill="currentColor" aria-hidden="true"><path d={shareIcons.link.path} /></svg>
+			</button>
+		</li>
+		<li hidden data-share-native-item>
+			<button type="button" class={`${button} hover:bg-primary`} data-share-native aria-label="More ways to share" title="More ways to share">
+				<svg class="h-5 w-5" viewBox={shareIcons.share.viewBox} fill="currentColor" aria-hidden="true"><path d={shareIcons.share.path} /></svg>
+			</button>
+		</li>
+	</ul>
+	<p class="mt-3 text-sm text-primary font-semibold min-h-5" role="status" aria-live="polite" data-share-status></p>
+</section>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.share-bar').forEach((bar) => {
+		const url = bar.dataset.shareUrl!;
+		const title = bar.dataset.shareTitle!;
+		const status = bar.querySelector<HTMLElement>('[data-share-status]')!;
+		const say = (text: string) => {
+			status.textContent = text;
+			setTimeout(() => (status.textContent = ''), 3000);
+		};
+
+		bar.querySelector('[data-share-copy]')?.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(url);
+				say('Link copied to your clipboard.');
+			} catch {
+				say(`Copy this link: ${url}`);
+			}
+		});
+
+		// The phone's own share sheet (WhatsApp, Messages, Slack, ...), where the browser has one.
+		if (navigator.share) {
+			bar.querySelector<HTMLElement>('[data-share-native-item]')!.hidden = false;
+			bar.querySelector('[data-share-native]')!.addEventListener('click', () => {
+				navigator.share({ title, url }).catch(() => {});
+			});
+		}
+	});
+</script>

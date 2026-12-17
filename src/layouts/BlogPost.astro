@@ -8,7 +8,8 @@ import { getPublishedPosts } from '../utils/tags';
 import { readingTime } from '../utils/reading-time';
 import { pageUrl } from '../utils/urls';
 import { formatDate } from '../utils/dates';
-import { articleNode } from '../utils/schema';
+import { articleNode, abs } from '../utils/schema';
+import ShareBar from '../components/ShareBar.astro';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -140,7 +141,10 @@ const schema = articleNode({
 			</script>
 		)}
 
-		<AdSense slot="inArticle" format="fluid" layout="in-article" class="mt-10" />
+		<ShareBar url={url} title={title} description={description} image={shareImage ? abs(shareImage) : undefined} noun={isBlog ? 'post' : 'page'} />
+
+		<!-- Extra space keeps the ad clear of the share buttons, so it isn't clicked by mistake. -->
+		<AdSense slot="inArticle" format="fluid" layout="in-article" class="mt-14" />
 
 		{(older || newer) && (
 			<nav class="mt-10 pt-8 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="More posts">
