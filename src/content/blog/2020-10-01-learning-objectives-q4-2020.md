@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about building a **CI/CD pipeline** to get my demo app deployed automatically. This quarter, I want to look after it properly once it's running.
 
-### Focus for Q4 2020
+## Focus for Q4 2020
 
 For this quarter, my primary focus is shifting towards **Docker & Kubernetes**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Docker & Kubernetes**.
 2. **Exploring K8s:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: running it in production
+## This quarter: running it in production
 
 Deploying something is the easy part. Keeping it healthy is where the real work is. The areas I want to focus on:
 
@@ -54,13 +54,13 @@ containers:
         port: 8080
 ```
 
-### How I'm going to do it
+## How I'm going to do it
 
 - Adding `/healthz` and `/ready` endpoints to my demo app.
 - Installing Prometheus and Grafana on my local cluster with Helm, which is where last year's Helm practice comes in handy.
 - Deliberately breaking things (killing pods, filling up memory) to see how the cluster reacts.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **CI/CD** to cement this knowledge. Theory is good, but code is better.
 

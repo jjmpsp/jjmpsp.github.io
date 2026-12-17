@@ -11,7 +11,7 @@ description: Full stack web development for the Dickies Life website.
 ---
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/dickies-life-tshirts.jpg"/>
+    <img alt="Screenshot of my work for Dickies Life" class="card-img-top" src = "/static/img/dickies-life-tshirts.jpg"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of my work.</div>
     </div>
@@ -20,7 +20,7 @@ description: Full stack web development for the Dickies Life website.
 ## Screenshot of the Dickies Life website
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/dickieslife.png"/>
+    <img alt="Screenshot of my work for Dickies Life" class="card-img-top" src = "/static/img/dickieslife.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of my work.</div>
     </div>

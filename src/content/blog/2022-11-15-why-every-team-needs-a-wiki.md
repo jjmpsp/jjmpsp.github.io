@@ -11,7 +11,7 @@ A series of company insolvencies, combined with the subsequent redundancies and 
 
 <!--more-->
 
-### The Dark Side of Institutional Knowledge
+## The Dark Side of Institutional Knowledge
 
 When the workforce shrunk, we didn't just lose colleagues; we lost **decades** of institutional knowledge. Because so few processes were documented properly, simple tasks suddenly became insurmountable hurdles. 
 
@@ -21,7 +21,7 @@ When the workforce shrunk, we didn't just lose colleagues; we lost **decades** o
 
 The answers to these questions had walked out the door. We were left with "tribal knowledge" that had finally run out of tribe members. It was a wake-up call for business continuity.
 
-### The Wiki Rescue
+## The Wiki Rescue
 
 We realized that if we were going to survive, and eventually thrive again, we needed a single source of truth. We implemented a team wiki (using a simple, searchable tool) and made it a mandatory part of our culture. Every time we figured out a "lost" process, it went into the wiki. Every new bug fix, server configuration, and administrative workflow was documented immediately.
 
@@ -31,7 +31,7 @@ The results were transformative:
 3. **Consistency**: Processes were followed the same way every time, reducing human error.
 4. **Empowerment**: Junior members felt more confident taking on tasks because they had a clear guide to follow.
 
-### What to Put in It
+## What to Put in It
 
 If you're starting from nothing, these are the pages that pay off fastest:
 
@@ -44,7 +44,7 @@ If you're starting from nothing, these are the pages that pay off fastest:
 
 And a few things that should **not** go in it: passwords, API keys and other secrets. Point to where they're kept (a password manager or secrets vault) instead.
 
-### Keeping It Alive
+## Keeping It Alive
 
 A wiki that nobody updates is almost worse than no wiki, because people stop trusting it. A few habits help:
 
@@ -54,7 +54,7 @@ A wiki that nobody updates is almost worse than no wiki, because people stop tru
 - **Keep pages short and searchable.** One topic per page, with a clear title, beats a 40-page manual.
 - **Use templates** for common page types, so pages look the same and nothing gets missed.
 
-### Why You Should Start Yours Today
+## Why You Should Start Yours Today
 
 If you're reading this and thinking, "My team is stable, we don't need this," you're exactly the person who needs it most. Documentation is an insurance policy for your team's intelligence. 
 

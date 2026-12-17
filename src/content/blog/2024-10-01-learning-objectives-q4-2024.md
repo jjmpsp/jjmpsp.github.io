@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about **measuring performance**. This quarter, I want to zoom out from single programs to whole systems.
 
-### Focus for Q4 2024
+## Focus for Q4 2024
 
 For this quarter, my primary focus is shifting towards **Rust & Performance**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Rust & Performance**.
 2. **Exploring WebAssembly:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: system design
+## This quarter: system design
 
 The practical project for this year is a small demo application, designed properly using **system design** principles. That means thinking about the whole system before writing code, which is something I've written about before in [systematic thinking and system design](/blog/2021-11-15-systematic-thinking-system-design-feedback.html).
 
@@ -36,13 +36,13 @@ The questions I want to work through for the demo app:
 
 This is where *Designing Data-Intensive Applications* finally earns its place on my reading list every quarter. It's widely recommended for understanding the trade-offs behind databases, replication and distributed systems.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - Drawing the design before building it, and updating the diagram as it changes.
 - Writing down each big decision and why I made it.
 - Building a small part in Rust, and load testing it to see if the design holds up.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application, designed using **System Design** principles, to cement this knowledge. Theory is good, but code is better.
 

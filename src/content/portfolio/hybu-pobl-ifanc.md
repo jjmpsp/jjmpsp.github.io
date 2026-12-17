@@ -12,7 +12,7 @@ skills:
 ## About Hybu Pobl Ifanc
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/hybu.png"/>
+    <img alt="Screenshot of my work for Hybu Pobl Ifanc" class="card-img-top" src = "/static/img/hybu.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of my work.</div>
     </div>

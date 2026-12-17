@@ -23,7 +23,7 @@ C:\logs\unorganised\
 
 <!--more-->
 
-### The script
+## The script
 
 ```powershell
 $LogArchiveDirectory = "C:\logs\unorganised"
@@ -40,14 +40,14 @@ get-childitem | % {
 }
 ```
 
-### How it works
+## How it works
 
 - `Get-ChildItem` lists the files in the current folder, and `%` (short for `ForEach-Object`) runs the block once for each one.
 - `LastWriteTime` is the date the file was last modified. We pull the month and year out of it.
 - `New-Item -Force` creates the `year\month` folder. The `-Force` means it won't complain if the folder already exists.
 - `Move-Item` moves the file into it.
 
-### A slightly more robust version
+## A slightly more robust version
 
 The snippet above works on whatever folder you run it *from*, which is easy to get wrong. Here's a version that points straight at the folder, only touches files (not the year folders it has already made), and pads the month so the folders sort properly (`01`, `02`... `12` rather than `1`, `10`, `11`, `12`, `2`):
 
@@ -66,7 +66,7 @@ Get-ChildItem -Path $LogArchiveDirectory -File | ForEach-Object {
 
 Want to check what it's going to do before it moves anything? Add `-WhatIf` to the `Move-Item` line and run it. PowerShell will list every move without actually doing it.
 
-### Running it automatically
+## Running it automatically
 
 Save the script as something like `C:\scripts\archive-logs.ps1`, then create a scheduled task to run it every night:
 

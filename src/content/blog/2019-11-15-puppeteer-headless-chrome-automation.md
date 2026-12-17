@@ -12,11 +12,11 @@ I spent hours trying to reverse-engineer an internal API call before giving up a
 
 <!--more-->
 
-### Why normal scraping fails on SPAs
+## Why normal scraping fails on SPAs
 
 A traditional scraper (like [PHP Simple HTML DOM](/blog/2018-03-22-scraping-with-php-simple-html-dom.html)) downloads the HTML the server sends back and reads it. On a Single Page Application, that HTML is often little more than an empty `<div id="root"></div>` and a big JavaScript file. The actual content is built in the browser afterwards, so the scraper never sees it.
 
-### Headless Chrome
+## Headless Chrome
 
 Puppeteer is a Node.js library from the Chrome team. It controls a full version of Chrome, but runs it "headless" (without a UI window). This means it executes all the JavaScript, renders the page, and allows you to interact with the DOM as if you were a user.
 
@@ -26,7 +26,7 @@ Install it with npm (it downloads its own copy of Chromium, so it takes a minute
 npm install puppeteer
 ```
 
-### My first script
+## My first script
 
 The classic first example opens a page and takes a screenshot:
 
@@ -44,7 +44,7 @@ const puppeteer = require('puppeteer');
 
 Puppeteer's methods all return promises, hence the `async` wrapper and all the `await`s.
 
-### Getting data out
+## Getting data out
 
 Screenshots are fun, but scraping is about the data. The trick is to **wait** for the content to appear, then read it with `page.$$eval`, which runs a function against every element matching a selector:
 
@@ -66,7 +66,7 @@ console.log(products);
 
 You can also act like a user: `page.click()`, `page.type()` and `page.keyboard.press()` let you log in, fill in search boxes and click "Load more" buttons.
 
-### Tips
+## Tips
 
 - **Watch it work.** `puppeteer.launch({ headless: false })` opens a real Chrome window, so you can see what your script is doing. Brilliant for debugging.
 - **Always close the browser**, ideally in a `finally` block, or you'll end up with a load of Chrome processes eating your memory.

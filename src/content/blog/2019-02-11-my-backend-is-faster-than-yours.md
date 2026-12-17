@@ -21,13 +21,13 @@ Evaluating different frameworks for a website's front-end is pretty easy. My tra
 
 But evaluating a backend has become somewhat more difficult.
 
-### Why is the backend so hard to choose?
+## Why is the backend so hard to choose?
 
 On the front-end, everything ends up as JavaScript running in a browser. On the backend, you've got PHP, Node.js, Python, Ruby, Go, Java, C#... and each of those has several popular frameworks. They all handle HTTP requests and talk to databases, so on paper they can all do the job.
 
 A project that intends to solve some of this divergence is GraphQL. No, not a database technology, but instead a way of querying an API for data. The client asks for exactly the fields it needs, in one request, and the server works out how to fetch them. It doesn't care what language the backend is written in, which makes the front-end a little less tied to whatever is running behind it.
 
-### How do real companies choose?
+## How do real companies choose?
 
 Interestingly, a lot of companies' reasons have very little to do with raw speed. Here are a couple of explanations from [StackShare](https://stackshare.io/karlbecker/decisions/102255183769595112):
 
@@ -38,14 +38,14 @@ Interestingly, a lot of companies' reasons have very little to do with raw speed
 
 Speed of development, the skills your team already has, and how the technology fits with everything else. That's what actually drives most decisions.
 
-### So which backend to use?
+## So which backend to use?
 
 Disclaimer:
 I have been a PHP fan for years. Some HATE the language but for me it's always worked well and served its purpose well.
 
 If you're one of those people who hate PHP, then I recommend you check out PHP 7 and its new features. Combine that with some understanding of basic security and data sanitisation, and you've now got a half decent language which can scale to hundreds of thousands of users with some small configuration changes. This is why I think it's pretty neat.
 
-### What to look for in a framework
+## What to look for in a framework
 
 As a developer who has created a PHP framework in the past and worked with several different technologies, these are the things you should be looking out for in a framework:
 
@@ -73,7 +73,7 @@ As a developer who has created a PHP framework in the past and worked with sever
 
 12. **Plugin support.** As a developer, you shouldn't need to be constantly writing software from scratch. In fact, you should be reusing other people's well-maintained code wherever it makes sense. A healthy package ecosystem (via Composer, npm and so on) means somebody has probably already solved your problem.
 
-### Do you even need a backend?
+## Do you even need a backend?
 
 Sometimes we have to think if a backend is even required for the content we want to publish to the web. In fact, this is the exact situation I hit last year when I decided to [ditch WordPress in favour of Jekyll](/blog/2018-05-10-why-i-ditched-wordpress-for-jekyll.html). Personally, the speed increase was my main reason for wanting to switch to using static pages, but another main benefit is that I now no longer need to support yet another server and save money from doing so.
 

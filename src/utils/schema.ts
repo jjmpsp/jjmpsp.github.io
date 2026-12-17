@@ -40,7 +40,10 @@ export function personNode(): JsonLd {
 		description: PERSON.description,
 		jobTitle: PERSON.jobTitle,
 		worksFor: { '@type': 'Organization', ...PERSON.worksFor },
-		alumniOf: { '@type': 'CollegeOrUniversity', ...PERSON.alumniOf },
+		alumniOf: [
+			{ '@type': 'CollegeOrUniversity', ...PERSON.alumniOf },
+			...PERSON.previousEmployers.map((o) => ({ '@type': 'Organization', ...o })),
+		],
 		address: {
 			'@type': 'PostalAddress',
 			addressLocality: PERSON.locality,

@@ -17,7 +17,7 @@ Here are my top 10 reasons why I think Cardiff is the greatest City in the world
 
 <!--more-->
 
-### 10. It's small enough to walk pretty much anywhere you need to go.
+## 10. It's small enough to walk pretty much anywhere you need to go.
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/walking.gif" alt="Walking around Cardiff" loading="lazy" />
@@ -28,7 +28,7 @@ Here are my top 10 reasons why I think Cardiff is the greatest City in the world
 
 For a capital city, Cardiff is pretty compact. The city centre, the castle, the main shopping streets, Cardiff Central train station and the Principality Stadium are all within a few minutes' walk of each other. Most of the time you don't need a car, or even a bus, to get where you're going.
 
-### 9. It's not quite London, but it's not far from it.
+## 9. It's not quite London, but it's not far from it.
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/london.gif" alt="A busy London tube train" loading="lazy" />
@@ -41,7 +41,7 @@ Don't get me wrong, I love visiting London but one problem I have with it is how
 
 And if you do fancy a day in the big smoke, it's only about two hours away on the train.
 
-### 8. The bars and pubs make it one of the best places to drink in the world
+## 8. The bars and pubs make it one of the best places to drink in the world
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/drunk.gif" alt="A night out in Cardiff" loading="lazy" />
@@ -52,7 +52,7 @@ And if you do fancy a day in the big smoke, it's only about two hours away on th
 
 Everyone loves cheap booze, but finding the cheapest pint is half the fun. Whatever you're after, Cardiff has it covered: old-school pubs, cocktail bars, craft beer bars, and Womanby Street, which is lined with live music venues. And the night isn't complete without a trip to Caroline Street (better known to locals as Chippy Lane) on the way home.
 
-### 7. It has one of the biggest University cultures in the country.
+## 7. It has one of the biggest University cultures in the country.
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/university.gif" alt="Students in Cardiff" loading="lazy" />
@@ -63,7 +63,7 @@ Everyone loves cheap booze, but finding the cheapest pint is half the fun. Whate
 
 Cardiff contains multiple University campuses and this makes it a popular choice amongst students to decide to come and study here. Between Cardiff University, Cardiff Metropolitan University and the University of South Wales, there are tens of thousands of students in the city, which keeps it young, busy and full of events all year round.
 
-### 6. It has some of the loveliest parks
+## 6. It has some of the loveliest parks
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/parks.gif" alt="A park in Cardiff" loading="lazy" />
@@ -74,7 +74,7 @@ Cardiff contains multiple University campuses and this makes it a popular choice
 
 Bute Park sits right behind Cardiff Castle, slap bang in the middle of the city, and you can follow the River Taff through it for miles. Roath Park has its lake, boats and botanical gardens. For a city centre, there's an awful lot of green space. Just bring a coat.
 
-### 5. You can cycle pretty much anywhere.
+## 5. You can cycle pretty much anywhere.
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/cycle.gif" alt="Cycling in Cardiff" loading="lazy" />
@@ -87,7 +87,7 @@ Cardiff is relatively flat, meaning cycling around is somewhat easier than other
 
 The Taff Trail is a great example: you can follow it from Cardiff Bay right up through the city and out into the countryside.
 
-### 4. It has pretty much every restaurant you'd want to visit
+## 4. It has pretty much every restaurant you'd want to visit
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/food.gif" alt="Food in Cardiff" loading="lazy" />
@@ -98,7 +98,7 @@ The Taff Trail is a great example: you can follow it from Cardiff Bay right up t
 
 What do you fancy to eat? Maybe a Pizza? Plenty of Italian restaurants. It has chains and independents, street food markets, and food from pretty much every corner of the world. Cardiff Bay is packed with restaurants along the waterfront, and if you want something a bit more local, Cardiff Market in the city centre has been going since the 1890s.
 
-### 3. There's a great startup vibe
+## 3. There's a great startup vibe
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/startup.gif" alt="Startups in Cardiff" loading="lazy" />
@@ -111,7 +111,7 @@ If working at a startup company, or launching your own startup company is right 
 
 Welsh ICE is an award-winning startup centre and co-working space just up the road in Caerphilly, and there are regular meetups, hackathons and tech events in the city too. (I've written about one of them, [Launch48 Cardiff](/blog/2013-11-11-launch-cardiff-hackathon.html), before.)
 
-### 2. There are plenty of sports events here.
+## 2. There are plenty of sports events here.
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/sports.gif" alt="Sport in Cardiff" loading="lazy" />
@@ -124,7 +124,7 @@ The Millennium Stadium (now officially called the Principality Stadium) was buil
 
 There's a lot more than rugby too. Cardiff City play at the Cardiff City Stadium, Glamorgan play cricket at Sophia Gardens, and there's an ice rink in Cardiff Bay. On an international rugby day, the whole city comes alive.
 
-### 1. The city has great transport links to any other part of the UK (and a relatively small airport)
+## 1. The city has great transport links to any other part of the UK (and a relatively small airport)
 
 <div class="card mb-3">
 <img class="card-img-top" src="/static/img/posts/cardiff-is-awesome/transport.gif" alt="Travelling from Cardiff" loading="lazy" />
@@ -141,6 +141,6 @@ There are also trains from Cardiff Central to London, Bristol, Birmingham, Manch
 
 Want to travel elsewhere by coach? Cardiff's old central bus station was knocked down to make way for a new one, but as of 2019 there are no plans to continue developing this new bus station, so for now we'll just have to deal with walking to Sophia Gardens to catch coaches operated by National Express and MegaBus.
 
-### So, are you convinced?
+## So, are you convinced?
 
 Small enough to walk around, big enough to never get bored, and friendly with it. If you've never been, come and see for yourself. And if you have, let me know what I've missed off the list!

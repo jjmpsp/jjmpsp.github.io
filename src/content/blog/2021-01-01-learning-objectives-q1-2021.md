@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 I spent a lot of time digging into **Vue.js** last quarter. It was challenging, but I feel much more confident using it in production environments now.
 
-### Focus for Q1 2021
+## Focus for Q1 2021
 
 For this quarter, my primary focus is shifting towards **React & Frontend**.
 
@@ -21,11 +21,11 @@ For this quarter, my primary focus is shifting towards **React & Frontend**.
 2. **Exploring Redux:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### Why React, after Vue?
+## Why React, after Vue?
 
 I'm still a big fan of Vue (I wrote about [why I picked Vue.js](/blog/2017-06-15-why-i-picked-vue-js.html) a few years ago). But React is everywhere: in job adverts, in open source projects, and in the codebases I end up looking at. Learning both makes me a better front-end developer, because I can see which ideas are React's and which are just good ideas.
 
-### This quarter: React internals
+## This quarter: React internals
 
 I can build things in React already. This quarter, I want to understand *why* it works the way it does:
 
@@ -48,13 +48,13 @@ function Clock() {
 }
 ```
 
-### How I'm going to do it
+## How I'm going to do it
 
 - The official [React documentation](https://reactjs.org/docs/getting-started.html), especially the "Main Concepts" and "Hooks" sections.
 - Dan Abramov's [Overreacted](https://overreacted.io/) blog, which explains a lot of React's design decisions.
 - Rebuilding a small Vue component of mine in React to compare the two.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **Tailwind CSS** to cement this knowledge. Theory is good, but code is better.
 

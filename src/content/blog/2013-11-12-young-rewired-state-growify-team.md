@@ -12,7 +12,7 @@ During August 2013 I took part in an event called [Young Rewired State](https://
 
 <!--more-->
 
-### What is Young Rewired State?
+## What is Young Rewired State?
 
 I have blogged about Young Rewired State before on my old blog, but just in case you are unaware of what the event is here's a brief description:
 
@@ -22,13 +22,13 @@ Previously, the Cardiff Young Rewired State event had been held at [Sequence](ht
 
 Going from taking part to mentoring was a really different experience. As a participant you're heads-down building your own thing all week. As a mentor, your job is to help the team make decisions, get unstuck, and keep things moving, without taking over the keyboard (which is harder than it sounds!).
 
-### What we built: Growify
+## What we built: Growify
 
 This year I helped create an app called [Growify (click for demo)](http://growify.herokuapp.com/users/sign_in). Growify is an online based plant management tool which makes use of a Raspberry Pi, an Arduino, and some special hardware that we hacked together with the help of an electronics hobbyist from BT.
 
 The idea was that consumers could plant our hardware into their plants / shrubs / crops and track particular information about the life of their plant.
 
-### How it worked
+## How it worked
 
 There were quite a few moving parts for a one-week project:
 
@@ -40,19 +40,19 @@ There were quite a few moving parts for a one-week project:
 
 Getting hardware, two programming languages, a web API and open data all talking to each other in a week is no small feat, especially for a team of under-18s. I was seriously impressed.
 
-### Why I liked the idea
+## Why I liked the idea
 
 Being an ex-gardener I saw some potential in Growify for those who are looking to grow their own plants but absolutely suck at it. Growify would be an excellent all in one budget solution for those that simply don't have enough money for the specialist equipment which assists with growing plants.
 
 Unfortunately though, none of the members within the Growify team continued working on the app beyond the week because of distance restrictions. This is a real shame but nonetheless Growify was still an excellent idea.
 
-### The code is open source
+## The code is open source
 
 Growify has since been made open source just in case you'd like to [take a look at the code](https://github.com/boxuk/growify).
 
 If you'd like to know more about my time at Young Rewired State, I wrote an in depth guest post for [Box UK](http://www.boxuk.com/blog/young-rewired-state-2013-mentors-perspective/) explaining what I had gained out of the week from volunteering as a mentor.
 
-### Roll on next year
+## Roll on next year
 
 All in all, this year was a great year for Young Rewired State in Cardiff and I can't wait to take part in the event again next year and see what other amazing ideas we can come up with.
 

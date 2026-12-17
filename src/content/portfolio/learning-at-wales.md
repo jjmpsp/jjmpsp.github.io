@@ -13,7 +13,7 @@ skills:
 ## About Learning@Wales
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/learning-at-wales.png"/>
+    <img alt="Screenshot of my work for Learning@Wales" class="card-img-top" src = "/static/img/learning-at-wales.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of my work.</div>
     </div>

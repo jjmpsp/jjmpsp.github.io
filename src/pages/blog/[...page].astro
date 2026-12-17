@@ -17,7 +17,7 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<BaseLayout pageType="CollectionPage" title={page.currentPage === 1 ? 'Writing | Joel Murphy' : `Writing, page ${page.currentPage} | Joel Murphy`} description="Posts by Joel Murphy on software development, DevOps, leadership and learning.">
+<BaseLayout pageType="CollectionPage" title={page.currentPage === 1 ? 'Writing | Joel Murphy' : `Writing, page ${page.currentPage} | Joel Murphy`} description={page.currentPage === 1 ? 'Posts by Joel Murphy on software development, DevOps, leadership and learning.' : `Page ${page.currentPage} of ${page.lastPage} of posts by Joel Murphy on software development, DevOps, leadership and learning.`}>
     <div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
         <h1 class="text-3xl sm:text-4xl font-brand text-primary mb-2">Writing</h1>
         <p class="text-gray-600 mb-8">

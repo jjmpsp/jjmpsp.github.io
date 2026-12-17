@@ -12,7 +12,7 @@ skills:
 ## About Box UK
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/box-uk.png"/>
+    <img alt="Screenshot of the Box UK website." class="card-img-top" src = "/static/img/box-uk.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of the Box UK website.</div>
     </div>

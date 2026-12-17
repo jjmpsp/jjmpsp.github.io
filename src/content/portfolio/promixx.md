@@ -12,7 +12,7 @@ skills:
 ## About Promixx
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/promixx.png"/>
+    <img alt="Browser screen capture of the Promixx website." class="card-img-top" src = "/static/img/promixx.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Browser screen capture of the Promixx website.</div>
     </div>

@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about **WebAssembly**. This quarter, I want to get better at the "Performance" half of this year's theme.
 
-### Focus for Q3 2024
+## Focus for Q3 2024
 
 For this quarter, my primary focus is shifting towards **Rust & Performance**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Rust & Performance**.
 2. **Exploring WebAssembly:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: measuring performance
+## This quarter: measuring performance
 
 The biggest lesson about performance is that you can't guess where the slow bit is. You have to measure. So this quarter is about the tools and habits for doing that well:
 
@@ -43,7 +43,7 @@ criterion_group!(benches, bench_fib);
 criterion_main!(benches);
 ```
 
-### The process I want to stick to
+## The process I want to stick to
 
 1. Decide what "fast enough" means.
 2. Measure.
@@ -53,12 +53,12 @@ criterion_main!(benches);
 
 It's the same approach as [making a website faster](/blog/2019-11-13-how-to-make-a-website-load-faster-in-2019.html), just at a lower level.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - *The Rust Performance Book*, which is free online.
 - Using `cargo flamegraph` on my own Rust projects.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application, designed using **System Design** principles, to cement this knowledge. Theory is good, but code is better.
 

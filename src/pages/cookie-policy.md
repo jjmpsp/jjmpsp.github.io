@@ -7,7 +7,7 @@ description: An overview of how cookies are used on joel-murphy.co.uk.
 ogDescription: An overview of how cookies are used on joel-murphy.co.uk.
 ---
 
-### Cookie Policy for joel-murphy.co.uk
+## Cookie Policy for joel-murphy.co.uk
 
 This is the Cookie Policy for Joel Murphy's personal website, accessible at [https://joel-murphy.co.uk/cookie-polcicy.html](https://joel-murphy.co.uk/cookie-policy.html).
 

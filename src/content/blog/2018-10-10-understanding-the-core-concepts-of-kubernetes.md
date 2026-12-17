@@ -10,7 +10,7 @@ Kubernetes (K8s) has become the standard for container orchestration. But if you
 
 <!--more-->
 
-### Why do we need it?
+## Why do we need it?
 
 Docker makes it easy to package an app into a container and run it. Running *one* container on *one* server is simple. But what about twenty containers across five servers? Who restarts a container when it crashes? Who moves things around when a server dies? Who decides where new containers should go?
 
@@ -18,14 +18,14 @@ That's Kubernetes' job. At its core, Kubernetes manages **Pods**, which are the 
 
 The big idea is that it's **declarative**. You don't tell Kubernetes "start three containers". You tell it "I want three copies of this app running", and it constantly works to make that true. If one disappears, it starts another one.
 
-### Key Concepts
+## Key Concepts
 
 1. **Nodes**: The physical or virtual machines that make up the cluster.
 2. **Pods**: One or more containers running together on a node. Containers in the same pod share an IP address and can share storage.
 3. **Services**: An abstract way to expose an application running on a set of Pods as a network service. Pods come and go (and get new IP addresses each time), so a Service gives them one stable name and address and load balances between them.
 4. **Deployments**: Declarative updates for Pods and ReplicaSets. A Deployment says what image to run and how many copies, and handles rolling out new versions without downtime.
 
-### The architecture: control plane and worker nodes
+## The architecture: control plane and worker nodes
 
 A cluster is split into two halves:
 
@@ -36,7 +36,7 @@ A cluster is split into two halves:
   - the **controller manager** runs the loops that keep reality matching the desired state.
 - **Worker nodes** run your actual workloads. Each one runs a **kubelet** (an agent that starts and watches pods on that machine), a container runtime such as Docker, and **kube-proxy**, which handles the networking for Services.
 
-### A small example
+## A small example
 
 Here's a Deployment that runs three copies of Nginx, and a Service that puts them behind one address:
 
@@ -85,7 +85,7 @@ kubectl get service web
 
 Now try deleting one of the pods with `kubectl delete pod <name>`, then run `kubectl get pods` again. Kubernetes will already have started a replacement. That self-healing is the whole point!
 
-### Where to start
+## Where to start
 
 The easiest way to play with this on your own machine is [Minikube](https://github.com/kubernetes/minikube), which runs a single-node cluster in a VM. The official Kubernetes tutorials are a great next step.
 

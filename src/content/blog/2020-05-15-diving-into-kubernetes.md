@@ -16,7 +16,7 @@ Enter **Kubernetes (K8s)**.
 
 I'll be honest, my previous attempts to learn K8s involved reading dry documentation and getting overwhelmed by terms like *Ingress*, *Sidecar*, and *StatefulSet*. This weekend, I decided to stop reading and start *doing*.
 
-### Docker Compose vs Kubernetes
+## Docker Compose vs Kubernetes
 
 If you know Compose, a lot of Kubernetes maps across:
 
@@ -31,7 +31,7 @@ If you know Compose, a lot of Kubernetes maps across:
 
 The big difference is that Compose *starts* things, and Kubernetes keeps *watching* them. You tell it what you want, and it constantly works to make reality match.
 
-### Key Takeaways from the Weekend Hack
+## Key Takeaways from the Weekend Hack
 
 I fired up a local cluster using **Minikube** (though I hear **Kind** is great too) and tried to port one of my old PHP/Laravel apps.
 
@@ -55,7 +55,7 @@ On that last point, here's the short version:
 - **LoadBalancer**: asks your cloud provider for a real load balancer with a public IP. On Minikube, `minikube tunnel` fakes this for you.
 - **Ingress**: one entry point that routes traffic to different services by hostname or path. This is what you'd usually use in production.
 
-### Commands I used constantly
+## Commands I used constantly
 
 ```bash
 kubectl get pods                 # what's running?
@@ -65,7 +65,7 @@ kubectl exec -it <name> -- sh    # poke around (but don't change anything!)
 kubectl apply -f .               # make the cluster match my YAML
 ```
 
-### Why bother?
+## Why bother?
 
 Is it overkill for my personal blog? Absolutely. But for the complex systems I work on professionally, the self-healing capabilities alone are worth the learning curve.
 

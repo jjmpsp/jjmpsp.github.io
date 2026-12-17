@@ -16,7 +16,7 @@ Installing these drivers is straightforward if you have a guide, which is exactl
 
 <!--more-->
 
-### What you're installing
+## What you're installing
 
 Microsoft provides two PHP extensions for SQL Server:
 
@@ -25,7 +25,7 @@ Microsoft provides two PHP extensions for SQL Server:
 
 Both of them rely on the **Microsoft ODBC Driver for SQL Server** being installed on the machine too. This is the step people most often miss.
 
-### Matching Your Environment
+## Matching Your Environment
 
 When installing extensions, you MUST ensure that all compilation parameters match your specific environment. Look out for:
 
@@ -43,7 +43,7 @@ phpinfo();
 
 Open it in your browser and look for **PHP Version**, **Architecture**, **Compiler** and **Thread Safety** near the top. If you're running PHP as an Apache module (`mod_php`), it'll be the Thread Safe (TS) build. Delete the file when you're done: you don't want it on a live server.
 
-### Installation Steps
+## Installation Steps
 
 1. **Install the ODBC driver.** Download and install the [Microsoft ODBC Driver for SQL Server](https://docs.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server) (version 17 at the time of writing).
 2. **Download the PHP drivers.** Get the official [Microsoft Drivers for PHP for SQL Server](https://docs.microsoft.com/en-us/sql/connect/php/download-drivers-php-sql-server) that match your PHP version. The download is a self-extracting file containing DLLs for each combination of PHP version, architecture and thread safety.
@@ -64,7 +64,7 @@ httpd.exe -k restart
 
 If everything is correct, you should now see `sqlsrv` and `pdo_sqlsrv` listed in your `phpinfo()` output.
 
-### Test the connection
+## Test the connection
 
 ```php
 <?php
@@ -84,7 +84,7 @@ if ($conn === false) {
 }
 ```
 
-### Troubleshooting
+## Troubleshooting
 
 - **The extension doesn't show up in `phpinfo()`.** Check the Apache error log. A wrong DLL (wrong version, architecture or thread safety) will usually fail to load with a "module not found" or "unable to load dynamic library" warning.
 - **"This extension requires the Microsoft ODBC Driver for SQL Server"**. Install the ODBC driver (step 1), matching the architecture of your PHP build.

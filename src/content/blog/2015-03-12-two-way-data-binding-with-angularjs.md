@@ -12,7 +12,7 @@ The first time I typed into an input field with `ng-model="name"` and saw `{{nam
 
 <!--more-->
 
-### What is two-way data binding?
+## What is two-way data binding?
 
 In jQuery land, keeping your page and your data in sync is your job. Something changes in the data? Update the DOM. Someone types into a box? Read the value and update the data. Forget one of those and your page shows something different to what your code thinks is going on.
 
@@ -32,7 +32,7 @@ Here's the smallest example I can think of:
 
 That's it. No `$('input').on('keyup', ...)`, no `.text()`. Type in the box and the heading changes as you type.
 
-### MVC within the Browser
+## MVC within the Browser
 
 Directives like `ng-repeat` make displaying lists incredibly easy compared to the concatenation loops I used to write:
 
@@ -78,7 +78,7 @@ Dependency Injection for services feels robust (very reminiscent of my backend P
 });
 ```
 
-### Performance Concerns?
+## Performance Concerns?
 
 I've heard people mention "digest cycles" and performance issues if you have too many watchers.
 
@@ -92,7 +92,7 @@ A couple of things I'm keeping in mind:
 
 I haven't hit that yet, but I'm building a relatively small CRUD app. The productivity boost relative to manually syncing the DOM with my data object is undeniable.
 
-### So long, jQuery (sort of)
+## So long, jQuery (sort of)
 
 I'm officially putting jQuery on the shelf for application logic. It's still useful for plugins, but Angular owns the DOM now.
 

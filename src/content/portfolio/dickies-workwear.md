@@ -14,7 +14,7 @@ skills:
 Dickies Work Wear is an American clothing brand company which specialises in work wear clothing solutions, primarily PPE clothing and accessories that undergo rigorous quality control tests. Dickies have stores worldwide and have become particularly popular amongst outdoor industries, such as gardeners, maintenance works, and construction workers. In recent years Dickies have been dominating an e-commerce presence and are turning over record profits every single year. 
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/dickiesworkwear.png"/>
+    <img alt="Screenshot of my work for Dickies Workwear." class="card-img-top" src = "/static/img/dickiesworkwear.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of my work for Dickies Workwear.</div>
     </div>

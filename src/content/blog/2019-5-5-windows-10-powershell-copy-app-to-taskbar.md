@@ -13,13 +13,13 @@ This solution can be used with configuration management and provisioning tools. 
 
 <!--more-->
 
-### Why is this so awkward?
+## Why is this so awkward?
 
 You'd think pinning an app to the taskbar would be a one-liner. It used to be: older versions of Windows exposed a "Pin to taskbar" verb that scripts could call. Microsoft removed that from scripts in Windows 10, to stop installers from pinning themselves to everyone's taskbar without asking.
 
 The function below gets around it with a bit of registry trickery. It temporarily registers the taskbar's own "pin" command as a custom right-click verb (called `{:}`), calls that verb on the file, and then cleans the registry key up again afterwards. It also checks the list of things that are already pinned first, so it won't pin the same app twice.
 
-### The function
+## The function
 
 ```powershell
 # Function Credit: https://community.spiceworks.com/topic/2165665-pinning-taskbar-items-with-powershell-script
@@ -91,7 +91,7 @@ Function Set-PinTaskbar {
 #Set-PinTaskbar("C:\windows\system32\calc.exe");
 ```
 
-### Pinning a list of apps
+## Pinning a list of apps
 
 To pin several apps in one go, pass in a list and loop over it:
 
@@ -113,7 +113,7 @@ And to remove one again:
 Set-PinTaskbar -Target "C:\Windows\System32\calc.exe" -Unpin
 ```
 
-### Things to watch out for
+## Things to watch out for
 
 - **Run it as an administrator.** The function writes to `HKLM`, which needs admin rights.
 - **It pins for the user running the script**, because the list of pinned items lives in that user's part of the registry (`HKCU`). If you're running it from a provisioning tool as SYSTEM, it won't end up on your users' taskbars.

@@ -11,7 +11,7 @@ I've been experimenting with **Beautiful Soup (bs4)**. The syntax is so forgivin
 
 <!--more-->
 
-### The Pipeline
+## The Pipeline
 
 My current workflow has shifted:
 
@@ -23,7 +23,7 @@ Doing step 3 in Node.js always felt like I was fighting the language. In Python,
 
 (If the page *does* need JavaScript to render its content, Requests won't see it. That's when I reach for a headless browser like [Puppeteer](/blog/2019-11-15-puppeteer-headless-chrome-automation.html).)
 
-### Setting up
+## Setting up
 
 ```bash
 python -m venv venv
@@ -31,7 +31,7 @@ source venv/bin/activate   # venv\Scripts\activate on Windows
 pip install requests beautifulsoup4 pandas openpyxl
 ```
 
-### A full example
+## A full example
 
 Here's the whole pipeline in one go: grab a page, pull out every product's name and price, clean it up, and save it.
 
@@ -68,7 +68,7 @@ df.to_csv("products.csv", index=False)
 df.to_excel("products.xlsx", index=False)  # there's the one-liner!
 ```
 
-### The Beautiful Soup bits worth knowing
+## The Beautiful Soup bits worth knowing
 
 - **`select()` and `select_one()`** take CSS selectors, so if you know CSS you already know how to find things.
 - **`find()` and `find_all()`** are the older way, searching by tag name and attributes: `soup.find_all("a", class_="external")`.
@@ -76,7 +76,7 @@ df.to_excel("products.xlsx", index=False)  # there's the one-liner!
 - **`tag["href"]`** (or `tag.get("href")`) reads an attribute.
 - **Pick your parser.** `html.parser` is built in. `lxml` is faster, and `html5lib` is the most forgiving with really broken HTML.
 
-### Be a good citizen
+## Be a good citizen
 
 - Check the site's terms of use and its `robots.txt` before you scrape it.
 - Slow down: a `time.sleep()` between requests stops you hammering someone's server.

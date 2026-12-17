@@ -11,7 +11,7 @@ I decided to treat my personal knowledge management (PKM) as an engineering prob
 
 <!--more-->
 
-### The Standout Reads
+## The Standout Reads
 
 **1. "How to Take Smart Notes" by Sönke Ahrens**
 This was the most transformative book of the bunch. It introduced me to the *Zettelkasten* method. The core idea is that you don't just take notes *about* things; you write notes *with the intent to connect them*. It turns note-taking from a passive storage activity into an active thinking process.
@@ -22,7 +22,7 @@ While the official book wasn't out yet, his courses and blog posts were everywhe
 **3. "The Pragmatic Programmer" (Thomas & Hunt)**
 While technically a coding book, its chapters on knowledge portfolios and documentation are essential reading for anyone in tech trying to manage information. It reinforces the idea that knowledge is an asset that requires regular "investing" and maintenance.
 
-### Key Takeaways
+## Key Takeaways
 
 After thousands of pages and hundreds of experimental notes, here is what I’ve learned:
 
@@ -31,7 +31,7 @@ After thousands of pages and hundreds of experimental notes, here is what I’ve
 - **Tools are secondary**: I've tried Obsidian, Notion, Roam, and even plain Markdown files. The tool matters much less than the *process* of capturing and reviewing.
 - **Review is the Secret Sauce**: If you never look at your notes again, they are just digital trash. Setting aside time for a "weekly review" to reorganize and connect new information is vital.
 
-### How the pieces fit together
+## How the pieces fit together
 
 If you're wondering what this actually looks like day to day, here's the flow:
 
@@ -57,7 +57,7 @@ Related: [[Feynman technique]], [[Weekly review]]
 Source: Ahrens, How to Take Smart Notes
 ```
 
-### Implementing the System
+## Implementing the System
 
 I’ve now settled into a hybrid system using **Obsidian** for my deep thinking and Zettelkasten, and **Notion** for project management and high-level area tracking. 
 

@@ -12,11 +12,11 @@ As I discussed in my previous posts about rebuilding this site, automation is ke
 
 <!--more-->
 
-### Why bother with a staging environment?
+## Why bother with a staging environment?
 
 GitHub Pages publishes whatever you push, straight away. That's great until you push a broken layout, a typo in your homepage, or a half-finished post. A staging environment gives you somewhere to check changes in a real, hosted copy of the site before they go live to the world.
 
-### The basic idea
+## The basic idea
 
 When you're managing multiple environments (e.g. staging vs. production) for a GitHub Pages site, you need to think about how your build process handles different configurations.
 
@@ -29,7 +29,7 @@ The simplest setup uses **two repositories**:
 
 You work on a `develop` branch, which deploys to the staging repository. When you're happy, you merge into `master`, which deploys to production.
 
-### Per-environment config
+## Per-environment config
 
 With Jekyll, you can keep the shared settings in `_config.yml` and put anything that differs into a small extra file:
 
@@ -48,7 +48,7 @@ bundle exec jekyll build --config _config.yml,_config.staging.yml
 
 It's also a good idea to stop search engines indexing your staging site, with a `robots.txt` that disallows everything, or a `noindex` meta tag that only appears on staging.
 
-### Automating the deployment
+## Automating the deployment
 
 By using GitHub Actions (or a similar CI tool like Travis CI), you can automate the deployment of your code to different branches or even different repositories. Here's a sketch of a workflow that builds and deploys on every push to `develop`:
 
@@ -77,7 +77,7 @@ jobs:
 
 A second workflow, triggered by pushes to `master`, does the same with the production config.
 
-### Keep it consistent
+## Keep it consistent
 
 Documentation and consistency are your best friends here. Ensure that your environment variables and build scripts are well-organised so that moving from staging to production is a non-event:
 

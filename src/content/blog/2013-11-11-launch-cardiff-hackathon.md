@@ -14,11 +14,11 @@ The aim of the event was simple: Work with strangers that you've never met befor
 
 ![Launch48 Cardiff](/static/img/posts/launch48/launch48.jpg)
 
-### What is Launch48?
+## What is Launch48?
 
 Launch48 is a weekend event where people from all sorts of backgrounds turn up, listen to a load of ideas being pitched, and then split into teams to turn the best ones into something real by Sunday evening. It's not just for developers either. The [Cardiff weekend](http://www.launch48.com/cardiffweekend) brought together an eclectic mix of folk from web development, marketing, business and education, which is exactly what you need if you want to end up with more than a half-finished app.
 
-### How the weekend went
+## How the weekend went
 
 As stressful as the event may sound, it was actually pretty fun. Although the actual time working on stuff was probably about 20 hours when we included going home and eating within the time that we had - this made it even more of a manic weekend.
 
@@ -32,7 +32,7 @@ After many beers, waters and slices of pizza we came up with a working prototype
 
 You can see our final result [here](http://beaspaceman.herokuapp.com/) which is kindly hosted by [Heroku](https://www.heroku.com/).
 
-### About Wanna be a Spaceman
+## About Wanna be a Spaceman
 
 The idea came out of an original blog post by Amie called 'No-one ever told me I could be a spaceman'. After a lifetime of poor career guidance, she vowed to create a curated library of professionally produced videos that would give a realistic insight into a variety of industries. Launch48 was the first real chance to turn that idea into something people could use.
 
@@ -51,11 +51,11 @@ The team also wrote down some core values for the project, which I still think a
 - A determination to ensure user privacy by not collecting any identifiable data.
 - A pledge to undertake business practices in an ethical manner and never, ever to be evil.
 
-### Did it make us millionaires?
+## Did it make us millionaires?
 
 Unfortunately WannaBeASpaceMan didn't take off (no pun intended) beyond the Launch48 event to make us all millionaires, but it was still a great weekend.
 
-### What I took away from it
+## What I took away from it
 
 - **Scope is everything.** You've only got a weekend, so the team that agrees early on what *not* to build wins.
 - **Mixed teams are brilliant.** Having marketing, business and education people alongside developers meant we had a pitch and a plan, not just code.

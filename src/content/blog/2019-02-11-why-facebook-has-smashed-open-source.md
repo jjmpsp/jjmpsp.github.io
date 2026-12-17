@@ -16,7 +16,7 @@ This got me thinking about just how many tools that developers use every day hav
 
 <!--more-->
 
-### Facebook's open source hits
+## Facebook's open source hits
 
 Here are some of the projects that started inside Facebook and are now used by developers all over the world:
 
@@ -35,7 +35,7 @@ Here are some of the projects that started inside Facebook and are now used by d
 
 You can browse the full list on [Facebook Open Source](https://opensource.facebook.com/).
 
-### Why would a company give all of this away?
+## Why would a company give all of this away?
 
 It might seem strange for a company to give away tools it spent years building. But it makes a lot of sense:
 
@@ -44,7 +44,7 @@ It might seem strange for a company to give away tools it spent years building. 
 - **Setting the standard.** If the whole industry builds on your tools, the industry moves in the direction you want it to.
 - **Reputation.** It's a great look for an engineering team.
 
-### What it means for the rest of us
+## What it means for the rest of us
 
 For the rest of us, it means world-class tools for free. A small agency or a one-person startup can use exactly the same front-end library as one of the biggest websites on the planet.
 

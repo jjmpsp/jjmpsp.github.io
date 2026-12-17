@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about building a demo app with **GitHub Copilot**. This quarter, I want to think about using AI *safely* in a real organisation.
 
-### Focus for Q4 2023
+## Focus for Q4 2023
 
 For this quarter, my primary focus is shifting towards **AI & Automation**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **AI & Automation**.
 2. **Exploring Python:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: using AI responsibly
+## This quarter: using AI responsibly
 
 It's one thing to use AI tools on a side project. It's another to use them at work, with real data and real people relying on the results. The areas I want to understand:
 
@@ -30,7 +30,7 @@ It's one thing to use AI tools on a side project. It's another to use them at wo
 - **Security.** "Prompt injection" (where text in a document or web page tries to give the AI new instructions) is a new kind of attack that developers need to design for.
 - **Policy.** Organisations need clear guidance on which tools are approved and what they can be used for.
 
-### Retrieval-augmented generation (RAG)
+## Retrieval-augmented generation (RAG)
 
 One technique I want to understand properly is **RAG**. Instead of relying on what a model learned during training, you search your own documents for relevant information first, and include it in the prompt:
 
@@ -41,12 +41,12 @@ One technique I want to understand properly is **RAG**. Instead of relying on wh
 
 It means answers can be based on your organisation's own up-to-date information, and the model can point to where the answer came from.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - Reading the UK Information Commissioner's Office (ICO) guidance on AI and data protection.
 - Building a small RAG demo over some of my own blog posts.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **GitHub Copilot** to cement this knowledge. Theory is good, but code is better.
 

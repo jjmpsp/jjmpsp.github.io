@@ -10,7 +10,7 @@ I've joined a team that uses **CoffeeScript** exclusively. Coming from a C# and 
 
 <!--more-->
 
-### What is CoffeeScript?
+## What is CoffeeScript?
 
 CoffeeScript is a little language that compiles down to plain JavaScript. You write `.coffee` files, run them through the compiler, and out come normal `.js` files that any browser can run. The idea is to keep all the good parts of JavaScript but with a cleaner, Ruby/Python-style syntax.
 
@@ -50,7 +50,7 @@ Animal = (function() {
 
 You can see why people like it!
 
-### The Good
+## The Good
 
 It is undeniably concise.
 
@@ -61,7 +61,7 @@ It is undeniably concise.
 - **Comprehensions:** `(item.name for item in items when item.active)` replaces a whole `for` loop.
 - **`var` is handled for you:** you can't accidentally create a global variable by forgetting `var`, which is one of the most common JavaScript bugs out there.
 
-### The Bad
+## The Bad
 
 Debugging involves map files, which can sometimes be flaky. When they don't work, the line numbers in your browser's console point at the compiled JavaScript, not the CoffeeScript you actually wrote. And there is that underlying fear: *what if the transpiler output is inefficient?*
 
@@ -74,7 +74,7 @@ There are a few other things that have caught me out:
 
 I also find myself constantly converting JS snippets from Stack Overflow into CoffeeScript in my head (or using js2coffee.org).
 
-### Verdict
+## Verdict
 
 It's fun to write, primarily because it lets me type less. If you're on a team that already uses it, embrace it. You'll be up to speed in a week or two.
 

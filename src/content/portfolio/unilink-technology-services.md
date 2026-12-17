@@ -10,7 +10,7 @@ skills:
 ---
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/unilink.png"/>
+    <img alt="Screenshot of Unilink Technology Services Website." class="card-img-top" src = "/static/img/unilink.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of Unilink Technology Services Website.</div>
     </div>

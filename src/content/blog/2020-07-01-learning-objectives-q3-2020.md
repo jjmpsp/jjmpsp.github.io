@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about getting hands-on with **Kubernetes** on a local cluster (I've written up some of that in [diving into Kubernetes](/blog/2020-05-15-diving-into-kubernetes.html)). This quarter, I want to join the dots.
 
-### Focus for Q3 2020
+## Focus for Q3 2020
 
 For this quarter, my primary focus is shifting towards **Docker & Kubernetes**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Docker & Kubernetes**.
 2. **Exploring K8s:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: the pipeline
+## This quarter: the pipeline
 
 Knowing Docker and Kubernetes is one thing. Getting code from a `git push` all the way to a running container, automatically and safely, is where they really pay off. That's what CI/CD is about:
 
@@ -56,13 +56,13 @@ jobs:
 
 Tagging images with the commit hash (rather than `latest`) means I always know exactly which code is running, and rolling back is just a case of deploying the previous tag.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - The [GitHub Actions documentation](https://docs.github.com/en/actions).
 - Keeping registry credentials and the cluster's config in the CI tool's secrets, never in the repository.
 - Starting simple: one environment first, then adding a staging step before production (like I did for [GitHub Pages environments](/blog/2019-11-13-how-to-create-multiple-environments-for-github-pages.html)).
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **CI/CD** to cement this knowledge. Theory is good, but code is better.
 

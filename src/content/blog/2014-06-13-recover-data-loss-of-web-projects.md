@@ -15,7 +15,7 @@ The next day I came on and freaked out to see that ALL of my work had gone - eve
 
 <!--more-->
 
-### What went wrong
+## What went wrong
 
 I opened my project in Finder and noticed that all PHP files were in fact gone from the directory. However, I also noticed that the project folder structure was still intact.
 
@@ -27,7 +27,7 @@ I then browsed the repository on GitHub and noticed that something strange had h
 
 After spending about an hour Googling for a solution, I came to accept that I had lost my work and that I would have to face my mistake and start my project again.
 
-### Chrome's cache to the rescue
+## Chrome's cache to the rescue
 
 Just as I was about to give up hope, it hit me that Chrome stores cached versions of anything you access within the browser. So I decided to open the cache and see what I could find. I did this by typing the following into the Omnibox in Chrome:
 
@@ -43,7 +43,7 @@ Now that I had the HTML and CSS back for each file within my project, I began to
 
 The catch is that the browser only ever sees the *output* of your PHP, never the PHP itself. So I still had to code all of the PHP within the project again, but this was nothing more than setting up a few URL routes, which only took a few hours. A few hours is still a long time, but it certainly beats rewriting everything from scratch!
 
-### What I should have done instead
+## What I should have done instead
 
 Here's the annoying part. Git had my back the whole time, and I threw it away by deleting the `.git` folder.
 
@@ -64,7 +64,7 @@ git reset --hard HEAD@{1}
 
 All of that history lives inside the `.git` folder. Delete it and it's gone for good. Lesson learned!
 
-### How to stop this happening to you
+## How to stop this happening to you
 
 So, how could this issue have been completely prevented? Well, here are a few tips I would suggest doing whilst working on a project:
 

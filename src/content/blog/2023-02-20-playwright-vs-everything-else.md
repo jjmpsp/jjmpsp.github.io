@@ -11,13 +11,13 @@ I used [Puppeteer](/blog/2019-11-15-puppeteer-headless-chrome-automation.html) f
 
 Playwright comes from Microsoft, and was started by some of the same engineers who originally built Puppeteer at Google. So if you know Puppeteer, it'll feel very familiar.
 
-### Why?
+## Why?
 
 1. **Multi-browser:** It isn't just Chrome. It supports WebKit (Safari) and Firefox out of the box.
 2. **Auto-waiting:** This is the killer feature. Playwright automatically waits for elements to be actionable before clicking. No more manual `await page.waitForTimeout(1000)` hacks.
 3. **Codegen:** You can literally click around a website and it records the script for you.
 
-### Getting started
+## Getting started
 
 ```bash
 npm init playwright@latest
@@ -25,7 +25,7 @@ npm init playwright@latest
 
 That installs Playwright, downloads the browsers, and sets up an example test.
 
-### Auto-waiting in action
+## Auto-waiting in action
 
 Before clicking, Playwright checks that the element is attached to the page, visible, stable (not animating), enabled, and not covered by something else. If it isn't yet, it waits. Compare that with my old Puppeteer scripts:
 
@@ -41,7 +41,7 @@ await page.getByRole('button', { name: 'Load more' }).click();
 
 That `getByRole` is a **locator**. Locators find elements the way a user would (by role, label or text) rather than by fragile CSS classes that change every time someone redesigns the page.
 
-### Codegen
+## Codegen
 
 This one still feels like magic:
 
@@ -51,7 +51,7 @@ npx playwright codegen https://example.com
 
 A browser opens, and as you click and type, Playwright writes the script in a window next to it. It's not perfect, but it's a brilliant starting point, and a great way to find good locators.
 
-### Scraping example
+## Scraping example
 
 ```javascript
 const { chromium } = require('playwright');
@@ -70,7 +70,7 @@ const { chromium } = require('playwright');
 
 Swap `chromium` for `firefox` or `webkit` and the same script runs in another browser.
 
-### It's a test runner too
+## It's a test runner too
 
 Playwright Test runs your tests in all three browsers in parallel, and the trace viewer lets you step through a failed test afterwards, with screenshots and network requests for every step:
 

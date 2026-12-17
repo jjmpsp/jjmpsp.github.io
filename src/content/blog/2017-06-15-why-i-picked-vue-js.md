@@ -12,7 +12,7 @@ JSX is fine, but `className` instead of `class`? Mapping over arrays to output l
 
 <!--more-->
 
-### What I mean by "heavy"
+## What I mean by "heavy"
 
 Here's a simple list of users in React:
 
@@ -34,7 +34,7 @@ class UserList extends React.Component {
 
 It's not bad, but for anyone who comes from HTML and CSS rather than JavaScript, there's a lot going on: a class, a `render()` method, curly braces inside angle brackets inside curly braces...
 
-### Enter Vue.js
+## Enter Vue.js
 
 I tried **Vue 2.0** this week, and the **Single File Component (.vue)** is a masterpiece.
 
@@ -60,7 +60,7 @@ export default {
 
 It keeps my structure, behaviour, and style in one place, but separates them cleanly. The `scoped` attribute on the style block is a lovely touch too: those styles only apply to this component, so no more worrying about `.user-card` clashing with something else on the page.
 
-### Directives are Back
+## Directives are Back
 
 Vue brings back the directives I loved in Angular 1 (`v-if`, `v-for`), but without the digest cycle performance nightmares. Here's that same user list in Vue:
 
@@ -84,14 +84,14 @@ It's just HTML with a few extra attributes. Anyone on the team who knows HTML ca
 
 Under the hood, Vue tracks which data each part of the template uses. When that data changes, it knows exactly which bits of the page need updating, so it doesn't have to check everything like Angular 1's digest cycle did.
 
-### Other things I like so far
+## Other things I like so far
 
 - **Computed properties.** Values that are worked out from other data and cached until that data changes. Perfect for things like filtered lists or totals.
 - **You can start small.** Drop a single `<script>` tag on an existing page and use Vue for one widget. No build step required until you want one.
 - **`vue-cli`.** When you *do* want a proper build setup, `vue init webpack my-project` gives you Webpack, hot reloading and single file components, all configured. After my [Webpack adventures](/blog/2016-10-10-webpack-configuration-hell.html), that's a real relief.
 - **The docs are excellent.** Honestly some of the best I've read for any framework.
 
-### Decision time
+## Decision time
 
 I think for my next fast-paced client project, I'm going with Vue. It lowers the barrier to entry for my junior devs significantly compared to the "everything is JavaScript" mental model of React.
 

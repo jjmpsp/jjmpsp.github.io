@@ -12,7 +12,7 @@ It's not just about what's fun to work with, either. Organisations choose techno
 
 <!--more-->
 
-### How I decide what's worth learning
+## How I decide what's worth learning
 
 Before committing months of evenings to something new, I like to check a few things:
 
@@ -23,19 +23,19 @@ Before committing months of evenings to something new, I like to check a few thi
 
 Here are the ones I think are the greatest developments in the industry right now.
 
-### .NET Core
+## .NET Core
 
 Microsoft's .NET used to mean Windows servers and expensive licences. .NET Core changes that: it's open source, it runs on Windows, macOS and Linux, and it's fast. You can build web apps and APIs with ASP.NET Core and run them in a Docker container on any cloud.
 
 For anyone already working in a Microsoft shop, it's a natural next step. For everyone else, it's a seriously good option that's no longer tied to Windows.
 
-### React & React Native
+## React & React Native
 
 React is everywhere on the front-end, and it doesn't look like that's changing any time soon. Learn components, state and props, and you're in a great position for a huge number of front-end jobs.
 
 The bonus is React Native: take what you've learned and build real native apps for iOS and Android. One skill set, three platforms.
 
-### Azure
+## Azure
 
 This is one of Microsoft's greatest inventions since Hyper-V!
 
@@ -43,7 +43,7 @@ More and more organisations are moving their servers to the cloud, and for anyon
 
 If you want to get started, Microsoft's free [Microsoft Learn](https://docs.microsoft.com/learn/) modules are a great place to begin, and the AZ-900 Azure Fundamentals exam is a good first certification to aim for.
 
-### Don't forget the fundamentals
+## Don't forget the fundamentals
 
 Technologies come and go. The things underneath them (networking, security, databases, writing clean code, and being able to learn new things quickly) don't. Whatever you pick, make sure you understand *why* it works, not just how to use it.
 

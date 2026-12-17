@@ -24,7 +24,7 @@ export async function getStaticPaths() {
 const { year, posts } = Astro.props;
 ---
 
-<BaseLayout title={`Archive for ${year} | Joel Murphy`}>
+<BaseLayout pageType="CollectionPage" title={`Archive for ${year} | Joel Murphy`} description={`${posts.length} post${posts.length === 1 ? '' : 's'} Joel Murphy wrote in ${year}, including ${posts.slice(0, 2).map((p) => p.data.title).join(' and ')}.`}>
     <div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
         <div class="mb-8 border-b border-gray-100 pb-4">
              <span class="text-sm text-gray-500 uppercase tracking-widest">Archive</span>

@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about getting to grips with **Rust**'s ownership and borrowing rules. This quarter, I'm moving on to the second item on my list.
 
-### Focus for Q2 2024
+## Focus for Q2 2024
 
 For this quarter, my primary focus is shifting towards **Rust & Performance**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Rust & Performance**.
 2. **Exploring WebAssembly:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: WebAssembly
+## This quarter: WebAssembly
 
 WebAssembly (Wasm) is a compact binary format that runs in every modern browser at close to native speed. You don't usually write it by hand: you compile it from languages like Rust, C++ or Go. Rust has some of the best tooling for it, which is why it's next on my list.
 
@@ -55,18 +55,18 @@ await init();
 console.log(fibonacci(50));
 ```
 
-### When is it worth it?
+## When is it worth it?
 
 This is the main thing I want to work out. WebAssembly is great for heavy number crunching: image and video processing, games, simulations, or bringing existing C/C++ libraries to the web. But calling between JavaScript and Wasm has a cost, and for everyday DOM work, plain JavaScript is usually simpler and just as fast.
 
 It's also not just for browsers any more. WASI lets Wasm run on servers, and some platforms use it for lightweight, sandboxed functions at the edge.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - The free [Rust and WebAssembly book](https://rustwasm.github.io/docs/book/).
 - Building a small browser demo that does something heavy in Rust, and comparing it with a plain JavaScript version.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application, designed using **System Design** principles, to cement this knowledge. Theory is good, but code is better.
 

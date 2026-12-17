@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 I spent a lot of time digging into **Machine Learning** last quarter. It was challenging, but I feel much more confident using it in production environments now.
 
-### Focus for Q1 2023
+## Focus for Q1 2023
 
 For this quarter, my primary focus is shifting towards **AI & Automation**.
 
@@ -21,11 +21,11 @@ For this quarter, my primary focus is shifting towards **AI & Automation**.
 2. **Exploring Python:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### Why AI, and why now?
+## Why AI, and why now?
 
 ChatGPT was released at the end of November 2022, and it's pretty much all anyone in tech has talked about since. Don't get me wrong, there's a lot of hype. But under the hype there's a genuinely useful tool, and the [OpenAI API](https://platform.openai.com/docs) means developers can build it into their own applications. I'd rather understand it properly than just have opinions about it.
 
-### This quarter: how the models actually work
+## This quarter: how the models actually work
 
 "Understanding the internals" of something as big as GPT-3 is a stretch. But I want to understand enough to use it well:
 
@@ -52,13 +52,13 @@ response = openai.Completion.create(
 print(response.choices[0].text.strip())
 ```
 
-### How I'm going to do it
+## How I'm going to do it
 
 - The OpenAI API documentation and its examples.
 - Trying the same prompt with different settings and comparing the results.
 - Keeping an eye on the usage page, as every token costs money.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **GitHub Copilot** to cement this knowledge. Theory is good, but code is better.
 

@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about **microservices** and where to draw service boundaries. This quarter, I'm starting the practical project.
 
-### Focus for Q2 2025
+## Focus for Q2 2025
 
 For this quarter, my primary focus is shifting towards **Architecture & Leadership**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Architecture & Leadersh
 2. **Exploring Team Management:** I want to get better at this, and put what I learn into practice with my own team.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: the demo app, with event sourcing
+## This quarter: the demo app, with event sourcing
 
 The practical project for this year is a small demo application built with **event sourcing**. Most applications store the *current* state: a bank account has a balance of £50. An event-sourced application stores *every change* that happened instead:
 
@@ -51,13 +51,13 @@ const balance = events.reduce((total, event) => {
 console.log(balance); // 50
 ```
 
-### Why bother?
+## Why bother?
 
 - **A complete audit trail**, for free. You can see exactly how you got to the current state.
 - **Time travel.** You can rebuild the state as it was at any point in the past.
 - **Events fit microservices.** Other services can subscribe to events, which ties in nicely with last quarter.
 
-### The trade-offs I want to understand
+## The trade-offs I want to understand
 
 - **Projections:** read-friendly views built from events, and keeping them up to date.
 - **Snapshots:** so you don't have to replay millions of events every time.
@@ -66,7 +66,7 @@ console.log(balance); // 50
 
 It's often paired with **CQRS** (Command Query Responsibility Segregation), which separates the code that changes data from the code that reads it.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **Event Sourcing** to cement this knowledge. Theory is good, but code is better.
 

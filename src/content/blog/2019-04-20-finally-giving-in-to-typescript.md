@@ -12,7 +12,7 @@ That was my argument for years. I didn't want to define interfaces. I didn't wan
 
 <!--more-->
 
-### The Bug That Broke the Camel's Back
+## The Bug That Broke the Camel's Back
 
 Last week, we shipped a bug to production because I passed a number string `"5"` into a function that expected a number `5`, and `Math.floor` returned something unexpected. It took us 4 hours to debug.
 
@@ -41,11 +41,11 @@ addVat("5");
 
 The red squiggle appears as you type. No deploy, no 4 hours of debugging.
 
-### What TypeScript actually is
+## What TypeScript actually is
 
 TypeScript is JavaScript with types added on top. Every valid JavaScript file is (more or less) valid TypeScript, and the compiler strips the types out again to give you normal JavaScript that runs anywhere. The types only exist while you're writing code, to catch mistakes before they happen.
 
-### Experience So Far
+## Experience So Far
 
 I'm converting a small utility library to TypeScript.
 
@@ -71,7 +71,7 @@ function greet(user: User) {
 
 Now every function that takes a `User` knows exactly what's on it, and so does your editor.
 
-### Adopting it gradually
+## Adopting it gradually
 
 You don't have to convert everything in one go, which was one of my biggest worries. A few things that have helped:
 

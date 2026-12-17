@@ -20,6 +20,26 @@ const { title, description, date, updated, heroImage, tags, archived } = post.da
 const { role, duration, skills } = post.data as { role?: string; duration?: string; skills?: string[] };
 
 const isBlog = post.collection === 'blog';
+
+// Entries without a description (some portfolio pages) get the start of their text instead of
+// the site-wide description, so no two pages share one.
+const summary = (body: string = '') => {
+	const text = body
+		.replace(/```[\s\S]*?```/g, ' ')
+		.replace(/^#{1,6} .*$/gm, '\n')
+		.replace(/^\s*(<[^>]+>)*\s*(\*\*|__)?[^.\n]{1,40}(\*\*|__)?\s*(<\/[^>]+>)*\s*$/gm, '\n') // short title-like lines
+		.replace(/&nbsp;/g, ' ')
+		.split(/\n\s*\n/)
+		.map((p) => p.replace(/<[^>]+>/g, ' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#*_>`|]/g, '').replace(/\s+/g, ' ').trim())
+		.filter((p) => p.length > 60 && !/^(-|\d+\.)\s/.test(p) && !/^Lorem/.test(p))
+		.join(' ');
+	if (!text) return undefined;
+	return text.length <= 160 ? text : text.slice(0, 157).replace(/\s+\S*$/, '') + '…';
+};
+const portfolioSummary = role
+	? `${title}: Joel Murphy's work as ${role}${duration ? ` (${duration})` : ''}${skills?.length ? `, using ${skills.slice(0, 4).join(', ')}` : ''}.`
+	: undefined;
+const metaDescription = description ?? summary(post.body) ?? portfolioSummary;
 const fmt = formatDate;
 const minutes = readingTime(post.body);
 
@@ -60,7 +80,7 @@ const schema = articleNode({
 	type: schemaType,
 	url,
 	title,
-	description,
+	description: metaDescription,
 	image: shareImage ?? '/static/img/og-default.png',
 	published: date,
 	modified: updated,
@@ -71,8 +91,8 @@ const schema = articleNode({
 ---
 
 <BaseLayout
-	title={`${title} | Joel Murphy`}
-	description={description ?? undefined}
+	title={title.length > 55 ? title : `${title} | Joel Murphy`}
+	description={metaDescription}
 	type={date ? 'article' : 'website'}
 	image={shareImage}
 	imageAlt={title}
@@ -141,7 +161,7 @@ const schema = articleNode({
 			</script>
 		)}
 
-		<ShareBar url={url} title={title} description={description} image={shareImage ? abs(shareImage) : undefined} noun={isBlog ? 'post' : 'page'} />
+		<ShareBar url={url} title={title} description={metaDescription} image={shareImage ? abs(shareImage) : undefined} noun={isBlog ? 'post' : 'page'} />
 
 		<!-- Extra space keeps the ad clear of the share buttons, so it isn't clicked by mistake. -->
 		<AdSense slot="inArticle" format="fluid" layout="in-article" class="mt-14" />

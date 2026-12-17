@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about using **Python** to automate everyday tasks. This quarter, I want to turn the AI on my own code.
 
-### Focus for Q3 2023
+## Focus for Q3 2023
 
 For this quarter, my primary focus is shifting towards **AI & Automation**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **AI & Automation**.
 2. **Exploring Python:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: the demo app, with GitHub Copilot
+## This quarter: the demo app, with GitHub Copilot
 
 The practical project for this year is a small demo application built with **GitHub Copilot** as a pair programmer. Copilot suggests code as you type in your editor, from a single line to a whole function.
 
@@ -40,18 +40,18 @@ def slugify(title: str) -> str:
     isn't a letter, number or hyphen."""
 ```
 
-### My ground rules
+## My ground rules
 
 - **I review every line** before accepting it, as if a junior developer had written it.
 - **Tests first** where I can, so I know whether a suggestion actually works.
 - **If I don't understand it, I don't commit it.**
 
-### How I'm going to do it
+## How I'm going to do it
 
 - The [GitHub Copilot documentation](https://docs.github.com/en/copilot).
 - Building the demo app with Copilot switched on, and keeping notes on what helped and what didn't.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **GitHub Copilot** to cement this knowledge. Theory is good, but code is better.
 

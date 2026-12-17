@@ -4,11 +4,13 @@ permalink: about/technical-skills.html
 title: Technical Skills
 narrow: false
 crumbtitle: About Joel Murphy
-description: Information about Joel Murphy, including technical expertise, personal interests, and life achievements. 
-ogDescription: Information about Joel Murphy, including technical expertise, personal interests, and life achievements. 
+description: Joel Murphy's technical skills and qualifications, from enterprise applications and systems integration to software engineering, cloud and networking.
+ogDescription: Joel Murphy's technical skills and qualifications, from enterprise applications and systems integration to software engineering, cloud and networking.
 ---
 
 ## Skills Overview
+Joel's experience spans **enterprise applications, systems integration, IT leadership and software engineering**. He is currently working at [Data Integration Works](https://dataintegrationworks.co.uk/). Before that he worked at NHS Wales, at the NHS Wales Informatics Service, where he maintained and developed the [Learning@Wales e-learning platform](/portfolio/learning-at-wales.html) used across NHS Wales.
+
 Joel is passionate about developing innovative I.T solutions and delivering them to clients, or organisations in an exceptional standard. Over the past decade, Joel has learned to become a team leader, in addition to an expert software developer from running his own businesses and working in multiple digital organisations.
 
 Joel has worked for small start-up companies, as well as corporations in contracted & employed positions. Due to this, his skills are flexible and tie into many different I.T positions - especially those involving Software Development, or Project Management. Joel is able to fit into existing roles with his skills, or train on a job to acquire skills specific to an organisation’s needs.

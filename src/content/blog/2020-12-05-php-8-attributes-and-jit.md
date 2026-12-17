@@ -9,7 +9,7 @@ tags: ["PHP", "PHP 8", "New Features", "JIT"]
 
 <!--more-->
 
-### Constructor Property Promotion
+## Constructor Property Promotion
 
 Look at this diff. It's beautiful.
 
@@ -35,7 +35,7 @@ class Point {
 
 I write so many Value Objects and DTOs; this saves me thousands of keystrokes. (Notice the trailing comma after the last parameter too. That's now allowed in parameter lists, which makes diffs cleaner.)
 
-### Attributes (Annotations)
+## Attributes (Annotations)
 
 Finally, native support for metadata! No more parsing DocBlocks with Regex to read `@Route("/api/users")`. Now we have `#[Route("/api/users")]` and it's a first-class citizen in the language.
 
@@ -53,7 +53,7 @@ public function list() { /* ... */ }
 
 Frameworks can read attributes with the Reflection API (`$method->getAttributes()`), and because they're actual code, your IDE understands them too. Symfony already supports them for routes.
 
-### Named Arguments
+## Named Arguments
 
 You can now pass arguments by name, in any order, and skip the optional ones you don't care about:
 
@@ -65,7 +65,7 @@ htmlspecialchars($string, ENT_QUOTES, 'UTF-8', false);
 htmlspecialchars($string, double_encode: false);
 ```
 
-### match
+## match
 
 `match` is like `switch`, but it returns a value, uses strict comparison (`===`), and doesn't need `break`:
 
@@ -80,7 +80,7 @@ $label = match ($statusCode) {
 
 If nothing matches and there's no `default`, it throws an error rather than quietly carrying on.
 
-### The Nullsafe Operator
+## The Nullsafe Operator
 
 No more chains of null checks:
 
@@ -95,7 +95,7 @@ if ($user !== null && $user->getAddress() !== null) {
 $country = $user?->getAddress()?->getCountry();
 ```
 
-### And the JIT?
+## And the JIT?
 
 PHP normally compiles your code to *opcodes*, which are then run by the Zend Engine (and cached by OPcache). The JIT goes a step further and compiles hot code paths into machine code while the program runs.
 

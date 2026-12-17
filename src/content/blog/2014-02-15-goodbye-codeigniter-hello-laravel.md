@@ -12,7 +12,7 @@ The lack of namespacing (PHP 5.3 is standard now, come on!), the singleton patte
 
 <!--more-->
 
-### What's wrong with CodeIgniter?
+## What's wrong with CodeIgniter?
 
 Nothing, if you're building a small site and want to get it out of the door quickly. That's always been its strength. The problems start when a project grows:
 
@@ -21,7 +21,7 @@ Nothing, if you're building a small site and want to get it out of the door quic
 - **Testing is painful.** Because everything reaches out to the global CodeIgniter instance, it's really hard to swap out a dependency (like the database) for a fake one in a unit test.
 - **No package manager.** Third-party code gets downloaded as a zip and dropped into a folder. Updating it is a manual job that nobody ever does.
 
-### Enter Laravel 4
+## Enter Laravel 4
 
 I tried **Laravel** this week, and it feels like a breath of fresh air.
 
@@ -32,7 +32,7 @@ I tried **Laravel** this week, and it feels like a breath of fresh air.
 
 Let's look at a few of these side by side.
 
-#### Getting a user's posts
+### Getting a user's posts
 
 The CodeIgniter way:
 
@@ -57,7 +57,7 @@ $posts = User::find(1)->posts;
 
 It reads like English. I love it.
 
-#### Routes in one place
+### Routes in one place
 
 In CodeIgniter the URL is worked out from the controller and method names, with a `routes.php` file for overrides. In Laravel, every route is defined explicitly, which makes it dead easy to see what your app actually does:
 
@@ -66,7 +66,7 @@ Route::get('users/{id}', 'UserController@show');
 Route::post('users', 'UserController@store');
 ```
 
-#### Templates with Blade
+### Templates with Blade
 
 ```php
 @foreach ($posts as $post)
@@ -76,7 +76,7 @@ Route::post('users', 'UserController@store');
 
 A little gotcha for anyone else switching over: in Laravel 4, `{{ }}` echoes the value *as is*, while the triple braces `{{{ }}}` escape it. Use the triple braces for anything a user has typed in, or you're opening yourself up to cross-site scripting.
 
-#### Artisan and migrations
+### Artisan and migrations
 
 Database changes are now proper code that lives in version control, instead of SQL files I email to myself:
 
@@ -85,7 +85,7 @@ php artisan migrate:make create_posts_table
 php artisan migrate
 ```
 
-### The IoC container
+## The IoC container
 
 It's a steep learning curve understanding the *IoC (Inversion of Control)* container, but the code I'm writing is cleaner, more decoupled, and actually testable.
 
@@ -113,6 +113,6 @@ App::bind('UserRepositoryInterface', 'EloquentUserRepository');
 
 In my tests I can now bind a fake repository instead of the real one, and the controller doesn't know or care. Try doing that cleanly in CodeIgniter!
 
-### Moving on
+## Moving on
 
 CodeIgniter served me well, but it's time to move on. If you're still on CodeIgniter and starting a new project, I'd really recommend giving Laravel a weekend. The first few hours are a bit confusing, but you'll come out the other side writing much better PHP.

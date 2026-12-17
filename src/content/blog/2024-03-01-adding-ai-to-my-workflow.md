@@ -11,7 +11,7 @@ I've been using **GitHub Copilot** for a month now.
 
 <!--more-->
 
-### It's a Super-Powered Autocomplete
+## It's a Super-Powered Autocomplete
 
 It doesn't "solve" the architectural problems. It doesn't know *why* I want to build a specific feature.
 
@@ -32,7 +32,7 @@ function calculateDaysBetweenDates(date1, date2) {
 
 I didn't have to Google syntax. I didn't have to look up the `Date` API. I just kept flowing.
 
-### Where it helps (and where it doesn't)
+## Where it helps (and where it doesn't)
 
 **Good at:**
 - **Boilerplate:** config files, DTOs, form validation, API clients.
@@ -45,14 +45,14 @@ I didn't have to Google syntax. I didn't have to look up the `Date` API. I just 
 - **Your business rules:** it doesn't know your users or your domain.
 - **Being up to date:** it can suggest APIs that have since been deprecated.
 
-### Getting better suggestions
+## Getting better suggestions
 
 - **Name things clearly.** `calculateDaysBetweenDates` gets a better suggestion than `calc`.
 - **Write the comment first.** Describe what the function should do, then let it suggest the code.
 - **Keep related files open.** It uses your open tabs as context.
 - **Accept less.** Taking a suggestion line by line (rather than a whole 40-line block) keeps you in control.
 
-### The Risk
+## The Risk
 
 The risk is complacency. Sometimes it suggests code that *looks* right but uses a deprecated library or has a subtle bug. Code Review is more important than ever, even for your own code. And be careful with what you paste into any AI tool: keep secrets, credentials and personal data out of it, and check your organisation's policy first.
 

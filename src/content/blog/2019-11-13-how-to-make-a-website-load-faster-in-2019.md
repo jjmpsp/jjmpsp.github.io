@@ -12,23 +12,23 @@ In 2019, web development is easier than ever, but that often leads to "bloat." H
 
 <!--more-->
 
-### Measure first
+## Measure first
 
 Before you change anything, find out where the time is going. Google's **Lighthouse** (built into Chrome DevTools, under the Audits tab) is an incredible resource for testing your webpages and getting actionable advice on performance, accessibility, and SEO. [WebPageTest](https://www.webpagetest.org/) is great for seeing a waterfall of every request your page makes.
 
 Run a test, make one change, and test again. That way you know what actually helped.
 
-### The Hosting Environment
+## The Hosting Environment
 
 Are you using shared hosting? If so, you're sharing resources with hundreds of other sites. Consider moving to your own instance (VPS) to ensure dedicated resources for your application.
 
 Also think about *where* your server is. If most of your visitors are in the UK, a server in the UK will respond faster than one on the other side of the world.
 
-### Use a CDN
+## Use a CDN
 
 A Content Delivery Network (like Cloudflare) keeps copies of your images, CSS and JavaScript on servers all over the world, so visitors download them from somewhere nearby. Many CDNs have a free tier, and it takes a lot of load off your own server.
 
-### Use a Caching Layer
+## Use a Caching Layer
 
 RAM is much faster than disk. Storing frequently accessed data in a caching layer (like Redis or Memcached) can drastically reduce load times.
 
@@ -44,11 +44,11 @@ Don't forget the browser's cache, either. Tell browsers to keep static files for
 </IfModule>
 ```
 
-### Compress everything
+## Compress everything
 
 Turn on gzip (or Brotli, where your server supports it) for text files like HTML, CSS and JavaScript. It's usually a one-line change and can cut their size by 70% or more. Minifying your CSS and JavaScript helps too.
 
-### Do You Need jQuery?
+## Do You Need jQuery?
 
 I'm a sucker for jQuery, but many sites today don't actually need it. Vanilla JavaScript is more capable than ever. Check out [youmightnotneedjquery.com](http://youmightnotneedjquery.com/) to see if you can shed that extra weight.
 
@@ -58,7 +58,7 @@ The same goes for any library: every script you add has to be downloaded, parsed
 <script src="/js/app.js" defer></script>
 ```
 
-### Mobile-First Performance
+## Mobile-First Performance
 
 A massive portion of web traffic is now on mobile. In the UK and elsewhere, mobile data can be expensive. As developers, we have a responsibility to optimise for these users.
 
@@ -75,11 +75,11 @@ loading="lazy"
 alt="A description of the photo">
 ```
 
-### Do you need a server at all?
+## Do you need a server at all?
 
 If your content doesn't change on every request, a static site might be the fastest option of all. It's the reason I [switched from WordPress to Jekyll](/blog/2018-05-10-why-i-ditched-wordpress-for-jekyll.html).
 
-### Checklist
+## Checklist
 
 1. Measure with Lighthouse.
 2. Get decent hosting, close to your visitors.

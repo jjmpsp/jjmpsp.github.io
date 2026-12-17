@@ -13,7 +13,7 @@ That stops today. I've started using **Bower**.
 
 <!--more-->
 
-### What's wrong with downloading zip files?
+## What's wrong with downloading zip files?
 
 It works, but it's a pain to maintain:
 
@@ -22,7 +22,7 @@ It works, but it's a pain to maintain:
 - **Dependencies aren't tracked.** Bootstrap's JavaScript needs jQuery. Nothing in your project says so, apart from that one `<script>` tag you hope nobody removes.
 - **Your repo fills up with other people's code.**
 
-### Why Bower?
+## Why Bower?
 
 Bower is a package manager built specifically for the frontend. You list what you need in a `bower.json` file, and Bower downloads it for you:
 
@@ -49,7 +49,7 @@ bower install
 
 and they've got exactly the same versions as me. I've added `bower_components` to my `.gitignore`, so none of it gets committed.
 
-### The Problem
+## The Problem
 
 The folder structure `bower_components` is massive. Every package comes with its source files, docs, tests and whatever else the author decided to include. I'm now having to configure my build pipeline to cherry-pick the distribution files out of these folders.
 
@@ -69,7 +69,7 @@ gulp.task('vendor', function () {
 
 It feels a bit messy, but it's better than manually checking for updates on vendor websites.
 
-### What about npm for everything?
+## What about npm for everything?
 
 I hear some people are trying to use npm for frontend code too via Browserify. You `require('jquery')` in your JavaScript just like you would in Node, and Browserify bundles it all into a single file for the browser. That seems complicated. I think I'll stick with Bower for now.
 

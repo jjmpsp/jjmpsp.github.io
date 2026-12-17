@@ -11,13 +11,13 @@ Now, everyone uses Cloudflare, Akamai, or DataDome. "403 Forbidden" is the night
 
 <!--more-->
 
-### Why sites block bots
+## Why sites block bots
 
 It's worth remembering why this happens. A huge share of web traffic is automated, and a lot of it is bad: credential stuffing, ticket scalping, inventory hoarding, content theft and denial-of-service attacks. Bot protection services look at a whole range of signals (your IP address and its reputation, your headers, your browser's fingerprint, how fast you make requests, and how you move around a page) and score how likely you are to be a human.
 
 Legitimate scrapers get caught in the same net.
 
-### My Survival Kit
+## My Survival Kit
 
 1. **Header Rotation:** You can't just send a request. You need a valid `User-Agent`, `Referer`, and realistic `Accept-Language` headers.
 2. **Residential Proxies:** Datacenter IPs (AWS, DigitalOcean) are flagged instantly. I've had to start using residential proxy providers to route traffic through real devices.
@@ -25,7 +25,7 @@ Legitimate scrapers get caught in the same net.
 
 The technical challenge has shifted from "parsing HTML" to "pretending to be human."
 
-### Before you reach for any of that
+## Before you reach for any of that
 
 Honestly, the best way to avoid a 403 is often not to need to scrape at all:
 

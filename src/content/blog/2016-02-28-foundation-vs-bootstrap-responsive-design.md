@@ -12,7 +12,7 @@ For my latest project, I decided to try **Zurb Foundation**.
 
 <!--more-->
 
-### The two frameworks at a glance
+## The two frameworks at a glance
 
 Both frameworks do the same basic job: a responsive grid, a set of ready-made components (buttons, navigation, modals and so on) and some JavaScript to make them work. Where they differ is in how much they decide for you.
 
@@ -23,7 +23,7 @@ Both frameworks do the same basic job: a responsive grid, a set of ready-made co
 | Best for | Admin panels, prototypes, internal tools | Custom designs |
 | Community | Huge | Smaller, but solid |
 
-### Semantic Grid
+## Semantic Grid
 
 What I love about Foundation (specifically using the SCSS version) is the ability to create semantic grids easily.
 
@@ -46,15 +46,15 @@ My HTML stays clean. The markup describes *what* something is, and the styles de
 
 If the design changes and the sidebar needs to be 4 columns wide, I change one line of SCSS instead of hunting through every template. (To be fair, you can do something similar with Bootstrap's mixins, but Foundation feels like it was designed to be used this way.)
 
-### Only include what you need
+## Only include what you need
 
 Because Foundation is Sass from top to bottom, I can switch off the components I'm not using in the settings file. No modals on the site? Don't include them. The final CSS file ends up a lot smaller than if I'd dropped the whole framework in.
 
-### Accessibility
+## Accessibility
 
 Foundation also seems to take accessibility (a11y) extremely seriously out of the box, pushing hard on ARIA attributes. Its components come with the right roles and keyboard support built in, and the docs explain *why* each attribute is there, which is a nice way to learn.
 
-### So which one should you use?
+## So which one should you use?
 
 Bootstrap is great for admin dashboards, but for a custom design, I feel Foundation fights me less. The default styles are more minimal, meaning I spend less time overwriting `!important` rules.
 

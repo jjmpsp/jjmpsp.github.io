@@ -19,8 +19,8 @@ const svg = `
   <circle cx="${180 + PHOTO / 2}" cy="${H / 2}" r="${PHOTO / 2 + 10}" fill="#9fce7f"/>
   <text x="560" y="250" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">Joel Murphy</text>
   <text x="560" y="320" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="38" fill="#9fce7f">Senior IT and Digital Leader</text>
-  <text x="560" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#c9ccd1">Writing on development, DevOps,</text>
-  <text x="560" y="432" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#c9ccd1">leadership and travel</text>
+  <text x="560" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#c9ccd1">Enterprise applications · Integrations</text>
+  <text x="560" y="432" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#c9ccd1">IT leadership · Software engineering</text>
   <text x="560" y="520" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28" fill="#8a8f96">joel-murphy.co.uk</text>
 </svg>`;
 

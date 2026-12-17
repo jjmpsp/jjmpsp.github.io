@@ -46,13 +46,13 @@ Here is my agenda for the event, showing which talks and presentations I'll be p
 <div id="external">
 <div id="my-schedule">
 <div class="grid-container align-center">
-<h1>My personal schedule</h1>
+<h2>My personal schedule</h2>
 </div>
 <div class="grid-container schedule">
-<h2>
+<h3>
 Day 1
 <small>25th September 2019</small>
-</h2>
+</h3>
 <div class="card special_event">
 <div class="card-divider">
 <span class="time">08:00</span>
@@ -371,10 +371,10 @@ John Azariah
 </div>
 </div>
 <div class="grid-container schedule">
-<h2>
+<h3>
 Day 2
 <small>26th September 2019</small>
-</h2>
+</h3>
 <div class="card special_event">
 <div class="card-divider">
 <span class="time">08:30</span>
@@ -662,10 +662,10 @@ Liz Fong-Jones
 </div>
 </div>
 <div class="grid-container schedule">
-<h2>
+<h3>
 Day 3
 <small>27th September 2019</small>
-</h2>
+</h3>
 <div class="card special_event">
 <div class="card-divider">
 <span class="time">08:30</span>

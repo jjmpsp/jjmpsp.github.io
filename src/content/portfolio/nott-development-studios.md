@@ -12,7 +12,7 @@ skills:
 ## About Nott Development Studios (NDS)
 
 <div class="card mb-3">
-    <img class="card-img-top" src = "/static/img/nott-development-studios.png"/>
+    <img alt="Screenshot of Nott Development Studios (NDS) website." class="card-img-top" src = "/static/img/nott-development-studios.png"/>
     <div class="card-body bg-light">
         <div class="card-text">Screenshot of Nott Development Studios (NDS) website.</div>
     </div>

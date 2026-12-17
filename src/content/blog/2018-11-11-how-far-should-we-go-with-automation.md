@@ -12,7 +12,7 @@ And a lot of what we do in I.T comes down to one thing: automating stuff. But I'
 
 <!--more-->
 
-### Do we really need smart light switches?
+## Do we really need smart light switches?
 
 One of the simplest ways to demonstrate what a smart home is to non-techies is to show them you switching your bedroom light on by using your voice.
 
@@ -29,7 +29,7 @@ The good ol' light switch works every time. It doesn't need Wi-Fi, it doesn't ne
 
 To be fair, there are some genuinely great uses for this kind of technology. For someone with limited mobility, being able to control the lights, heating and doors by voice can be life-changing. But for most of us, it's convenience for the sake of convenience.
 
-### Where does it stop?
+## Where does it stop?
 
 Computers can automate a whole lot of tasks for us, but how far should we go before our jobs are actually at risk because there are millions of computers in the world doing the jobs us humans used to do?
 
@@ -39,19 +39,19 @@ Emptying the rubbish (or trash for you US readers)? There'll be a bin for that s
 
 Each one of these on its own seems harmless. Added together, there's less and less reason to get up off the sofa.
 
-### What happens to pocket money?
+## What happens to pocket money?
 
 Remember being a young child and you'd try your absolute best to earn money by doing small errands around the house for an allowance?
 
 Washing the car, mowing the lawn, taking the bins out. Those little jobs taught a lot of us that money comes from doing something useful. If the house does all of its own chores, what's left for kids to do?
 
-### Are we just making ourselves lazier?
+## Are we just making ourselves lazier?
 
 In a real life scenario we have objects that we humans want to interact with, but by making all of these devices 'smart' by connecting them to the internet, we're actually making ourselves even lazier.
 
 And every one of those devices is another thing that needs updating, another thing that can be hacked, and another thing collecting data about what goes on inside your home.
 
-### So, how far should we go?
+## So, how far should we go?
 
 There's a big difference between automating the boring, repetitive, error-prone jobs (the kind of stuff we automate in I.T every day) and automating things that were never really a problem in the first place.
 

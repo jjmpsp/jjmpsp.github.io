@@ -12,7 +12,7 @@ Enter **Backbone.js**.
 
 <!--more-->
 
-### The problem with jQuery soup
+## The problem with jQuery soup
 
 Don't get me wrong, jQuery is brilliant at what it does. The problem is that it doesn't tell you *how* to organise anything. So you end up with code like this scattered all over the place:
 
@@ -28,7 +28,7 @@ $('.add-item').click(function () {
 
 It works, but your data lives in the DOM, the HTML is glued together with strings, and every time something changes you have to remember every other bit of the page that needs updating. Multiply that by a few dozen features and you've got the monster I mentioned above.
 
-### What Backbone gives you
+## What Backbone gives you
 
 Backbone promises to bring *Model-View-Controller (MVC)* structure to the frontend. In practice it gives you a handful of building blocks:
 
@@ -59,7 +59,7 @@ var ItemView = Backbone.View.extend({
 
 Much nicer. But I must admit, trying to manually manage Views and avoid memory leaks ("zombie views") was a nightmare at first. If you replace a view without unbinding its events, the old one hangs around in memory and keeps reacting to model changes. You end up writing the same "close this view properly" code over and over again.
 
-### Why Marionette?
+## Why Marionette?
 
 Then I found **Marionette.js**. It sits on top of Backbone and solves so many boilerplate issues.
 
@@ -97,7 +97,7 @@ App.start();
 
 There's no manual rendering of each item, no string concatenation and no clean-up code. When I call `App.mainRegion.show()` with a different view later on, Marionette closes the old one and unbinds its events for me. That alone has saved me hours of head-scratching.
 
-### Is it worth it?
+## Is it worth it?
 
 I'm currently rebuilding a dashboard for a client using this stack. It feels overkill for a simple site, but for this complex app, having a dedicated 'Model' for my data and a 'View' for the UI logic is a lifesaver.
 

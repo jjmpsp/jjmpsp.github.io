@@ -12,11 +12,11 @@ I decided enough was enough. It was time to treat my infrastructure like my code
 
 <!--more-->
 
-### Why Terraform?
+## Why Terraform?
 
 I looked at CloudFormation (too verbose/AWS specific) and Pulumi (cool, but I wanted a declarative configuration language), so Terraform's HCL (HashiCorp Configuration Language) seemed like the industry standard to beat.
 
-### The Experiment
+## The Experiment
 
 My goal was simple: Provision a VPC, a public subnet, and a single EC2 instance running a web server.
 
@@ -135,7 +135,7 @@ terraform apply     # make it so
 terraform destroy   # tear it all down again
 ```
 
-### Managing State
+## Managing State
 
 The concept of the *State File* (`terraform.tfstate`) is critical. I learned the hard way that you shouldn't commit this to Git if it contains secrets (even though you shouldn't put secrets in plain text anyway). Setting up remote state in an S3 bucket with DynamoDB for locking seems to be the best practice to prevent two people (or just me on two different laptops) from corrupting the infra.
 
@@ -153,11 +153,11 @@ terraform {
 
 The state file is how Terraform knows what it has already built, so it can work out the difference between your code and reality. Lose it, and Terraform thinks nothing exists.
 
-### A note on licensing
+## A note on licensing
 
 In August 2023, HashiCorp moved Terraform from an open source licence to the Business Source License (BSL). For most people using it to manage their own infrastructure, nothing changes. But it led to a community fork, **OpenTofu**, now looked after by the Linux Foundation, which is worth keeping an eye on.
 
-### Final Thoughts
+## Final Thoughts
 
 Moving to Infrastructure as Code (IaC) is liberating. I can now tear down my entire test environment to save money and spin it back up in minutes with a single command.
 

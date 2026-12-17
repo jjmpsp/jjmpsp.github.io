@@ -11,7 +11,7 @@ Luckily, there is a nice way of doing this through the command line.
 
 <!--more-->
 
-### Export the list (Machine A)
+## Export the list (Machine A)
 
 In the VS Code PowerShell terminal:
 
@@ -28,7 +28,7 @@ esbenp.prettier-vscode
 ms-vscode.powershell
 ```
 
-### Install them all (Machine B)
+## Install them all (Machine B)
 
 Copy `extensions.list` to machine B.
 
@@ -44,7 +44,7 @@ On macOS or Linux, the same thing in Bash looks like this:
 cat extensions.list | xargs -L 1 code --install-extension
 ```
 
-### Tips
+## Tips
 
 - **`code` not found?** On a Mac, open the Command Palette in VS Code (`Cmd+Shift+P`) and run "Shell Command: Install 'code' command in PATH". On Windows it's added for you by the installer.
 - **Want the exact versions?** Use `code --list-extensions --show-versions`.

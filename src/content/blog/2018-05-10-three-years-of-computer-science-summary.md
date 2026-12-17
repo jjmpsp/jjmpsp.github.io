@@ -12,7 +12,7 @@ In this post I will share my personal experience and give you some hints for lea
 
 <!--more-->
 
-### So was it worth it?
+## So was it worth it?
 
 For the experience: **Yes**
 
@@ -20,19 +20,19 @@ For the actual learning content: **No**
 
 Before you even consider completing any degree you should absolutely consider what you expect from it. Degrees are very expensive and although the debt goes unnoticed by many, there's a chance that it may have an impact on you forever.
 
-### Does a student loan affect your ability to get a mortgage?
+## Does a student loan affect your ability to get a mortgage?
 
 In my experience so far, no. I was able to apply for an agreement in principle with a major UK bank and even got funding from a major self-build mortgage credit broker for a self-build project.
 
 The way it works in the UK is that your student loan doesn't show up on your credit file like a credit card or a car loan would. But lenders will see the monthly deduction on your payslip and take it into account when working out how much they're willing to lend you.
 
-### The bit nobody tells you about your payslip
+## The bit nobody tells you about your payslip
 
 One thing to remember is that student loan repayments come out on *top* of tax, national insurance, and pension contributions. This is something that many undergraduates have absolutely no idea about and it really comes back to bite them in the arse when they realise that their pay cheque is a couple of hundred pounds less than they expected each month.
 
 Repayments are a percentage (9%) of everything you earn above the repayment threshold, taken automatically through your employer. Use a take-home pay calculator that includes student loans *before* you accept a job offer, so the number on your first payslip isn't a nasty surprise.
 
-### Three years of computer science in a day
+## Three years of computer science in a day
 
 Here's the good news: pretty much everything taught on a Computer Science degree is available for free online. A typical degree is built from the same core topics, so here's the map:
 
@@ -53,7 +53,7 @@ And some brilliant free places to learn them:
 - **Khan Academy** for brushing up on the maths.
 - **[Teach Yourself Computer Science](https://teachyourselfcs.com/)** suggests one book and one video course for each topic above.
 
-### My advice
+## My advice
 
 If you want the experience (living away from home, meeting people, a few years to figure out what you're into), go for it. If you just want the knowledge, you can get it for the price of an internet connection and a lot of determination.
 

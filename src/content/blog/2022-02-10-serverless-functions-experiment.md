@@ -11,11 +11,11 @@ For my latest side project (a simple API that resizes images), I decided to try 
 
 <!--more-->
 
-### What "serverless" actually means
+## What "serverless" actually means
 
 There are still servers, obviously. You just don't manage them. You write a function, upload it, and the platform runs it whenever a request (or some other event) comes in. It handles scaling, patching and restarting for you, and you pay per request rather than per month.
 
-### The Setup
+## The Setup
 
 I deployed a Next.js app to **Vercel**, and created a file under `pages/api/resize.js`.
 
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
 
 Under the hood, Vercel runs these as AWS Lambda functions, so the same ideas apply if you go straight to AWS.
 
-### The Paradigm Shift
+## The Paradigm Shift
 
 Everything is event-driven now. The function spins up cold, runs for 200ms, and dies.
 
@@ -65,7 +65,7 @@ Everything is event-driven now. The function spins up cold, runs for 200ms, and 
 - **Time and size limits:** functions have a maximum run time, so long-running jobs need a different approach.
 - **Database Connections:** This is the tricky part. Opening a new DB connection for every request is a bad idea. I had to learn about connection pooling in a stateless environment.
 
-### The database connection problem
+## The database connection problem
 
 A traditional server opens a pool of database connections when it starts, and reuses them for every request. Serverless functions don't have a "start", and with 500 functions running at once, you can easily open 500 connections and knock your database over.
 

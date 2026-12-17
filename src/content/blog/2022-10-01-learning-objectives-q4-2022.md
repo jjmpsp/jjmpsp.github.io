@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about building a **serverless demo app**. This quarter, I want to learn how to look after one properly.
 
-### Focus for Q4 2022
+## Focus for Q4 2022
 
 For this quarter, my primary focus is shifting towards **Cloud & Serverless**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **Cloud & Serverless**.
 2. **Exploring Lambda:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: observability and cost
+## This quarter: observability and cost
 
 Serverless apps are made of lots of small moving parts, which makes them harder to see into. And "pay for what you use" is great, right up until something uses a lot more than you expected. So this quarter is about:
 
@@ -54,12 +54,12 @@ def handler(event, context):
 - **Log retention.** CloudWatch keeps logs forever by default, and you pay to store them. Setting a retention period is an easy win.
 - **Watching out for loops.** A function that writes to the same S3 bucket that triggers it can run itself forever!
 
-### How I'm going to do it
+## How I'm going to do it
 
 - Adding structured logs, tracing and alarms to my demo app.
 - Reading the AWS Well-Architected Framework's cost optimisation and operational excellence sections.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **Serverless** to cement this knowledge. Theory is good, but code is better.
 

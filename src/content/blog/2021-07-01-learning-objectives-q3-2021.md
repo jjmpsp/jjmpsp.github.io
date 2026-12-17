@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about **Redux** and state management. This quarter, it's time to put it all together into something I can actually look at.
 
-### Focus for Q3 2021
+## Focus for Q3 2021
 
 For this quarter, my primary focus is shifting towards **React & Frontend**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **React & Frontend**.
 2. **Exploring Redux:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: the demo app, with Tailwind CSS
+## This quarter: the demo app, with Tailwind CSS
 
 The practical project for this year is a small demo application styled with **Tailwind CSS**. Tailwind takes a different approach to CSS: instead of writing classes like `.card` and then styling them in a separate file, you build designs directly in your markup from small "utility" classes:
 
@@ -42,13 +42,13 @@ The first reaction most people have (mine included) is "that's just inline style
 
 It's an interesting contrast to [Foundation and Bootstrap](/blog/2016-02-28-foundation-vs-bootstrap-responsive-design.html), which give you ready-made components to customise.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - The [Tailwind CSS documentation](https://tailwindcss.com/docs), which is honestly one of the best sets of docs around.
 - Building the demo app's pages with React function components and hooks (I'm also [exploring React hooks](/blog/2021-08-20-exploring-react-hooks.html) in more depth).
 - Resisting the urge to write custom CSS unless I really have to.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **Tailwind CSS** to cement this knowledge. Theory is good, but code is better.
 

@@ -12,7 +12,7 @@ But after seeing some incredibly clean code snippets on Twitter (X?), I decided 
 
 <!--more-->
 
-### The "Aha!" Moment
+## The "Aha!" Moment
 
 The first thing I noticed was how much boilerplate just *vanished*. No more `constructor(props)`, no more `this.state = ...`, and definitely no more standard binding of `this`.
 
@@ -55,7 +55,7 @@ function Counter() {
 }
 ```
 
-### The `useEffect` Learning Curve
+## The `useEffect` Learning Curve
 
 Replacing lifecycle methods was... interesting. `useEffect` is powerful, but it tries to do the job of mounting, updating, and unmounting all in one API. 
 
@@ -83,7 +83,7 @@ useEffect(() => {
 
 The [eslint-plugin-react-hooks](https://www.npmjs.com/package/eslint-plugin-react-hooks) package warns you about missing dependencies, which would have saved me a few of those loops.
 
-### Custom Hooks are the Game Changer
+## Custom Hooks are the Game Changer
 
 The real power unlocked when I extracted some logic into my own custom hook, `useFetchData`. Suddenly, I could share stateful logic between components without Higher-Order Components (HOCs) or Render Props hell.
 

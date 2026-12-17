@@ -15,7 +15,7 @@ Here's what I learned comparing the main contenders in 2020.
 
 <!--more-->
 
-### What's a reverse proxy, anyway?
+## What's a reverse proxy, anyway?
 
 A reverse proxy sits in front of your applications and receives every request first. It then decides which backend should handle it (based on the domain name or the path), passes the request on, and sends the response back. Along the way it can handle HTTPS, spread load across several copies of an app, cache responses and add security headers. Your apps only ever have to speak plain HTTP to the proxy.
 

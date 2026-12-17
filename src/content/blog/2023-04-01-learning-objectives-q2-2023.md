@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about understanding how the **OpenAI** models work and how to prompt them. This quarter, I'm moving on to the second item on my list.
 
-### Focus for Q2 2023
+## Focus for Q2 2023
 
 For this quarter, my primary focus is shifting towards **AI & Automation**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **AI & Automation**.
 2. **Exploring Python:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: Python for automation
+## This quarter: Python for automation
 
 I've used Python on and off for years (including the [data science courses back in 2019](/blog/2019-09-16-learning-objectives-for-q4.html)), but I want to get much better at using it for the boring, repetitive tasks that eat up a working week:
 
@@ -49,13 +49,13 @@ if rows:
         writer.writerows(rows)
 ```
 
-### How I'm going to do it
+## How I'm going to do it
 
 - *Automate the Boring Stuff with Python* by Al Sweigart, which is [free to read online](https://automatetheboringstuff.com/).
 - Keeping a list of every repetitive task I do at work, then picking one a week to automate.
 - Using virtual environments (`python -m venv`) for every project, so dependencies don't clash.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **GitHub Copilot** to cement this knowledge. Theory is good, but code is better.
 

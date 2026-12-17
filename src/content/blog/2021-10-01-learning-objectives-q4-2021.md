@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 Last quarter's plan was all about building my demo app with **React and Tailwind CSS**. This quarter, I want to make sure it's built *well*.
 
-### Focus for Q4 2021
+## Focus for Q4 2021
 
 For this quarter, my primary focus is shifting towards **React & Frontend**.
 
@@ -21,7 +21,7 @@ For this quarter, my primary focus is shifting towards **React & Frontend**.
 2. **Exploring Redux:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### This quarter: testing and performance
+## This quarter: testing and performance
 
 Two things that tend to get skipped on side projects (and plenty of real projects too).
 
@@ -46,13 +46,13 @@ A nice side effect: if a test can't find a button by its accessible name, a scre
 - **`React.memo`**, `useMemo` and `useCallback`, to skip work that hasn't changed. (Only where the profiler says it helps. They're not free!)
 - **Code splitting** with `React.lazy`, so users only download the code for the page they're on.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - Writing tests for every component in my demo app.
 - Profiling the app before and after each change, rather than guessing.
 - Running Lighthouse on it, the same way I'd test any [website for speed](/blog/2019-11-13-how-to-make-a-website-load-faster-in-2019.html).
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application using **Tailwind CSS** to cement this knowledge. Theory is good, but code is better.
 

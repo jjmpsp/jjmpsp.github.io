@@ -9,11 +9,11 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 <!--more-->
 
-### Retrospective on Last Quarter
+## Retrospective on Last Quarter
 
 I spent a lot of time digging into **Go** last quarter. It was challenging, but I feel much more confident using it in production environments now.
 
-### Focus for Q1 2024
+## Focus for Q1 2024
 
 For this quarter, my primary focus is shifting towards **Rust & Performance**.
 
@@ -21,13 +21,13 @@ For this quarter, my primary focus is shifting towards **Rust & Performance**.
 2. **Exploring WebAssembly:** I've heard great things about this tool and want to build a small side project with it.
 3. **Reading:** I'm planning to finish "Designing Data-Intensive Applications" (again).
 
-### Why Rust?
+## Why Rust?
 
 Go taught me how nice it is to have a fast, compiled language with simple deployment (one binary, no runtime to install). Rust goes further: it's as fast as C and C++, but its compiler stops whole classes of bugs, like using memory after it's been freed, or two threads changing the same data at once, before your code ever runs. It's also topped the Stack Overflow survey's "most loved language" list for years.
 
 The catch is the learning curve. Rust makes you think about things other languages hide from you.
 
-### This quarter: ownership and borrowing
+## This quarter: ownership and borrowing
 
 This is the bit everyone says is hard, so I want to tackle it first:
 
@@ -52,13 +52,13 @@ fn main() {
 
 The compiler's error messages are famously helpful, which makes a big difference when it keeps telling you no.
 
-### How I'm going to do it
+## How I'm going to do it
 
 - [The Rust Programming Language](https://doc.rust-lang.org/book/) ("the book"), free online.
 - [Rustlings](https://github.com/rust-lang/rustlings), small exercises that get you reading and fixing Rust code.
 - Rewriting a small command-line tool of mine in Rust.
 
-### Practical Projects
+## Practical Projects
 
 I plan to build a small demo application, designed using **System Design** principles, to cement this knowledge. Theory is good, but code is better.
 

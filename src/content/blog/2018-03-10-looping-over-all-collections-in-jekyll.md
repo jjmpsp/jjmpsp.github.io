@@ -19,7 +19,7 @@ Jekyll collections are brilliant for organising content that isn't a blog post: 
 
 (Side note: the image above is a Bootstrap 4 card written in plain HTML, right in the middle of a Markdown post. Jekyll is perfectly happy for you to mix the two.)
 
-### A quick recap: what's a collection?
+## A quick recap: what's a collection?
 
 Collections are defined in your `_config.yml`. Each one gets its own folder starting with an underscore:
 
@@ -33,7 +33,7 @@ collections:
 
 So `_projects/` and `_portfolio/` now hold Markdown files, just like `_posts/` does for your blog.
 
-### Looping over every collection
+## Looping over every collection
 
 Jekyll exposes all of your collections through `site.collections`. Each item has a `label` (the collection's name) and `docs` (the documents inside it). Here's the basic loop:
 
@@ -48,7 +48,7 @@ Jekyll exposes all of your collections through `site.collections`. Each item has
 
 That prints a heading for every collection on your site.
 
-### Listing the documents too
+## Listing the documents too
 
 A heading on its own isn't much use, so let's list what's inside each collection as well:
 
@@ -65,7 +65,7 @@ A heading on its own isn't much use, so let's list what's inside each collection
 {% endfor %}
 ```
 
-### Gotcha: posts are a collection too
+## Gotcha: posts are a collection too
 
 Since Jekyll 3, your blog posts are also a collection, labelled `posts`. If you only want your *custom* collections, skip it:
 
@@ -76,7 +76,7 @@ Since Jekyll 3, your blog posts are also a collection, labelled `posts`. If you 
 {% endfor %}
 ```
 
-### Where is this useful?
+## Where is this useful?
 
 - **A sitemap page** that lists every piece of content on your site.
 - **A search index**, by looping over everything and outputting JSON.

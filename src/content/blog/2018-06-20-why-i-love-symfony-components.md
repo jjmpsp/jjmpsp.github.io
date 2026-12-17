@@ -11,7 +11,7 @@ In the past, I would have written my own router, my own console argument parser,
 
 <!--more-->
 
-### The Component Era
+## The Component Era
 
 Thanks to **Composer** and standard **PSR** interfaces, I just pulled in:
 
@@ -25,7 +25,7 @@ composer require symfony/console symfony/process guzzlehttp/guzzle
 
 My `composer.json` is small, but I have enterprise-grade tools powering my simple script.
 
-### What that looks like in practice
+## What that looks like in practice
 
 Here's a cut-down version of a command. Arguments, options, help text and coloured output, all handled for me:
 
@@ -88,7 +88,7 @@ file_put_contents('backup.sql', $process->getOutput());
 
 Passing the command as an array means each argument is escaped properly, and `mustRun()` throws an exception if the command fails instead of carrying on silently.
 
-### Why this matters
+## Why this matters
 
 - **Less code to maintain.** The hard parts (argument parsing, escaping, HTTP edge cases) are handled by libraries that thousands of projects already use and test.
 - **Pick and choose.** Every component works on its own. Need a YAML parser? `symfony/yaml`. Need to watch files? There's a package for that. No need to swallow a whole framework.

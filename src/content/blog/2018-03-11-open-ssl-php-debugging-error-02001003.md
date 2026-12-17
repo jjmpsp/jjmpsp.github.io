@@ -27,7 +27,7 @@ error:0E064002:configuration file routines:CONF_load:system lib
 
 After hours of searching the internet and debugging various scripts in multiple environments, I found that the issue almost always boils down to the `openssl.cnf` (configuration) file not being found by the PHP process.
 
-### So how do you debug such an issue with OpenSSL in PHP?
+## So how do you debug such an issue with OpenSSL in PHP?
 
 The first thing you should do is check where PHP *thinks* the configuration file should be. You can do this by running:
 
@@ -48,7 +48,7 @@ ini_set('display_errors', '1');
 
 Now if you run your OpenSSL script again, you might see more descriptive warnings indicating exactly which file path is failing.
 
-### Read the whole OpenSSL error queue
+## Read the whole OpenSSL error queue
 
 Here's something that confused me for ages. OpenSSL doesn't just keep the last error, it keeps a *queue* of them. `openssl_error_string()` only returns one message at a time, so call it in a loop to see everything:
 
@@ -60,7 +60,7 @@ while ($message = openssl_error_string()) {
 
 The queue also isn't cleared between calls, so an error from an *earlier* OpenSSL function can show up later and send you looking in completely the wrong place. Empty the queue right before the call you're debugging (run the loop above once and throw the output away), then check it again straight after.
 
-### The Fix
+## The Fix
 
 The 02001003 error is almost always a file-not-found error (despite the confusing "No such process" message). To fix it, you need to explicitly tell PHP where the `openssl.cnf` file is located by setting the `OPENSSL_CONF` environment variable.
 
@@ -83,7 +83,7 @@ putenv('OPENSSL_CONF=C:/path/to/openssl.cnf');
 
 Or globally in your Apache/Nginx config. Once the path is correct, the "No such process" errors should vanish!
 
-### Quick checklist
+## Quick checklist
 
 - Does the `openssl.cnf` file actually exist at the path PHP is using?
 - Can the user your web server runs as (e.g. `www-data`, or `IUSR` on IIS) read it?

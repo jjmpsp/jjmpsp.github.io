@@ -6,19 +6,19 @@ description: A beginner's guide to Windows Docker containers - picking a windows
 archived: true
 ---
 
-Part of my work at my current workplace (NHS Wales) involves developing Windows Docker Containers to recreate some of our infrastructure locally. Yes, that's right, Windows Containers.
+Part of my work at the time, at NHS Wales, involved developing Windows Docker Containers to recreate some of our infrastructure locally. Yes, that's right, Windows Containers.
 
 The problem with Windows containers right now is that they aren't quite as mature as their Linux counterparts, especially in terms of community support and documentation. Microsoft is doing a lot of work to improve this, but it still requires some specific knowledge to get right.
 
 <!--more-->
 
-### What you need
+## What you need
 
 - **Windows 10 Pro/Enterprise or Windows Server 2016/2019.** Windows containers share the host's Windows kernel, so you need a Windows machine to run them.
 - **Docker Desktop** (Windows 10) or **Docker Engine** (Windows Server).
 - On Docker Desktop, switch to Windows containers: right-click the Docker icon in the system tray and choose **"Switch to Windows containers..."**.
 
-### The Base Image
+## The Base Image
 
 When developing for Windows, you'll likely use Microsoft's `windowsservercore` image. At the moment, the main benefit of these containers is process isolation and recreating legacy environments.
 
@@ -32,7 +32,7 @@ Microsoft publishes a few base images, from smallest to largest:
 
 Be aware that they're big. Even Server Core is several gigabytes, so the first pull takes a while.
 
-### Extending the Base Image
+## Extending the Base Image
 
 When creating your Dockerfile, you should inherit from a specific tag. As there is often no 'latest' tag for these images, you must determine the most stable version for your needs. The version also matters more than on Linux: the container's Windows version needs to be compatible with the host's version (unless you use Hyper-V isolation).
 
@@ -50,7 +50,7 @@ RUN Install-WindowsFeature Web-Server
 COPY ./site/ C:/inetpub/wwwroot/
 ```
 
-### Building and running it
+## Building and running it
 
 ```bash
 docker build -t my-windows-app .
@@ -59,7 +59,7 @@ docker run -d -p 8080:80 --name my-windows-app my-windows-app
 
 (For a long-running service like IIS, Microsoft's `mcr.microsoft.com/windows/servercore/iis` image adds a `ServiceMonitor.exe` entry point that keeps the container running. If your container stops immediately, a missing long-running process is usually why.)
 
-### Getting into the Container
+## Getting into the Container
 
 One of the most useful things during development is being able to 'hop onto' the system and do some sysadmin work. You can do this by executing PowerShell within the running container.
 
@@ -79,6 +79,6 @@ docker exec -it suspicious_galois powershell
 
 This will fire up a PowerShell terminal inside the container, allowing you to inspect the system for underlying issues or configure services directly.
 
-### Conclusion
+## Conclusion
 
 You can exit out of the container by simply typing `exit`. I hope this tutorial has given you some guidance on how to start developing Docker Containers for Windows.
