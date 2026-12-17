@@ -22,7 +22,7 @@ export const PERSON = {
 	jobTitle: 'Senior IT and Digital Leader',
 	image: '/static/img/joel-murphy.jpg',
 	description: 'Developer, leader and lifelong learner from Cardiff, Wales, currently working at Data Integration Works.',
-	worksFor: { name: 'Data Integration Works' },
+	worksFor: { name: 'Data Integration Works', url: 'https://dataintegrationworks.co.uk/' },
 	alumniOf: { name: 'Cardiff University', url: 'https://www.cardiff.ac.uk/' },
 	locality: 'Cardiff',
 	region: 'Wales',
