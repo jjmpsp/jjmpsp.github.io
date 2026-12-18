@@ -1,5 +1,5 @@
 // Joel's career, for the timeline on /career.html and the homepage.
-// Every fact here comes from Joel's CV (v12) or his own pages (portfolio, About, original blog posts).
+// Every fact here comes from Joel's CVs (v12, and the 2023 version for extra detail) or his own pages (portfolio, About, original blog posts).
 // Dates are shown only where a page states them; `confirm` notes what still needs Joel's input
 // and is never shown on the site.
 
@@ -38,12 +38,13 @@ export const roles: Role[] = [
 		when: 'Since January 2022',
 		current: true,
 		url: 'https://www.peacocks.co.uk/',
-		summary: 'I look after the applications and integrations behind a multi-brand retailer: its stores, warehouses and head office.',
+		summary: 'I look after the applications and integrations behind a multi-brand retailer: its stores, warehouses and head office. My work covers the group’s other brands too: Bon Marche, Edinburgh Woollen Mill and Ponden.',
 		highlights: [
 			'Responsible for 150+ enterprise applications, written in C#, VB.NET, Node, PHP, SQL Server, Java, Python, PowerShell and VBA',
 			'Led the integration work across ERP, PLM, finance, e-commerce and CRM platforms',
 			'The escalation point for business-critical incidents',
-			'Built management reporting and automation with SSRS, SSIS and Power BI',
+			'Delivered projects including a Click & Collect tablet app with a stock-check API, the CyberTill till system rollout and a payroll application',
+				'Built management reporting and automation with SSRS, SSIS and Power BI, including KPI reports for around 350 stores sent out through Metro RMS',
 			'Found and reduced operational and cyber risks across the IT estate, while balancing new change with live support',
 		],
 	},
@@ -66,6 +67,8 @@ export const roles: Role[] = [
 		summary: 'Led Learning@Wales, the Moodle-based e-learning platform used across NHS Wales by around 500,000 people.',
 		highlights: [
 			'Responsible for the platform’s reliability, automation and reporting',
+				'Also worked as its system administrator and infrastructure design architect',
+				'Supported 500,000+ users by phone, video and tickets',
 			'Made security improvements to the PHP hosting environment',
 			'Reported on how the platform was used, so its management board could make informed decisions',
 			'Built Windows Docker containers to recreate parts of the infrastructure locally',
@@ -79,7 +82,8 @@ export const roles: Role[] = [
 		summary: 'Led development at the global workwear brand, based in Bristol.',
 		highlights: [
 			'Looked after 13 Dickies e-commerce websites',
-			'Led the design and delivery of a service-driven PHP 7 framework built on Slim',
+			'Led the design and delivery of a service-driven PHP 7 framework built on Slim, which powers sites generating £4M+ a year',
+				'Set the PHP coding standards, and troubleshot issues across the sites',
 			'Led a team of mid-level and senior developers, and interviewed new candidates',
 			'Migrated legacy platforms, and cleansed, migrated and normalised 14 years of e-commerce data',
 		],
@@ -88,6 +92,11 @@ export const roles: Role[] = [
 
 /** Client, contract and founder work. Dates aren't reliable on the source pages, so none are shown. */
 export const otherWork: Role[] = [
+	{
+		org: 'IT contractor',
+		role: 'Contract work between permanent roles',
+		summary: 'WordPress and Laravel sites, database migrations, and work with Power Apps, Power BI, PowerShell and Python.',
+	},
 	{
 		org: 'Unilink Technology Services',
 		role: 'GDPR consultancy',
@@ -128,10 +137,10 @@ export const otherWork: Role[] = [
 export const education: Role[] = [
 	{
 		org: 'Cardiff University',
-		role: 'BSc Computer Science with Business Information Systems',
+		role: 'BSc Computer Science with Business Information Systems (second class)',
+		when: '2012 – 2015',
 		url: 'https://www.cardiff.ac.uk/',
-		summary: 'Along the way I got 100% for Web Applications coursework, took a university project to Kickstarter, and won Jisc funding for UniSaver.',
-		confirm: 'Graduation year and classification, if you want them shown (the old About page said "2nd class"; the CV leaves it out).',
+		summary: 'My dissertation was on virtualisation, containerisation, language runtimes and code security. Along the way I got 100% for Web Applications coursework, took a university project to Kickstarter, and won Jisc funding for UniSaver.',
 	},
 	{
 		org: 'Certifications',
@@ -147,8 +156,46 @@ export const education: Role[] = [
 	{
 		org: 'Ysgol Gyfun Gymraeg Glantaf',
 		role: 'A-Levels',
+		when: '2005 – 2012',
 		url: 'http://www.glantaf.cymru/',
 		summary: 'Design, Technology & Product Development; Computing; Leisure & Management Studies. I also built the school a Welsh-language web app.',
+	},
+];
+
+/** Voluntary work, from the 2023 CV. Lengths are shown in place of dates, which the CV doesn't give. */
+export const voluntary: Role[] = [
+	{
+		org: 'Hybu Pobl Ifanc',
+		role: 'Volunteer (Pudsey Bear)',
+		when: '2½ years',
+		url: '/portfolio/hybu-pobl-ifanc.html',
+		summary: 'Raised thousands of pounds for BBC Children in Need with a Welsh charity, much of it as Pudsey Bear.',
+	},
+	{
+		org: 'Young Rewired State',
+		role: 'Mentor',
+		when: '6 years',
+		url: '/blog/2013-11-12-young-rewired-state-growify-team.html',
+		summary: 'Taught and mentored young coders.',
+	},
+	{
+		org: 'Open source',
+		role: 'Contributor',
+		when: '8 years',
+		url: 'https://github.com/jjmpsp',
+		summary: 'Contributed code to open-source projects.',
+	},
+	{
+		org: 'Cardiff University',
+		role: 'Student rep',
+		when: '2 years',
+		summary: 'Represented my course mates’ views to the university.',
+	},
+	{
+		org: 'Local businesses and communities',
+		role: 'Free websites',
+		when: '10 years',
+		summary: 'Built websites for free for local businesses and community groups.',
 	},
 ];
 

@@ -22,7 +22,7 @@ I learn best by building something, breaking it and working out why. My first Wi
 
 I started with small apps and websites, then hackathons and [Young Rewired State](/blog/2013-11-12-young-rewired-state-growify-team.html), where I went from taking part to mentoring younger coders. At [Cardiff University](https://www.cardiff.ac.uk/) I studied Computer Science with Business Information Systems, and spent a lot of my spare time on side projects, including [UniSaver](/projects/unisaver.html), which won funding from Jisc, and a [social media dashboard](/projects/social-media-dashboard.html) that a friend and I took to Kickstarter.
 
-Along the way I co-founded a small development studio and took on client and contract work. At [Dickies Workwear](/portfolio/dickies-workwear.html) I was lead developer, looking after 13 e-commerce sites. In 2019 I joined the NHS Wales Informatics Service to lead [Learning@Wales](/portfolio/learning-at-wales.html), the e-learning platform used across NHS Wales by around 500,000 people. During the pandemic I managed a national team of more than 120 people for Test, Trace, Protect, and since 2022 I've looked after 150+ enterprise applications and their integrations at Peacocks, where I still work alongside running my own consultancy.
+Along the way I co-founded a small development studio and took on client and contract work. Between permanent roles I've worked as an IT contractor, on WordPress and Laravel sites, database migrations, Power Apps, Power BI, PowerShell and Python. At [Dickies Workwear](/portfolio/dickies-workwear.html) I was lead developer, looking after 13 e-commerce sites and leading the PHP framework behind sites that generate more than £4M a year. In 2019 I joined the NHS Wales Informatics Service to lead [Learning@Wales](/portfolio/learning-at-wales.html), the e-learning platform used across NHS Wales by around 500,000 people. During the pandemic I managed a national team of more than 120 people for Test, Trace, Protect, and since 2022 I've looked after 150+ enterprise applications and their integrations at Peacocks, where I still work alongside running my own consultancy.
 
 You can read more on the [career](/career.html) and [portfolio](/portfolio.html) pages of my website.
 
@@ -38,6 +38,16 @@ You can read more on the [career](/career.html) and [portfolio](/portfolio.html)
   <figcaption>At the Cloud Native Wales meetup in Cardiff.</figcaption>
 </figure>
 
+## Giving back
+
+Volunteering has been part of my life for as long as I've been working:
+
+- Two and a half years with [Hybu Pobl Ifanc](/portfolio/hybu-pobl-ifanc.html), raising thousands of pounds for BBC Children in Need, much of it dressed as Pudsey Bear.
+- Six years teaching and mentoring young coders at [Young Rewired State](/blog/2013-11-12-young-rewired-state-growify-team.html).
+- Eight years contributing to [open source](https://github.com/jjmpsp).
+- Two years as a student rep at Cardiff University.
+- Ten years building free websites for local businesses and community groups.
+
 ## Outside work
 
 Outside work I'm usually out and about in Cardiff with my partner, Regan, and our dog, Crimbo: walks, gigs, food festivals and the city's bars. I'll happily tell you [why Cardiff is the best city in the world](/blog/2019-01-01-ten-reasons-why-cardiff-is-the-best-city-in-the-world.html).
@@ -51,12 +61,12 @@ Travel is the other big one. I've been travelling since I left school, and my go
 
 ## Qualifications
 
-- BSc in Computer Science with Business Information Systems, [Cardiff University](https://www.cardiff.ac.uk/)
+- BSc in Computer Science with Business Information Systems (second class), [Cardiff University](https://www.cardiff.ac.uk/), 2012–2015
 - PRINCE2 Foundation and ITIL Foundation
 - Microsoft Azure Fundamentals (AZ-900) and Oracle Cloud Infrastructure Architect (Associate and Professional)
 - Power BI Advanced Reporting and Cyber Security Essentials
 - Level 3 Cisco Certified technician
-- A-Levels in Design, Technology & Product Development; Computing; and Leisure & Management Studies, [Ysgol Gyfun Gymraeg Glantaf](http://www.glantaf.cymru/)
+- A-Levels in Design, Technology & Product Development; Computing; and Leisure & Management Studies, [Ysgol Gyfun Gymraeg Glantaf](http://www.glantaf.cymru/), 2005–2012
 - Fluent in English and Welsh
 
 Want to talk about a project or an idea? [Get in touch](/contact.html).

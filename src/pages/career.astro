@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import { roles, otherWork, education, events, type Role } from '../data/career';
+import { roles, otherWork, education, voluntary, events, type Role } from '../data/career';
 import { pageNode, ids } from '../utils/schema';
 import { SITE } from '../config/site';
 
@@ -17,7 +17,8 @@ const external = (r: Role) => r.url?.startsWith('http');
 const groups: { id: string; heading: string; intro: string; items: Role[]; dated: boolean }[] = [
 	{ id: 'roles', heading: 'Roles', intro: 'Where I’ve worked, most recent first.', items: roles, dated: true },
 	{ id: 'other-work', heading: 'Client, contract and founder work', intro: 'Alongside and before those roles.', items: otherWork, dated: false },
-	{ id: 'education', heading: 'Education and qualifications', intro: '', items: education, dated: false },
+	{ id: 'education', heading: 'Education and qualifications', intro: '', items: education, dated: true },
+	{ id: 'voluntary', heading: 'Voluntary work', intro: 'Giving some time back.', items: voluntary, dated: true },
 	{ id: 'events', heading: 'Events and community', intro: 'Things I’ve taken part in that shaped how I work.', items: events, dated: true },
 ];
 ---

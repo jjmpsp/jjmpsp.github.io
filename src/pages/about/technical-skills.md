@@ -39,6 +39,10 @@ I have a degree in Computer Science with Business Information Systems from <a hr
                         <td class="p-3 align-middle text-gray-700">Windows Server (2003, 2008, 2012, 2016, 2019)</td>
                     </tr>
                     <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/windowsserver.jpg" alt="Active Directory" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">Active Directory and Office 365 administration</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
                         <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/macos.png" alt="Mac OS" class="w-10 h-10 object-contain mx-auto"></td>
                         <td class="p-3 align-middle text-gray-700">Mac OS</td>
                     </tr>
@@ -78,6 +82,18 @@ I have a degree in Computer Science with Business Information Systems from <a hr
                     <tr class="border-b border-gray-100 last:border-0">
                         <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/zend.png" alt="Zend" class="w-10 h-10 object-contain mx-auto"></td>
                         <td class="p-3 align-middle text-gray-700">Zend Framework [<a href="https://framework.zend.com" target="_blank" class="text-secondary hover:underline">framework.zend.com</a>]</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/php.png" alt="CodeIgniter" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">CodeIgniter [<a href="https://codeigniter.com/" target="_blank" class="text-secondary hover:underline">codeigniter.com</a>]</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/php.png" alt="Symfony" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">Symfony [<a href="https://symfony.com/" target="_blank" class="text-secondary hover:underline">symfony.com</a>]</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/composer.png" alt="OpenAPI" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">REST APIs with OpenAPI and Swagger [<a href="https://swagger.io/" target="_blank" class="text-secondary hover:underline">swagger.io</a>]</td>
                     </tr>
                     <tr class="border-b border-gray-100 last:border-0">
                         <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/wordpress.png" alt="WordPress" class="w-10 h-10 object-contain mx-auto"></td>
@@ -190,6 +206,14 @@ I have a degree in Computer Science with Business Information Systems from <a hr
                         <td class="p-3 align-middle text-gray-700">Redux</td>
                     </tr>
                     <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/javascript.jpeg" alt="Vue.js" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">Vue.js [<a href="https://vuejs.org/" target="_blank" class="text-secondary hover:underline">vuejs.org</a>]</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/react.png" alt="Next.js" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">Next.js [<a href="https://nextjs.org/" target="_blank" class="text-secondary hover:underline">nextjs.org</a>]</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
                         <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/angularjs.png" alt="AngularJS" class="w-10 h-10 object-contain mx-auto"></td>
                         <td class="p-3 align-middle text-gray-700">AngularJS [<a href="https://angularjs.org/" target="_blank" class="text-secondary hover:underline">angularjs.org</a>]</td>
                     </tr>
@@ -222,6 +246,10 @@ I have a degree in Computer Science with Business Information Systems from <a hr
                         <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/ansible.png" alt="Ansible" class="w-10 h-10 object-contain mx-auto"></td>
                         <td class="p-3 align-middle text-gray-700">Ansible - [<a href="https://www.ansible.com/" target="_blank" class="text-secondary hover:underline">ansible.com</a>]</td>
                     </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/travis.jpeg" alt="CI/CD" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">CI/CD pipelines</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -250,6 +278,10 @@ I have a degree in Computer Science with Business Information Systems from <a hr
                      <tr class="border-b border-gray-100 last:border-0">
                         <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/vmware.png" alt="VMWare" class="w-10 h-10 object-contain mx-auto"></td>
                         <td class="p-3 align-middle text-gray-700">VMWare</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 last:border-0">
+                        <td class="p-3 w-16 align-middle"><img src="/static/img/technologies/windowsserver.jpg" alt="Microsoft Azure" class="w-10 h-10 object-contain mx-auto"></td>
+                        <td class="p-3 align-middle text-gray-700">Microsoft Azure administration</td>
                     </tr>
                 </tbody>
             </table>
