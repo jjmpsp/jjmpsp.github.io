@@ -2,6 +2,8 @@
 title: Willie Wiggle (Windows Phone app)
 description: My first ever Windows Phone app, a just-for-fun app for doing the 'Willie Wiggle' dance made famous by Willie Carson on I'm a Celebrity in 2011.
 tags: ["Windows Phone", "Mobile App", "Fun"]
+problem: "None really: it was just for fun."
+outcome: "My first Windows Phone app, and the start of a run of apps for the platform."
 ---
 
 ## Introduction to Willie Wiggle App

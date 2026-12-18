@@ -2,6 +2,8 @@
 title: January Sales (Windows Phone app)
 description: A simple Windows Phone app for working out sale prices and savings in pounds, dollars or euros, with a slider for the discount percentage.
 tags: ["Windows Phone", "Mobile App"]
+problem: "Working out percentage discounts in your head during the sales is a pain."
+outcome: "A calculator app: pick a currency, enter the price, slide to the discount, and see what you'll pay and how much you'll save."
 ---
 
 ## Introduction

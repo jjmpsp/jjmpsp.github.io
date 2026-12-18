@@ -2,6 +2,8 @@
 title: Social Media Dashboard (Featured on KickStarter)
 description: A web app for managing Facebook, Twitter, Instagram, Google+ and Foursquare from one place, built as a university project and taken to Kickstarter.
 tags: ["PHP", "Laravel", "APIs", "Social Media", "Kickstarter"]
+problem: "Managing several social media accounts means jumping between apps all day."
+outcome: "One app for Facebook, Twitter, Instagram, Google+ and Foursquare. It started as a university project, became stable enough after three more months to take to Kickstarter, and I was still using it a year later."
 ---
 
 ## Introduction to Social Media Dashboard

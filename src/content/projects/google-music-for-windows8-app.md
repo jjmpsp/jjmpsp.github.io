@@ -2,6 +2,8 @@
 title: Google Music for Windows 8 (Windows 8 app)
 description: An unofficial Google Music client for Windows 8, built during the Windows 8 beta, for browsing and playing your Google Music cloud library.
 tags: ["Windows 8", "Metro", "APIs", "Music"]
+problem: "Music library data is often incomplete or inconsistent: missing album art, misspelled artists, tracks without an album."
+outcome: "A Google Music client for the Windows 8 beta that followed Microsoft's design guidelines and combined several music APIs to show the right song, artist and album information."
 ---
 
 ## Introduction to Google Music for Windows 8

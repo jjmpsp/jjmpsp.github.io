@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { roles, otherWork, education, events, type Role } from '../data/career';
+import { pageNode, ids } from '../utils/schema';
+import { SITE } from '../config/site';
+
+const title = 'Career';
+const description =
+	'Joel Murphy’s career so far: from Windows Phone apps and hackathons to senior development at Dickies Workwear, the NHS Wales e-learning platform and Data Integration Works.';
+const schema = pageNode('AboutPage', `${SITE.url}/career.html`, `${title} | Joel Murphy`, description, {
+	about: { '@id': ids.person },
+	mainEntity: { '@id': ids.person },
+});
+
+const external = (r: Role) => r.url?.startsWith('http');
+const groups: { id: string; heading: string; intro: string; items: Role[]; dated: boolean }[] = [
+	{ id: 'roles', heading: 'Roles', intro: 'Where I’ve worked, most recent first.', items: roles, dated: true },
+	{ id: 'other-work', heading: 'Client, contract and founder work', intro: 'Alongside and before those roles.', items: otherWork, dated: false },
+	{ id: 'education', heading: 'Education and qualifications', intro: '', items: education, dated: false },
+	{ id: 'events', heading: 'Events and community', intro: 'Things I’ve taken part in that shaped how I work.', items: events, dated: true },
+];
+---
+
+<BaseLayout pageType="AboutPage" title={`${title} | Joel Murphy`} description={description} schema={schema}>
+	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
+		<Breadcrumbs currentTitle={title} />
+		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">{title}</h1>
+		<div class="prose sm:prose-lg max-w-none text-gray-700 mb-8">
+			<p>
+				I started out building Windows Phone apps and participating in hackathons in Cardiff, or London, and I’ve worked my way through
+				agency and client work, e-commerce and the NHS to where I am now: enterprise applications, the
+				integrations between them, and leading the technical side of the work.
+			</p>
+			<p>
+				This page is the short version. You can read more on the <a href="/portfolio.html" class="text-primary">portfolio</a>
+				and <a href="/projects.html" class="text-primary">projects</a> pages of my website.
+			</p>
+		</div>
+
+		<nav aria-label="On this page" class="flex flex-wrap gap-2 mb-10 text-sm">
+			{groups.map((g) => (
+				<a href={`#${g.id}`} class="px-3 py-1 rounded-full border border-gray-200 text-gray-700 hover:border-primary hover:text-primary">{g.heading}</a>
+			))}
+		</nav>
+
+		<p class="-mt-6 mb-10">
+			<a href="/static/files/joel-murphy-cv.pdf" type="application/pdf" class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:opacity-90">
+				<svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+				Download my CV (PDF)
+			</a>
+		</p>
+
+		{groups.map((g) => (
+			<section aria-labelledby={g.id} class="mb-12 last:mb-0">
+				<h2 id={g.id} class="text-2xl font-brand text-gray-900 mb-1 scroll-mt-6">{g.heading}</h2>
+				{g.intro && <p class="text-gray-600 mb-6">{g.intro}</p>}
+				<ol class={`relative ${g.intro ? '' : 'mt-6'} border-l-2 border-primary/30 ml-2 space-y-8`}>
+					{g.items.map((r) => (
+						<li class="relative pl-6">
+							<span class={`absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-white ${r.current ? 'bg-primary ring-4 ring-primary/20' : 'bg-primary/60'}`} aria-hidden="true"></span>
+							{g.dated && r.when && <p class="text-sm font-semibold uppercase tracking-wide text-primary mb-1">{r.when}</p>}
+							<h3 class="text-lg font-bold text-gray-900 leading-snug">
+								{r.url ? (
+									<a href={r.url} class="hover:text-primary hover:underline" {...(external(r) ? { target: '_blank', rel: 'noopener' } : {})}>{r.org}</a>
+								) : r.org}
+							</h3>
+							{r.role && <p class="text-gray-700 font-medium">{r.role}</p>}
+							<p class="text-gray-600 mt-2">{r.summary}</p>
+							{r.highlights && (
+								<ul class="mt-3 space-y-1 text-gray-700 list-disc pl-5 marker:text-primary">
+									{r.highlights.map((h) => <li>{h}</li>)}
+								</ul>
+							)}
+							{r.image && (
+								<figure class="mt-4 max-w-md">
+									<img src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} loading="lazy" class="w-full h-auto rounded-lg shadow-sm" />
+									{r.image.caption && <figcaption class="text-sm text-gray-500 mt-2">{r.image.caption}</figcaption>}
+								</figure>
+							)}
+						</li>
+					))}
+				</ol>
+			</section>
+		))}
+
+		<p class="mt-12 pt-6 border-t border-gray-100 text-gray-600">
+			Want the detail behind any of this? <a href="/static/files/joel-murphy-cv.pdf" class="text-primary hover:underline">Download my CV</a>, <a href="/contact.html" class="text-primary hover:underline">get in touch</a>, or find me on
+			<a href="https://www.linkedin.com/in/joeljmurphy/" class="text-primary hover:underline" target="_blank" rel="noopener">LinkedIn</a>.
+		</p>
+	</div>
+</BaseLayout>

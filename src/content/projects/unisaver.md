@@ -2,6 +2,8 @@
 title: UniSaver (funded by Jisc)
 description: An online money-saving community for students, funded through the Jisc Summer of Student Innovation and built in CodeIgniter on top of its own API.
 tags: ["PHP", "CodeIgniter", "API", "Students", "Startup"]
+problem: "Students are always looking for ways to make their money go further, and I wanted one place for them to share deals."
+outcome: "A money-saving community for sharing, rating and tracking deals, built on its own API. It won Jisc Summer of Student Innovation funding, though it was never finished."
 ---
 
 ## Introduction to UniSaver

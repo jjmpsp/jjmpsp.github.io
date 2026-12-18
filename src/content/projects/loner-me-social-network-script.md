@@ -2,6 +2,8 @@
 title: Loner.me (Social networking website)
 description: A social network I built from scratch in PHP, Node.js and JavaScript to win a bet, with live chatrooms, feeds, notifications, search and a music jukebox.
 tags: ["PHP", "Node.js", "JavaScript", "WebSockets", "Social Network"]
+problem: "A friend bet me I couldn't build a social network from scratch."
+outcome: "Three months later the site was live, with chatrooms, feeds and posting. Around 100 active users took to the chatrooms before I let the domain expire."
 ---
 
 ## Introduction to Loner.me Social Network

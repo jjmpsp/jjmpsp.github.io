@@ -21,11 +21,17 @@ export const PERSON = {
 	familyName: 'Murphy',
 	jobTitle: 'Senior IT and Digital Leader',
 	image: '/static/img/joel-murphy.jpg',
-	description: 'Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, IT leadership and software engineering. Currently at Data Integration Works; previously NHS Wales.',
-	worksFor: { name: 'Data Integration Works', url: 'https://dataintegrationworks.co.uk/' },
+	description: 'Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, IT leadership and software engineering. Currently at Peacocks and Data Integration Works; previously NHS Wales and Dickies.',
+	worksFor: [
+		{ name: 'Peacocks', url: 'https://www.peacocks.co.uk/' },
+		{ name: 'Data Integration Works', url: 'https://dataintegrationworks.co.uk/' },
+	],
 	alumniOf: { name: 'Cardiff University', url: 'https://www.cardiff.ac.uk/' },
 	// Previous employers (schema.org lists these under alumniOf as organisations).
-	previousEmployers: [{ name: 'NHS Wales Informatics Service', url: 'https://dhcw.nhs.wales/' }],
+	previousEmployers: [
+		{ name: 'NHS Wales Informatics Service', url: 'https://dhcw.nhs.wales/' },
+		{ name: 'Dickies Workwear', url: 'https://www.dickiesworkwear.com/' },
+	],
 	locality: 'Cardiff',
 	region: 'Wales',
 	country: 'GB',

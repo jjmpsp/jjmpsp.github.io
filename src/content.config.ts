@@ -18,6 +18,9 @@ const commonSchema = z.object({
     heroImage: z.string().nullable().optional(),
     canonical: z.string().nullable().optional(),
     ogDescription: z.string().nullable().optional(),
+    // Projects and portfolio: what needed solving and what came of it (shown in a summary card).
+    problem: z.string().optional(),
+    outcome: z.string().optional(),
 });
 
 const blog = defineCollection({

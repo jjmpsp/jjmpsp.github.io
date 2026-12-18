@@ -7,6 +7,12 @@ const { ads = true } = Astro.props as { ads?: boolean };
 const { pathname } = Astro.url;
 // The archive list is only useful while browsing writing.
 const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags');
+
+// Promoted sections, shown one at a time in the sidebar carousel. Add more here.
+const promos = [
+	{ href: '/money-saving.html', src: '/static/img/money-saving-tips-banner.png', alt: 'Money Saving Tips by Joel' },
+	{ href: '/product-reviews.html', src: '/static/img/product-reviews-banner.png', alt: 'Product Reviews by Joel' },
+];
 ---
 
 <div class="space-y-6">
@@ -36,25 +42,57 @@ const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags')
 
 	{showArchive && <ArchiveList />}
 
-	<section class="card bg-white p-6 shadow-sm rounded-lg border border-gray-200">
-		<h2 class="font-brand text-lg mb-3 text-gray-900"><span aria-hidden="true">💼</span> Current role</h2>
+	<section class="card bg-white p-6 shadow-sm rounded-lg border-2 border-primary/30" aria-labelledby="diw-heading">
+		<p class="text-xs font-semibold uppercase tracking-wide text-primary mb-1">My consultancy</p>
+		<h2 id="diw-heading" class="font-brand text-lg mb-3 text-gray-900">Need your systems to talk to each other?</h2>
 		<a href="https://dataintegrationworks.co.uk/" target="_blank" rel="noopener" class="block mx-auto mb-3 w-40 rounded hover:opacity-80 transition-opacity">
 			<img src="/static/img/data-integration-works.svg" alt="Data Integration Works" width="688" height="390" class="w-full h-auto" loading="lazy" />
 		</a>
-		<p class="text-gray-600 text-sm">Currently working at <a href="https://dataintegrationworks.co.uk/" target="_blank" rel="noopener" class="text-primary font-semibold hover:underline">Data Integration Works</a>, helping organisations bring their data together and put it to work.</p>
+		<p class="text-gray-600 text-sm mb-3">I founded <a href="https://dataintegrationworks.co.uk/" target="_blank" rel="noopener" class="text-primary font-semibold hover:underline">Data Integration Works</a>, a Cardiff consultancy that connects the systems you already own and helps you make better use of your data.</p>
+		<ul class="text-sm text-gray-700 space-y-1.5 mb-4">
+			<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>ERP, e-commerce and warehouse integration</li>
+			<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>Power BI and SQL Server reporting</li>
+			<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>Business automation</li>
+			<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>Managed integration support</li>
+		</ul>
+		<p class="text-xs text-gray-500 mb-4">Cardiff-based, working on site or remotely.</p>
+		<a href="https://dataintegrationworks.co.uk/services/" target="_blank" rel="noopener" class="block text-center bg-primary text-white font-semibold text-sm py-2.5 rounded-full hover:bg-primary-hover transition-colors">See how we can help</a>
 	</section>
 
 	<!-- Kept away from the profile buttons above so nobody clicks an ad by mistake. -->
 	{ads && <AdSense slot="sidebar" format="rectangle" />}
 
-	<nav class="grid grid-cols-2 lg:grid-cols-1 gap-4" aria-label="More from Joel">
-		<a href="/money-saving.html" class="block rounded-lg overflow-hidden shadow-sm hover:opacity-90 transition-opacity">
-			<img class="w-full" src="/static/img/money-saving-tips-banner.png" alt="Money Saving Tips by Joel" loading="lazy" />
-		</a>
-		<a href="/product-reviews.html" class="block rounded-lg overflow-hidden shadow-sm hover:opacity-90 transition-opacity">
-			<img class="w-full" src="/static/img/product-reviews-banner.png" alt="Product Reviews by Joel" loading="lazy" />
-		</a>
-	</nav>
+	<section class="promo-carousel" aria-roledescription="carousel" aria-label="More from Joel" data-interval="5000">
+		<div class="grid rounded-lg overflow-hidden shadow-sm">
+			{promos.map((p, i) => (
+				<a
+					href={p.href}
+					class="promo-slide block [grid-area:1/1] transition-opacity duration-700 motion-reduce:transition-none hover:opacity-90"
+					class:list={[i === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none']}
+					aria-roledescription="slide"
+					aria-label={`${i + 1} of ${promos.length}: ${p.alt}`}
+					inert={i !== 0}
+				>
+					<img class="w-full" src={p.src} alt={p.alt} width="560" height="315" loading="lazy" />
+				</a>
+			))}
+		</div>
+		<div class="flex justify-center items-center gap-2 mt-3">
+			{promos.map((p, i) => (
+				<button
+					type="button"
+					class="promo-dot w-2.5 h-2.5 rounded-full transition-colors"
+					class:list={[i === 0 ? 'bg-primary' : 'bg-gray-300 hover:bg-gray-400']}
+					aria-label={`Show ${p.alt}`}
+					aria-current={i === 0 ? 'true' : undefined}
+				></button>
+			))}
+			<button type="button" class="promo-toggle ml-1 w-5 h-5 grid place-items-center text-gray-400 hover:text-gray-700" aria-label="Pause carousel" aria-pressed="false">
+				<svg class="promo-pause w-3 h-3" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"/><rect x="7" y="1" width="3" height="10" fill="currentColor"/></svg>
+				<svg class="promo-play w-3 h-3 hidden" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1l8 5-8 5z" fill="currentColor"/></svg>
+			</button>
+		</div>
+	</section>
 
 	<!-- A second unit that stays in view on desktop; hidden on phones, where the sidebar comes after the content. -->
 	{ads && (
@@ -63,3 +101,59 @@ const showArchive = pathname.startsWith('/blog') || pathname.startsWith('/tags')
 		</div>
 	)}
 </div>
+
+<script>
+	// Rotate the sidebar promos. Pauses on hover or keyboard focus and while the tab is hidden,
+	// and the pause button stops it for good. With reduced motion on, slides switch without the fade.
+	function initPromoCarousel(root: HTMLElement) {
+		const slides = [...root.querySelectorAll<HTMLElement>('.promo-slide')];
+		const dots = [...root.querySelectorAll<HTMLButtonElement>('.promo-dot')];
+		if (slides.length < 2) return;
+		let current = 0;
+		let timer: number | undefined;
+		const toggle = root.querySelector<HTMLButtonElement>('.promo-toggle');
+		let paused = false;
+		const interval = Number(root.dataset.interval) || 5000;
+
+		const show = (n: number) => {
+			current = (n + slides.length) % slides.length;
+			slides.forEach((s, i) => {
+				const on = i === current;
+				s.classList.toggle('opacity-100', on);
+				s.classList.toggle('opacity-0', !on);
+				s.classList.toggle('pointer-events-none', !on);
+				s.inert = !on;
+			});
+			dots.forEach((d, i) => {
+				const on = i === current;
+				d.classList.toggle('bg-primary', on);
+				d.classList.toggle('bg-gray-300', !on);
+				d.classList.toggle('hover:bg-gray-400', !on);
+				if (on) d.setAttribute('aria-current', 'true');
+				else d.removeAttribute('aria-current');
+			});
+		};
+		const stop = () => window.clearInterval(timer);
+		const start = () => {
+			stop();
+			if (!paused) timer = window.setInterval(() => show(current + 1), interval);
+		};
+
+		dots.forEach((d, i) => d.addEventListener('click', () => { show(i); start(); }));
+		toggle?.addEventListener('click', () => {
+			paused = !paused;
+			toggle.setAttribute('aria-pressed', String(paused));
+			toggle.setAttribute('aria-label', paused ? 'Play carousel' : 'Pause carousel');
+			toggle.querySelector('.promo-pause')?.classList.toggle('hidden', paused);
+			toggle.querySelector('.promo-play')?.classList.toggle('hidden', !paused);
+			paused ? stop() : start();
+		});
+		root.addEventListener('mouseenter', stop);
+		root.addEventListener('mouseleave', start);
+		root.addEventListener('focusin', stop);
+		root.addEventListener('focusout', start);
+		document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+		start();
+	}
+	document.querySelectorAll<HTMLElement>('.promo-carousel').forEach(initPromoCarousel);
+</script>

@@ -4,19 +4,59 @@ title: About Joel Murphy
 crumbtitle: About Joel Murphy
 description: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration and running technical teams.
 ogDescription: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration and running technical teams.
+---
+
+See also: [Career](/career.html), [CV (PDF)](/static/files/joel-murphy-cv.pdf), [Technical skills](/about/technical-skills.html), [Personal life](/about/personal-life.html)
 
 ---
 
-See also: 
-[Technical Skills](/about/technical-skills.html), [Personal Life](/about/personal-life.html)
+## Hello, I'm Joel
 
----
+I'm a software engineer and IT leader from Cardiff. Most of my work sits where systems meet: enterprise applications, the integrations that move data between them, and the people and processes that keep it all running.
 
-## Skills Overview
-Joel's experience spans **enterprise applications, systems integration, IT leadership and software engineering**. He is currently working at [Data Integration Works](https://dataintegrationworks.co.uk/). Before that he worked at NHS Wales, at the NHS Wales Informatics Service, where he maintained and developed the [Learning@Wales e-learning platform](/portfolio/learning-at-wales.html) used across NHS Wales.
+These days I run [Data Integration Works](https://dataintegrationworks.co.uk/), a small, independent data integration consultancy I founded here in Cardiff. We help businesses get more out of the systems they already own: connecting ERP, e-commerce, finance and warehouse systems, building reporting in Power BI and SQL Server, and automating the manual jobs that eat up people's time. We work with businesses in retail, e-commerce, wholesale and distribution, manufacturing, logistics and healthcare.
 
-Joel is passionate about developing innovative I.T solutions and delivering them to clients, or organisations in an exceptional standard. Over the past decade, Joel has learned to become a team leader, in addition to an expert software developer from running his own businesses and working in multiple digital organisations.
+I learn best by building something, breaking it and working out why. My first Windows Phone app was made purely for fun, and that habit has stuck with me ever since.
 
-Joel has worked for small start-up companies, as well as corporations in contracted & employed positions. Due to this, his skills are flexible and tie into many different I.T positions - especially those involving Software Development, or Project Management. Joel is able to fit into existing roles with his skills, or train on a job to acquire skills specific to an organisation’s needs.
+## How I got here
 
-Joel is a Level 3 Cisco Certified technician and holds a technical 2<sup>nd</sup> class Degree from [Cardiff University](https://www.cardiff.ac.uk/) in Computer Science with Informatics & Business Information Systems. His A-Level qualifications were completed at [Ysgol Gyfun Gymraeg Glantaf](http://www.glantaf.cymru/) and consist of; Design, Technology & Product Development (D.T), Computing, and Leisure & Management Studies.
+I started with small apps and websites, then hackathons and [Young Rewired State](/blog/2013-11-12-young-rewired-state-growify-team.html), where I went from taking part to mentoring younger coders. At [Cardiff University](https://www.cardiff.ac.uk/) I studied Computer Science with Business Information Systems, and spent a lot of my spare time on side projects, including [UniSaver](/projects/unisaver.html), which won funding from Jisc, and a [social media dashboard](/projects/social-media-dashboard.html) that a friend and I took to Kickstarter.
+
+Along the way I co-founded a small development studio and took on client and contract work. At [Dickies Workwear](/portfolio/dickies-workwear.html) I was lead developer, looking after 13 e-commerce sites. In 2019 I joined the NHS Wales Informatics Service to lead [Learning@Wales](/portfolio/learning-at-wales.html), the e-learning platform used across NHS Wales by around 500,000 people. During the pandemic I managed a national team of more than 120 people for Test, Trace, Protect, and since 2022 I've looked after 150+ enterprise applications and their integrations at Peacocks, where I still work alongside running my own consultancy.
+
+You can read more on the [career](/career.html) and [portfolio](/portfolio.html) pages of my website.
+
+## What I care about
+
+- **Getting the basics right.** Clear requirements and an agreed scope make everything after them easier. I've written about [avoiding scope creep](/blog/2019-11-13-how-to-avoid-scope-creep-in-it-projects.html) for that reason.
+- **Keeping my skills current.** Technology moves quickly, so I make time to learn: conferences like [Cloud Native London](/blog/2019-09-29-cloud-native-london-review.html), books, and regular [learning objectives](/tags/learning.html).
+- **Building for everyone.** Watching people who rely on assistive technology navigate the web, at [accessibility training](/blog/2019-10-03-wcag-accessibility-training.html), has stayed with me.
+- **Sharing what I learn.** If a post here saves someone from a mistake I've already made, it's done its job.
+
+<figure>
+  <img src="/static/img/joel-cloud-native-wales.jpg" alt="An audience seated in rows watching a speaker present code on two large screens at the Cloud Native Wales meetup" width="900" height="572" loading="lazy" class="rounded-lg shadow-sm" />
+  <figcaption>At the Cloud Native Wales meetup in Cardiff.</figcaption>
+</figure>
+
+## Outside work
+
+Outside work I'm usually out and about in Cardiff with my partner, Regan, and our dog, Crimbo: walks, gigs, food festivals and the city's bars. I'll happily tell you [why Cardiff is the best city in the world](/blog/2019-01-01-ten-reasons-why-cardiff-is-the-best-city-in-the-world.html).
+
+<figure>
+  <img src="/static/img/joel-and-regan-at-the-beach.jpeg" alt="Joel taking a selfie on a sandy beach, with Regan standing behind him and the sea beyond" width="1000" height="504" loading="lazy" class="rounded-lg shadow-sm" />
+  <figcaption>Regan and me at the beach.</figcaption>
+</figure>
+
+Travel is the other big one. I've been travelling since I left school, and my goal is to see as much of the world as I can. So far that's [43 countries](/travel.html), mostly in Europe, with North America, Africa and Asia in the mix. You can read more on the [personal life](/about/personal-life.html) page of my website.
+
+## Qualifications
+
+- BSc in Computer Science with Business Information Systems, [Cardiff University](https://www.cardiff.ac.uk/)
+- PRINCE2 Foundation and ITIL Foundation
+- Microsoft Azure Fundamentals (AZ-900) and Oracle Cloud Infrastructure Architect (Associate and Professional)
+- Power BI Advanced Reporting and Cyber Security Essentials
+- Level 3 Cisco Certified technician
+- A-Levels in Design, Technology & Product Development; Computing; and Leisure & Management Studies, [Ysgol Gyfun Gymraeg Glantaf](http://www.glantaf.cymru/)
+- Fluent in English and Welsh
+
+Want to talk about a project or an idea? [Get in touch](/contact.html).

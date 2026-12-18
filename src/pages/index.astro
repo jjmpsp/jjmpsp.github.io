@@ -15,13 +15,39 @@ const latest = posts.slice(0, 3);
 const projects = await getCollection('projects', ({ data }) => !data.draft);
 const portfolio = await getCollection('portfolio', ({ data }) => !data.draft);
 const trips = await getTrips();
+// Great Britain is an overview of the England, Scotland and Wales pages, so it isn't counted separately.
+const countries = trips.filter((t) => t.id !== 'europe/great-britain').length;
 
-const sections = [
-	{ title: 'Writing', href: '/blog.html', icon: '✍️', text: `${posts.length} posts on development, DevOps, leadership and learning.` },
-	{ title: 'Work & Projects', href: '/projects.html', icon: '🛠️', text: `${projects.length + portfolio.length} apps, websites and client projects.` },
-	{ title: 'Travel', href: '/travel.html', icon: '✈️', text: `${trips.length} countries and cities visited so far.` },
-	{ title: 'About me', href: '/about.html', icon: '👋', text: 'My background, skills and life outside of tech.' },
+// Explore, split into work and life: separate enough to find your way, linked enough to see the whole person.
+const explore = [
+	{
+		heading: 'Work',
+		links: [
+			{ title: 'Career', href: '/career.html', icon: '🧭', text: 'Roles, education and events, from first apps to now.' },
+			{ title: 'Work & projects', href: '/projects.html', icon: '🛠️', text: `${portfolio.length} employer and client projects, and ${projects.length} side projects.` },
+			{ title: 'Writing', href: '/blog.html', icon: '✍️', text: `${posts.length} posts on development, DevOps, leadership and learning.` },
+			{ title: 'Technical skills', href: '/about/technical-skills.html', icon: '🧰', text: 'The languages, platforms and tools I work with.' },
+		],
+	},
+	{
+		heading: 'Life',
+		links: [
+			{ title: 'About me', href: '/about.html', icon: '👋', text: 'Who I am, how I got here and what I care about.' },
+			{ title: 'Travel', href: '/travel.html', icon: '✈️', text: `${countries} countries visited so far, with notes from each.` },
+			{ title: 'Personal life', href: '/about/personal-life.html', icon: '🐶', text: 'Cardiff, Regan, Crimbo the dog and trying everything once.' },
+			{ title: 'Money saving', href: '/money-saving.html', icon: '💷', text: 'Guides to getting more for less.' },
+		],
+	},
 ];
+
+// A few things worth knowing about, each backed by a page with the detail.
+const highlights = [
+	{ href: '/portfolio/learning-at-wales.html', label: 'NHS Wales', text: 'Led Learning@Wales, the e-learning platform used by around 500,000 people across NHS Wales.' },
+	{ href: '/portfolio/dickies-workwear.html', label: 'Dickies Workwear', text: 'Lead developer across 13 e-commerce sites and 14 years of data.' },
+	{ href: '/projects/unisaver.html', label: 'UniSaver', text: 'A student money-saving community that won Jisc funding.' },
+	{ href: '/blog/2013-11-12-young-rewired-state-growify-team.html', label: 'Young Rewired State', text: 'Went from taking part to mentoring young coders.' },
+];
+const newest = latest[0];
 
 const fmt = formatDate;
 
@@ -37,21 +63,55 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 		<section class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 			<h1 class="text-4xl sm:text-5xl font-brand text-primary mb-4">Hey, I'm Joel <span class="wave" aria-hidden="true">👋</span></h1>
 			<p class="text-xl text-gray-700 leading-relaxed mb-4">
-				Welcome to my corner of the internet. I'm a developer, leader, tinkerer, and lifelong learner who loves building things, leading teams, and solving complex problems.
+				Welcome to my corner of the internet. I'm a software engineer and IT leader in Cardiff. I work on enterprise applications, the integrations that connect them, and the people and processes that keep them running.
 			</p>
 			<div class="prose sm:prose-lg max-w-none text-gray-700">
 				<p>
-					I created this site to <strong>document the things I've worked on and created</strong> over the years—from side projects and experiments to lessons learned from real-world challenges. Think of it as my digital workshop where I share what I'm building, what I'm learning, and what I've figured out along the way.
+					Over the last decade and more I've led development at <a href="/portfolio/dickies-workwear.html">Dickies Workwear</a>, led <a href="/portfolio/learning-at-wales.html">Learning@Wales</a> for NHS Wales, and managed a national Test, Trace, Protect team. Today I look after 150+ enterprise applications at Peacocks, and I also run <a href="https://dataintegrationworks.co.uk/" target="_blank" rel="noopener">Data Integration Works</a>, my own data integration consultancy in Cardiff. Before all that, I was building Windows Phone apps for fun and participating in hackathons in Cardiff, or London, where I got to work with contacts from Twilio, Microsoft, and Google.
+				</p>
+				<p>
+					This site is the fuller picture: the work, the side projects, what I'm learning, and the places I've been.
 				</p>
 				<blockquote>The best way to learn is to build, break things, and share what you've learned along the way.</blockquote>
-				<p>
-					Whether it's exploring new technologies, solving tricky technical problems, or just sharing thoughts on development and IT, I hope you'll find something useful here. If even one person learns something new or avoids a mistake I've already made, then this site has done its job.
-				</p>
 			</div>
 			<div class="flex flex-wrap gap-3 mt-6">
-				<a href="/blog.html" class="bg-primary text-white font-semibold px-6 py-3 rounded-full hover:bg-primary-hover transition-colors">Read my writing</a>
+				<a href="/career.html" class="bg-primary text-white font-semibold px-6 py-3 rounded-full hover:bg-primary-hover transition-colors">My career</a>
 				<a href="/projects.html" class="border-2 border-primary text-primary font-semibold px-6 py-2.5 rounded-full hover:bg-primary hover:text-white transition-colors">See my work</a>
+				<a href="/blog.html" class="border-2 border-gray-300 text-gray-700 font-semibold px-6 py-2.5 rounded-full hover:border-primary hover:text-primary transition-colors">Read my writing</a>
 			</div>
+		</section>
+
+		<section aria-labelledby="now-heading" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+			<h2 id="now-heading" class="text-2xl font-brand text-gray-900 mb-4">Now</h2>
+			<dl class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+				<div class="border-l-4 border-primary pl-4">
+					<dt class="text-sm uppercase tracking-wide text-gray-500">Running</dt>
+					<dd class="font-semibold text-gray-900"><a href="https://dataintegrationworks.co.uk/" target="_blank" rel="noopener" class="hover:text-primary hover:underline">Data Integration Works</a></dd>
+				</div>
+				<div class="border-l-4 border-primary pl-4">
+					<dt class="text-sm uppercase tracking-wide text-gray-500">Latest post · <time datetime={newest.data.date.toISOString()}>{fmt(newest.data.date)}</time></dt>
+					<dd class="font-semibold text-gray-900"><a href={pageUrl(`/blog/${newest.id}`)} class="hover:text-primary hover:underline">{newest.data.title}</a></dd>
+				</div>
+				<div class="border-l-4 border-primary pl-4">
+					<dt class="text-sm uppercase tracking-wide text-gray-500">Travelled</dt>
+					<dd class="font-semibold text-gray-900"><a href="/travel.html" class="hover:text-primary hover:underline">{countries} countries and counting</a></dd>
+				</div>
+			</dl>
+		</section>
+
+		<section aria-labelledby="highlights-heading">
+			<div class="flex items-baseline justify-between mb-4">
+				<h2 id="highlights-heading" class="text-2xl font-brand text-gray-900">Highlights</h2>
+				<a href="/career.html" class="text-primary font-semibold hover:underline">Full career →</a>
+			</div>
+			<ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				{highlights.map((h) => (
+					<li class="group relative bg-white p-5 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-primary/40 transition">
+						<p class="font-bold text-gray-900 group-hover:text-primary"><a href={h.href} class="after:absolute after:inset-0">{h.label}</a></p>
+						<p class="text-gray-600 text-sm mt-1">{h.text}</p>
+					</li>
+				))}
+			</ul>
 		</section>
 
 		<section aria-labelledby="latest-heading">
@@ -76,15 +136,22 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 
 		<section aria-labelledby="explore-heading">
 			<h2 id="explore-heading" class="text-2xl font-brand text-gray-900 mb-4">Explore</h2>
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-				{sections.map((s) => (
-					<a href={s.href} class="group flex gap-4 items-start bg-white p-5 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-primary/40 transition">
-						<span class="text-3xl" aria-hidden="true">{s.icon}</span>
-						<span>
-							<span class="block font-bold text-lg text-gray-900 group-hover:text-primary">{s.title}</span>
-							<span class="block text-gray-600 text-sm">{s.text}</span>
-						</span>
-					</a>
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+				{explore.map((group) => (
+					<div>
+						<h3 class="text-sm font-semibold uppercase tracking-widest text-gray-500 mb-3">{group.heading}</h3>
+						<div class="grid grid-cols-1 gap-3">
+							{group.links.map((s) => (
+								<a href={s.href} class="group flex gap-4 items-start bg-white p-4 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-primary/40 transition">
+									<span class="text-2xl" aria-hidden="true">{s.icon}</span>
+									<span>
+										<span class="block font-bold text-gray-900 group-hover:text-primary">{s.title}</span>
+										<span class="block text-gray-600 text-sm">{s.text}</span>
+									</span>
+								</a>
+							))}
+						</div>
+					</div>
 				))}
 			</div>
 		</section>

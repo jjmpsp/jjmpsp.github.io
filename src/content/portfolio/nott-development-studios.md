@@ -7,6 +7,8 @@ skills:
   - PHP
   - HTML
   - Web Design
+problem: "Clients with requirements that needed turning into working technology."
+outcome: "As co-founder, I worked out requirements with clients and built solutions to match, as well as running the servers."
 ---
 
 ## About Nott Development Studios (NDS)

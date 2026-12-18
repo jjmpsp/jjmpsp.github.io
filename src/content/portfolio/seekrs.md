@@ -7,6 +7,8 @@ skills:
   - PHP
   - HTML
   - Web Design
+problem: "Seekrs needed a working prototype of its platform."
+outcome: "A complete prototype of the platform."
 ---
 
 ## About Seekrs

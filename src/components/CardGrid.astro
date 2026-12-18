@@ -6,7 +6,7 @@ import { pageUrl } from '../utils/urls';
 
 interface Item {
 	slug: string;
-	data: { title: string; description?: string | null; heroImage?: string | null };
+	data: { title: string; description?: string | null; outcome?: string; heroImage?: string | null };
 }
 
 interface Props {
@@ -15,9 +15,12 @@ interface Props {
 	linkText?: string;
 	/** Give every card an image: a thumbnail if one exists, otherwise a placeholder. */
 	images?: boolean;
+	/** Heading level of each card's title: 3 when the grid sits under its own <h2>. */
+	headingLevel?: 2 | 3;
 }
 
-const { items, basePath, linkText = 'Read more', images = false } = Astro.props;
+const { items, basePath, linkText = 'Read more', images = false, headingLevel = 2 } = Astro.props;
+const Heading = `h${headingLevel}`;
 
 // Thumbnails live at /static/img/thumbs/<section>/<slug>.webp (800x450).
 function thumbnail(item: Item): string | undefined {
@@ -51,11 +54,11 @@ function placeholderIcon(title: string): string {
 						</div>
 					)}
 					<div class="p-6 flex flex-col flex-grow">
-						<h2 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary">
+						<Heading class="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary">
 							{item.data.title}
-						</h2>
-						{item.data.description && (
-							<p class="text-gray-600 flex-grow line-clamp-3 mb-4">{item.data.description}</p>
+						</Heading>
+						{(item.data.description || item.data.outcome) && (
+							<p class="text-gray-600 flex-grow line-clamp-3 mb-4">{item.data.description || item.data.outcome}</p>
 						)}
 						<span class="mt-auto text-primary font-medium group-hover:underline">{linkText} &rarr;</span>
 					</div>

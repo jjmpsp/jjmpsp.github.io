@@ -2,6 +2,8 @@
 title: Driving lessons (Windows Phone app series)
 description: A free series of 11 Windows Phone apps I built while learning to drive, each with a video and tips on one driving topic.
 tags: ["Windows Phone", "Mobile App", "Video"]
+problem: "I wanted driving lessons on my phone while I was learning, but the platform wouldn't let all the tutorial videos fit in one app."
+outcome: "A free series of 11 apps, one per topic, each with a video and tips to remember."
 ---
 
 ## Introduction to Driving Lessons App

@@ -39,7 +39,7 @@ export function personNode(): JsonLd {
 		image: { '@type': 'ImageObject', url: abs(PERSON.image), width: 705, height: 705 },
 		description: PERSON.description,
 		jobTitle: PERSON.jobTitle,
-		worksFor: { '@type': 'Organization', ...PERSON.worksFor },
+		worksFor: PERSON.worksFor.map((o) => ({ '@type': 'Organization', ...o })),
 		alumniOf: [
 			{ '@type': 'CollegeOrUniversity', ...PERSON.alumniOf },
 			...PERSON.previousEmployers.map((o) => ({ '@type': 'Organization', ...o })),

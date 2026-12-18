@@ -2,6 +2,8 @@
 title: Xbox 360 Game Identifier (Windows GUI application)
 description: A .NET Windows program for browsing an Xbox 360 hard drive, identifying games from their container files, and updating game files in minutes instead of hours.
 tags: [".NET", "Windows", "Xbox 360"]
+problem: "Xbox 360 games are stored under hexadecimal Title IDs, and updating game files on the console itself could take hours."
+outcome: "A .NET program that identified each game from its container files and cut updates from hours to minutes, backed by a game database and a forum of user-submitted updates."
 ---
 
 ## Introduction

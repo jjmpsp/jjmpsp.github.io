@@ -2,6 +2,8 @@
 title: Lew’s Coffee Shop Website
 description: A website and blogging system built from scratch for a local Cardiff coffee shop, as university coursework that scored 100% in the Web Applications module.
 tags: ["PHP", "MySQL", "CSS", "University"]
+problem: "A local coffee shop needed a website, and my university coursework needed a full blogging system built from scratch."
+outcome: "Lew got a free website, and the coursework scored 100% in the Web Applications module."
 ---
 
 ## Introduction to Lew’s Coffee Shop Website
