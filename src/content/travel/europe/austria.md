@@ -7,6 +7,19 @@ tags:
   - Travel
 description: Joel Murphy's travels in Austria.
 ogDescription: Joel Murphy's travels in Austria.
+images:
+  - /static/img/countries/austria/schonbrunn-palace-fountain.jpg
+  - /static/img/countries/austria/schonbrunn-palace-gardens.jpg
+  - /static/img/countries/austria/st-stephens-cathedral-tiled-roof.jpg
+  - /static/img/countries/austria/st-stephens-cathedral-exterior.jpg
+  - /static/img/countries/austria/st-stephens-cathedral-and-horse-carriage.jpg
+  - /static/img/countries/austria/st-stephens-cathedral-interior.jpg
+  - /static/img/countries/austria/austrian-parliament-building.jpg
+  - /static/img/countries/austria/volksgarten-theseus-temple.jpg
+  - /static/img/countries/austria/upper-belvedere-palace.jpg
+  - /static/img/countries/austria/lower-belvedere-palace.jpg
+  - /static/img/countries/austria/soviet-war-memorial-vienna.jpg
+  - /static/img/countries/austria/vienna-tram-stop-at-dusk.jpg
 ---
 
 Austria is an Alpine country in central Europe, bordered by Germany, Switzerland, Italy and five other countries. It is one of the places on Joel's travel map.

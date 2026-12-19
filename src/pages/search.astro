@@ -13,14 +13,26 @@ const entries = await getSiteIndex();
 
 		<form role="search" class="mb-8" action="/search.html" method="get">
 			<label for="search-input" class="sr-only">Search the site</label>
-			<input
-				id="search-input"
-				name="q"
-				type="search"
-				autocomplete="off"
-				placeholder="Search posts, projects, travel…"
-				class="w-full border border-gray-300 rounded-lg px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary"
-			/>
+			<div class="relative">
+				<input
+					id="search-input"
+					name="q"
+					type="search"
+					autocomplete="off"
+					placeholder="Search posts, projects, travel…"
+					class="peer w-full border border-gray-300 rounded-lg pl-4 pr-14 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-primary [&::-webkit-search-cancel-button]:hidden"
+				/>
+				<!-- Shown only while there is text to clear. -->
+				<button
+					id="search-clear"
+					type="button"
+					class="needs-js absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors peer-placeholder-shown:hidden"
+					aria-label="Clear search"
+					title="Clear search"
+				>
+					<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
+				</button>
+			</div>
 		</form>
 
 		<p id="search-status" class="text-gray-600 mb-4" aria-live="polite"></p>
@@ -87,5 +99,10 @@ const entries = await getSiteIndex();
 		const q = input.value.trim();
 		history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
 		render(q);
+	});
+	document.getElementById('search-clear')!.addEventListener('click', () => {
+		input.value = '';
+		input.dispatchEvent(new Event('input')); // resets the results and the address bar
+		input.focus();
 	});
 </script>

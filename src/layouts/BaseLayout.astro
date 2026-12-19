@@ -8,8 +8,10 @@ import '@fontsource/open-sans/400-italic.css';
 import '@fontsource/open-sans/600.css';
 import '@fontsource/open-sans/700.css';
 import '../styles/global.css';
+import '../styles/reader.css';
 
 import ScrollToTop from '../components/ScrollToTop.astro';
+import ReaderPreferences from '../components/ReaderPreferences.astro';
 import { ADS_LIVE, ADSENSE_CLIENT } from '../config/ads';
 import { SITE } from '../config/site';
 import { abs, websiteNode, personNode, pageNode, type JsonLd } from '../utils/schema';
@@ -67,6 +69,35 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<!-- Apply saved reader preferences before the page is drawn, so it never flashes the wrong theme. -->
+		<script is:inline>
+			window.readerPrefs = {
+				key: 'reader-prefs',
+				prefs: {},
+				get() {
+					// Without storage (private mode, blocked cookies) choices last until the page is left.
+					try { this.prefs = JSON.parse(localStorage.getItem(this.key)) || {}; } catch {}
+					return this.prefs;
+				},
+				set(prefs) {
+					this.prefs = prefs;
+					try { localStorage.setItem(this.key, JSON.stringify(prefs)); } catch {}
+					this.apply();
+				},
+				apply() {
+					const root = document.documentElement;
+					const prefs = this.get();
+					root.classList.add('js');
+					root.classList.toggle('dark', prefs.theme === 'dark' || (prefs.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+					for (const key of ['size', 'font', 'spacing']) {
+						if (prefs[key] && prefs[key] !== 'default') root.dataset[key] = prefs[key];
+						else delete root.dataset[key];
+					}
+					document.dispatchEvent(new Event('readerprefs'));
+				},
+			};
+			window.readerPrefs.apply();
+		</script>
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="author" content={SITE.name} />
@@ -134,5 +165,6 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
         </main>
         <Footer />
         <ScrollToTop />
+        <ReaderPreferences />
 	</body>
 </html>

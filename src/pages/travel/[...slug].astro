@@ -6,6 +6,7 @@ import BlogPost from '../../layouts/BlogPost.astro';
 import { placeName, coverImage } from '../../utils/travel';
 import { pageUrl } from '../../utils/urls';
 import AdSense from '../../components/AdSense.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { pageNode, abs, ids } from '../../utils/schema';
 
 export async function getStaticPaths() {
@@ -42,7 +43,13 @@ const schema = pageNode('WebPage', url, item.data.title, description, {
 	<BaseLayout title={`${item.data.title} | Joel Murphy`} description={description} image={cover} imageAlt={`Photo of ${place}`} schema={schema}>
 		<article class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 			<Breadcrumbs currentTitle={place} />
-			{cover && <img src={cover} alt={`Photo of ${place}`} class="w-full max-h-96 object-cover rounded-lg mb-6" />}
+			{cover && (photos.length > 0 ? (
+				<a href={cover} data-lightbox class="block mb-6 rounded-lg cursor-zoom-in">
+					<img src={cover} alt={`Photo of ${place}`} class="w-full max-h-96 object-cover rounded-lg" />
+				</a>
+			) : (
+				<img src={cover} alt={`Photo of ${place}`} class="w-full max-h-96 object-cover rounded-lg mb-6" />
+			))}
 			<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-6">{item.data.title}</h1>
 
 			<div class="prose sm:prose-lg max-w-none">
@@ -56,9 +63,12 @@ const schema = pageNode('WebPage', url, item.data.title, description, {
 					<h2 class="text-2xl font-brand text-gray-900 mb-4">Photos</h2>
 					<div class="columns-1 sm:columns-2 gap-4">
 						{photos.map((src) => (
-							<img src={src} alt={`Photo from ${place}`} class="w-full mb-4 rounded-lg break-inside-avoid" loading="lazy" />
+							<a href={src} data-lightbox class="block mb-4 rounded-lg break-inside-avoid cursor-zoom-in">
+								<img src={src} alt={`Photo from ${place}`} class="w-full rounded-lg" loading="lazy" />
+							</a>
 						))}
 					</div>
+					<Lightbox />
 				</section>
 			)}
 

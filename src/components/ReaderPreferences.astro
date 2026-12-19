@@ -1,0 +1,78 @@
+---
+// Reader preferences dialog: theme, text size, font and line spacing. Choices are kept in this
+// browser's localStorage and applied by the script in BaseLayout's <head>; the styles are in
+// src/styles/reader.css. Open it from any element with data-open-preferences.
+const groups = [
+	{ key: 'theme', label: 'Theme', options: [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']] },
+	{ key: 'size', label: 'Text size', options: [['small', 'Small'], ['default', 'Default'], ['large', 'Large'], ['xlarge', 'Largest']] },
+	{ key: 'font', label: 'Font', options: [['default', 'Sans-serif'], ['serif', 'Serif']] },
+	{ key: 'spacing', label: 'Line spacing', options: [['default', 'Default'], ['relaxed', 'Relaxed'], ['loose', 'Loose']] },
+];
+---
+
+<dialog id="reader-preferences" aria-labelledby="reader-preferences-title" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-gray-200 bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/50">
+	<form method="dialog" class="p-6">
+		<div class="mb-4 flex items-center justify-between">
+			<h2 id="reader-preferences-title" class="font-brand text-xl">Reader preferences</h2>
+			<button type="submit" class="-mr-2 rounded-full p-2 text-gray-600 hover:bg-gray-100" aria-label="Close">
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" /></svg>
+			</button>
+		</div>
+		{groups.map((g) => (
+			<fieldset class="mb-5">
+				<legend class="mb-2 text-sm font-semibold text-gray-700">{g.label}</legend>
+				<div class="flex flex-wrap gap-2">
+					{g.options.map(([value, text], i) => (
+						<label class="cursor-pointer">
+							<input type="radio" name={g.key} value={value} checked={i === (g.key === 'size' ? 1 : 0)} class="peer sr-only" />
+							<span class="block rounded-full border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:border-primary peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-secondary">{text}</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+		))}
+		<p class="mb-4 text-xs text-gray-500">Text options apply to articles and pages. Your choices are saved in this browser only.</p>
+		<button type="button" data-reset-preferences class="text-sm font-semibold text-primary hover:underline">Reset to defaults</button>
+	</form>
+</dialog>
+
+<script>
+	type Prefs = Record<string, string>;
+	const reader = (window as any).readerPrefs as { get(): Prefs; set(p: Prefs): void; apply(): void };
+	const dialog = document.getElementById('reader-preferences') as HTMLDialogElement;
+	const form = dialog.querySelector('form')!;
+	const defaults: Prefs = { theme: 'system', size: 'default', font: 'default', spacing: 'default' };
+
+	const syncForm = () => {
+		const prefs = { ...defaults, ...reader.get() };
+		for (const input of form.querySelectorAll<HTMLInputElement>('input[type=radio]')) input.checked = prefs[input.name] === input.value;
+	};
+	const syncToggles = () => {
+		const dark = document.documentElement.classList.contains('dark');
+		document.querySelectorAll('[data-toggle-theme]').forEach((b) => {
+			const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+			b.setAttribute('aria-label', label);
+			b.setAttribute('title', label);
+		});
+	};
+
+	document.querySelectorAll('[data-open-preferences]').forEach((b) =>
+		b.addEventListener('click', () => { syncForm(); dialog.showModal(); }));
+	document.querySelectorAll('[data-toggle-theme]').forEach((b) =>
+		b.addEventListener('click', () =>
+			reader.set({ ...reader.get(), theme: document.documentElement.classList.contains('dark') ? 'light' : 'dark' })));
+	form.addEventListener('change', (e) => {
+		const { name, value } = e.target as HTMLInputElement;
+		reader.set({ ...reader.get(), [name]: value });
+	});
+	form.querySelector('[data-reset-preferences]')!.addEventListener('click', () => { reader.set({}); syncForm(); });
+	// A click on the backdrop lands on the dialog itself, not its contents.
+	dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+	// Keep up with the device theme, other tabs, and pages restored by the back button.
+	matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => reader.apply());
+	window.addEventListener('storage', () => reader.apply());
+	window.addEventListener('pageshow', () => reader.apply());
+	document.addEventListener('readerprefs', syncToggles);
+	syncToggles();
+</script>

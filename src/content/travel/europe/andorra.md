@@ -4,6 +4,15 @@ tags:
   - Andorra
   - Travel
 description: "Joel Murphy's travel map: Andorra, the small Pyrenean country between France and Spain known for skiing, hiking and tax-free shopping."
+images:
+  - /static/img/countries/andorra/valira-river-and-mountains.jpg
+  - /static/img/countries/andorra/joel-by-the-valira-river.jpg
+  - /static/img/countries/andorra/dali-nobility-of-time-sculpture.jpg
+  - /static/img/countries/andorra/andorra-la-vella-sign-at-night.jpg
+  - /static/img/countries/andorra/pyrenees-peaks.jpg
+  - /static/img/countries/andorra/andorra-la-vella-towers.jpg
+  - /static/img/countries/andorra/caldea-spa-indoor-lagoon.jpg
+  - /static/img/countries/andorra/caldea-spa-outdoor-pool-at-night.jpg
 ---
 Andorra is a small, mountainous country high in the Pyrenees, wedged between France and Spain. It is one of the places on Joel's travel map, and one of the smallest countries in Europe.
 

@@ -9,12 +9,14 @@ import { readingTime } from '../utils/reading-time';
 import { pageUrl } from '../utils/urls';
 import { formatDate } from '../utils/dates';
 import { articleNode, abs } from '../utils/schema';
+import TableOfContents from '../components/TableOfContents.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
 import ShareBar from '../components/ShareBar.astro';
 import fs from 'node:fs';
 import path from 'node:path';
 
 // Used for blog posts and for entries of the other collections (projects, portfolio, ...).
-const { post } = Astro.props;
+const { post, headings = [] } = Astro.props;
 const { title, description, date, updated, heroImage, tags, archived } = post.data;
 // Portfolio entries also carry role, duration and skills.
 const { role, duration, skills } = post.data as { role?: string; duration?: string; skills?: string[] };
@@ -106,6 +108,7 @@ const schema = articleNode({
 	section={section}
 	schema={schema}
 >
+	{isBlog && <ReadingProgress />}
 	<article class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs currentTitle={title} />
 		<header class="mb-8">
@@ -145,7 +148,9 @@ const schema = articleNode({
 			</p>
 		)}
 
-		<div class="prose sm:prose-lg prose-slate max-w-none prose-headings:font-brand prose-a:text-primary prose-img:rounded-lg">
+		{isBlog && headings.length > 0 && <TableOfContents headings={headings} />}
+
+		<div data-article-body class="prose sm:prose-lg prose-slate max-w-none prose-headings:font-brand prose-a:text-primary prose-img:rounded-lg">
 			<slot />
 		</div>
 

@@ -1,11 +1,23 @@
 ---
 title: Joel's Travels in Belgium, Europe
-featuredImage: belgium.jpg
 tags:
   - Belgium
   - Travel
 description: Joel Murphy's travels in Belgium.
 ogDescription: Joel Murphy's travels in Belgium.
+images:
+  - /static/img/countries/belgium/cinquantenaire-arch-and-flowers.jpg
+  - /static/img/countries/belgium/joel-in-cinquantenaire-park.jpg
+  - /static/img/countries/belgium/brussels-town-hall.jpg
+  - /static/img/countries/belgium/grand-place-at-dusk.jpg
+  - /static/img/countries/belgium/brussels-town-hall-at-night.jpg
+  - /static/img/countries/belgium/grand-place-guildhalls.jpg
+  - /static/img/countries/belgium/godfrey-of-bouillon-statue-place-royale.jpg
+  - /static/img/countries/belgium/cinquantenaire-arch.jpg
+  - /static/img/countries/belgium/joel-relaxing-in-cinquantenaire-park.jpg
+  - /static/img/countries/belgium/cinquantenaire-arch-and-flowers-close-up.jpg
+  - /static/img/countries/belgium/antwerp-city-hall.jpg
+  - /static/img/countries/belgium/brussels-boulevard-near-rogier.jpg
 ---
 
 Belgium is a small country in western Europe, between France, the Netherlands, Germany and Luxembourg. It is one of the places on Joel's travel map.

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* dark: follows the reader's choice (see reader.css), not just the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-primary: #4a7a32; /* brand green, darkened from #5D9040 for 4.5:1 text contrast */
   --color-primary-hover: #3b6427;
@@ -30,6 +33,11 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+
+  /* Tailwind leaves buttons with the arrow cursor. */
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
   body {

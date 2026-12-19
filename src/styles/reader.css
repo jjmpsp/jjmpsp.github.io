@@ -1,0 +1,119 @@
+/* Dark mode and reader preferences. The script in BaseLayout's <head> sets the `dark` class and the
+   data-* attributes on <html>. These rules are unlayered, so they win over Tailwind's utilities. */
+
+/* Controls that only work with JavaScript. */
+html:not(.js) .needs-js { display: none; }
+
+/* ---- Text options (articles and pages) ---- */
+html[data-size='small'] .prose { font-size: 1rem; }
+html[data-size='large'] .prose { font-size: 1.25rem; }
+html[data-size='xlarge'] .prose { font-size: 1.4rem; }
+html[data-font='serif'] .prose { font-family: Georgia, 'Times New Roman', serif; }
+html[data-spacing='relaxed'] .prose { line-height: 2; }
+html[data-spacing='loose'] .prose { line-height: 2.3; }
+/* Code keeps its own spacing. */
+html[data-spacing] .prose pre { line-height: 1.7; }
+
+/* ---- Dark mode ----
+   Most colours come from Tailwind's variables, so the grey scale is flipped here: light greys become
+   dark surfaces and dark greys become light text. Screen only, so printed pages stay dark on white. */
+@media screen {
+  html.dark {
+    color-scheme: dark;
+    --surface: #1d2125;
+    --green: #4a7a32; /* the brand green, for filled buttons with white text */
+
+    --color-gray-50: #262b30;
+    --color-gray-100: #2e343a;
+    --color-gray-200: #3a4147;
+    --color-gray-300: #525c64;
+    --color-gray-400: #929ca4;
+    --color-gray-500: #9ea8b0;
+    --color-gray-600: #b6bec5;
+    --color-gray-700: #ccd3d8;
+    --color-gray-800: #dfe4e7;
+    --color-gray-900: #f1f3f4;
+    --color-neutral-600: #b6bec5;
+
+    --color-primary: #9fce7f; /* text, borders and tints */
+    --color-secondary: #8ab6ff;
+    --color-dark: #262b30;
+
+    --color-amber-50: #2e2716;
+    --color-amber-200: #5c4b20;
+    --color-amber-300: #7d6527;
+    --color-amber-400: #93762b;
+    --color-amber-700: #e5c16b;
+    --color-amber-800: #f3d68b;
+    --color-red-700: #ff9d97;
+  }
+
+  html.dark body {
+    background-color: #14171a;
+    background-image: none;
+  }
+
+  /* White is both a surface and a text colour, so only the surfaces change. */
+  html.dark .bg-white,
+  html.dark .prose .card,
+  html.dark .prose .gallery figure,
+  html.dark .prose figure.shot { background-color: var(--surface); }
+  html.dark .border-white { border-color: var(--surface); }
+  html.dark .hover\:bg-gray-50:hover { background-color: var(--color-gray-50); }
+  html.dark .text-black { color: var(--color-gray-900); }
+
+  /* Filled green and grey buttons keep a dark fill, since their text is white. */
+  html.dark .bg-primary,
+  html.dark .hover\:bg-primary:hover,
+  html.dark .focus\:bg-primary:focus,
+  html.dark .group:hover .group-hover\:bg-primary { background-color: var(--green); }
+  html.dark .hover\:bg-primary-hover:hover { background-color: #3b6427; }
+  html.dark .bg-gray-600,
+  html.dark .hover\:bg-gray-700:hover { background-color: #525c64; }
+  html.dark .hover\:bg-gray-800:hover { background-color: #65707a; }
+  html.dark .bg-gradient-to-br {
+    --color-primary: var(--green);
+    --color-secondary: #2563c9;
+  }
+
+  /* The header and footer are dark in both themes: keep the original greys for their text. */
+  html.dark .site-dark {
+    --color-gray-200: #e5e7eb;
+    --color-gray-300: #d1d5db;
+    --color-gray-400: #a5adb8;
+  }
+
+  html.dark .prose {
+    --tw-prose-body: var(--color-gray-700);
+    --tw-prose-headings: var(--color-gray-900);
+    --tw-prose-lead: var(--color-gray-600);
+    --tw-prose-links: var(--color-primary);
+    --tw-prose-bold: var(--color-gray-900);
+    --tw-prose-counters: var(--color-gray-500);
+    --tw-prose-bullets: var(--color-gray-400);
+    --tw-prose-hr: var(--color-gray-200);
+    --tw-prose-quotes: var(--color-gray-800);
+    --tw-prose-quote-borders: var(--color-gray-300);
+    --tw-prose-captions: var(--color-gray-500);
+    --tw-prose-kbd: var(--color-gray-900);
+    --tw-prose-code: var(--color-gray-900);
+    --tw-prose-pre-code: #e5e7eb;
+    --tw-prose-pre-bg: #0f1214;
+    --tw-prose-th-borders: var(--color-gray-300);
+    --tw-prose-td-borders: var(--color-gray-200);
+  }
+
+  /* Logos and icons drawn for a white page. */
+  html.dark img[src$='data-integration-works.svg'],
+  html.dark img.object-contain {
+    background-color: #fff;
+    border-radius: 0.375rem;
+    padding: 0.25rem;
+  }
+
+  /* Bright session labels in the Cloud Native London post need dark text. */
+  html.dark .prose .label.theme[style*='#009DE0'],
+  html.dark .prose .label.theme[style*='#D2D427'] { color: #14171a; }
+  html.dark .prose .label.theme[style*='#5F3486'],
+  html.dark .prose .label.theme[style*='#C4007A'] { color: #fff; }
+}
