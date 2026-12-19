@@ -12,8 +12,8 @@ import { articleNode, abs } from '../utils/schema';
 import TableOfContents from '../components/TableOfContents.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import ShareBar from '../components/ShareBar.astro';
-import fs from 'node:fs';
-import path from 'node:path';
+import { CARD, HERO, cardUrl, heroUrl } from '../utils/share-card';
+import { imageExists, postImage } from '../utils/post-image';
 
 // Used for blog posts and for entries of the other collections (projects, portfolio, ...).
 const { post, headings = [] } = Astro.props;
@@ -74,10 +74,8 @@ const sectionNames: Record<string, string> = {
 	resources: 'Resources',
 };
 const section = sectionNames[post.collection];
-const firstImage = post.body.match(/!\[[^\]]*\]\((\/[^)\s]+\.(?:jpe?g|png|webp))/i)?.[1]
-	?? post.body.match(/<img[^>]+src=["'](\/[^"']+\.(?:jpe?g|png|webp))["']/i)?.[1];
-const exists = (src?: string | null) => !!src && (/^https?:/.test(src) || fs.existsSync(path.join(process.cwd(), 'public', decodeURI(src))));
-const shareImage = [heroImage, firstImage].find(exists) ?? undefined;
+// Every blog post has its own 1200×630 card; other entries use a picture from the page.
+const shareImage = isBlog ? cardUrl(post.id) : postImage(post);
 // Google's Article rich result needs a publish date, so undated pages are plain creative works.
 const schemaType = isBlog ? 'BlogPosting' : date && !['projects', 'portfolio'].includes(post.collection) ? 'Article' : 'CreativeWork';
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -101,6 +99,7 @@ const schema = articleNode({
 	description={metaDescription}
 	type={date ? 'article' : 'website'}
 	image={shareImage}
+	imageSize={isBlog ? CARD : undefined}
 	imageAlt={title}
 	published={date}
 	modified={updated}
@@ -112,7 +111,11 @@ const schema = articleNode({
 	<article class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs currentTitle={title} />
 		<header class="mb-8">
-			{heroImage && <img src={heroImage} alt="" class="w-full h-auto rounded-lg mb-6" />}
+			{imageExists(heroImage) ? (
+				<img src={heroImage} alt="" class="w-full h-auto rounded-lg mb-6" fetchpriority="high" />
+			) : isBlog && (
+				<img src={heroUrl(post.id)} alt="" width={HERO.width} height={HERO.height} class="w-full h-auto rounded-lg mb-6" fetchpriority="high" />
+			)}
 			<h1 class="text-3xl sm:text-4xl font-brand text-primary leading-tight mb-3">{title}</h1>
 			{(date || isBlog) && (
 				<p class="text-gray-600 text-sm flex flex-wrap gap-x-2">

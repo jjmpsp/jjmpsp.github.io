@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { pageUrl, tagUrl } from '../utils/urls';
 import { readingTime } from '../utils/reading-time';
 import { formatDate } from '../utils/dates';
+import { thumbUrl } from '../utils/share-card';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
@@ -13,22 +14,25 @@ const url = pageUrl(`/blog/${post.id}`);
 const tags = (post.data.tags ?? []).slice(0, 4);
 ---
 <!-- The title link stretches over the whole card; tag links sit above it. -->
-<article class="group relative py-6 first:pt-0 border-b border-gray-200 last:border-0">
-	<p class="text-sm text-gray-500 mb-1">
-		<time datetime={post.data.date.toISOString()}>
-			{formatDate(post.data.date)}
-		</time>
-		<span aria-hidden="true"> · </span>{readingTime(post.body)} min read
-	</p>
-	<h2 class="text-xl sm:text-2xl font-bold text-gray-900 group-hover:text-primary leading-snug mb-2 transition-colors">
-		<a href={url} class="after:absolute after:inset-0">{post.data.title}</a>
-	</h2>
-	{post.data.description && <p class="text-gray-700 line-clamp-3">{post.data.description}</p>}
-	{tags.length > 0 && (
-		<ul class="relative z-10 flex flex-wrap gap-2 mt-3" aria-label="Tags">
-			{tags.map((tag) => (
-				<li><a href={tagUrl(tag)} class="inline-block px-3 py-1 text-xs font-semibold text-primary bg-primary/10 rounded-full hover:bg-primary/20">{tag}</a></li>
-			))}
-		</ul>
-	)}
+<article class="group relative flex items-start gap-4 sm:gap-6 py-6 first:pt-0 border-b border-gray-200 last:border-0">
+	<div class="min-w-0 flex-1">
+		<p class="text-sm text-gray-500 mb-1">
+			<time datetime={post.data.date.toISOString()}>
+				{formatDate(post.data.date)}
+			</time>
+			<span aria-hidden="true"> · </span>{readingTime(post.body)} min read
+		</p>
+		<h2 class="text-xl sm:text-2xl font-bold text-gray-900 group-hover:text-primary leading-snug mb-2 transition-colors">
+			<a href={url} class="after:absolute after:inset-0">{post.data.title}</a>
+		</h2>
+		{post.data.description && <p class="text-gray-700 line-clamp-3">{post.data.description}</p>}
+		{tags.length > 0 && (
+			<ul class="relative z-10 flex flex-wrap gap-2 mt-3" aria-label="Tags">
+				{tags.map((tag) => (
+					<li><a href={tagUrl(tag)} class="inline-block px-3 py-1 text-xs font-semibold text-primary bg-primary/10 rounded-full hover:bg-primary/20">{tag}</a></li>
+				))}
+			</ul>
+		)}
+	</div>
+	<img src={thumbUrl(post.id)} alt="" width="360" height="360" loading="lazy" decoding="async" class="w-20 sm:w-36 h-auto shrink-0 rounded-lg border border-gray-200" />
 </article>
