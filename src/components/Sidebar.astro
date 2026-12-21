@@ -63,7 +63,7 @@ const promos = [
 	{ads && <AdSense slot="sidebar" format="rectangle" />}
 
 	<section class="promo-carousel" aria-roledescription="carousel" aria-label="More from Joel" data-interval="5000">
-		<div class="grid rounded-lg overflow-hidden shadow-sm">
+		<div class="promo-track grid rounded-lg overflow-hidden shadow-sm touch-pan-y">
 			{promos.map((p, i) => (
 				<a
 					href={p.href}
@@ -153,6 +153,31 @@ const promos = [
 		root.addEventListener('focusin', stop);
 		root.addEventListener('focusout', start);
 		document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+		// Swipe sideways on touch screens to change slide. A swipe shouldn't also follow the link.
+		const track = root.querySelector<HTMLElement>('.promo-track')!;
+		let touch: { x: number; y: number } | null = null;
+		let swipedAt = 0;
+		track.addEventListener('touchstart', (e) => {
+			const t = e.touches[0];
+			touch = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+			stop();
+		}, { passive: true });
+		track.addEventListener('touchend', (e) => {
+			if (touch) {
+				const t = e.changedTouches[0];
+				const dx = t.clientX - touch.x;
+				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - touch.y)) {
+					show(current + (dx < 0 ? 1 : -1));
+					swipedAt = Date.now();
+				}
+			}
+			touch = null;
+			start();
+		});
+		track.addEventListener('touchcancel', () => { touch = null; start(); });
+		track.addEventListener('click', (e) => { if (Date.now() - swipedAt < 500) e.preventDefault(); }, true);
+		slides.forEach((s) => s.querySelector('img')?.setAttribute('draggable', 'false'));
 		start();
 	}
 	document.querySelectorAll<HTMLElement>('.promo-carousel').forEach(initPromoCarousel);

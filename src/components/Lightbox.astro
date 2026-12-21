@@ -44,7 +44,7 @@
 		padding: 4rem 0.5rem;
 		touch-action: pan-y pinch-zoom; /* leave sideways swipes to the script */
 	}
-	img { max-width: 100%; max-height: 100%; border-radius: 0.25rem; }
+	img { max-width: 100%; max-height: 100%; border-radius: 0.25rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 	.lightbox-count { position: absolute; top: 1.35rem; left: 1.25rem; margin: 0; font-size: 0.875rem; }
 
 	.lightbox-button {
@@ -115,16 +115,21 @@
 		links[current].scrollIntoView({ block: 'nearest', behavior: 'instant' });
 	});
 
-	// Swipe sideways on touch screens, unless the photo is pinch-zoomed.
+	// Swipe sideways on touch screens, unless the photo is pinch-zoomed. Touch events rather than
+	// pointer events, which some phone browsers cancel mid-swipe so the swipe was lost.
 	let start: { x: number; y: number } | null = null;
-	stage.addEventListener('pointerdown', (e) => {
-		start = e.pointerType === 'touch' && e.isPrimary && (visualViewport?.scale ?? 1) < 1.05 ? { x: e.clientX, y: e.clientY } : null;
-	});
-	stage.addEventListener('pointercancel', () => { start = null; });
-	stage.addEventListener('pointerup', (e) => {
-		if (!start || !e.isPrimary) return;
-		const dx = e.clientX - start.x;
-		if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - start.y)) show(current + (dx < 0 ? 1 : -1));
+	stage.addEventListener('touchstart', (e) => {
+		const t = e.touches[0];
+		start = e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.05 ? { x: t.clientX, y: t.clientY } : null;
+	}, { passive: true });
+	stage.addEventListener('touchmove', (e) => { if (e.touches.length > 1) start = null; }, { passive: true });
+	stage.addEventListener('touchend', (e) => {
+		if (!start) return;
+		const t = e.changedTouches[0];
+		const dx = t.clientX - start.x;
+		if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(t.clientY - start.y)) show(current + (dx < 0 ? 1 : -1));
 		start = null;
 	});
+	stage.addEventListener('touchcancel', () => { start = null; });
+	photo.draggable = false;
 </script>
