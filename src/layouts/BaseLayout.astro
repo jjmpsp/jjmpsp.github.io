@@ -156,12 +156,20 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
         <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white focus:shadow-lg">Skip to content</a>
         <Navigation />
         <main class="flex-grow container mx-auto px-4 py-6 lg:py-8" id="site-container">
-            <div class="flex flex-col lg:flex-row gap-8">
-                <!-- Content comes first in the page so phones show it before the sidebar; on desktop the sidebar moves to the left. -->
-                <div class="w-full min-w-0 lg:flex-1 content" id="content" tabindex="-1">
+            <!-- Content comes first in the page so phones show it before the sidebar; on desktop the sidebar
+                 moves to the left. A page can put sections in slot="wide": they run under both columns on
+                 desktop, using the full width once the sidebar has ended (on phones they follow the content).
+                 Otherwise the sidebar runs the full height, so its sticky ad keeps working. -->
+            <div class="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-8">
+                <div class="w-full min-w-0 content lg:col-start-2 lg:row-start-1" id="content" tabindex="-1">
                     <slot />
                 </div>
-                <aside class="w-full lg:w-64 lg:shrink-0 side lg:order-first" id="side" aria-label="About Joel and more">
+                {Astro.slots.has('wide') && (
+                    <div class="min-w-0 lg:col-span-2 lg:row-start-2">
+                        <slot name="wide" />
+                    </div>
+                )}
+                <aside class:list={["w-full side lg:col-start-1 lg:row-start-1", Astro.slots.has('wide') && "lg:self-start"]} id="side" aria-label="About Joel and more">
                      <Sidebar ads={ads} />
                 </aside>
             </div>

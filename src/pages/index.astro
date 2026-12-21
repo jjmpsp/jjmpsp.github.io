@@ -86,12 +86,15 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 			</div>
 		</section>
 
+	</div>
+
+	<div slot="wide" class="space-y-8">
 		<section aria-labelledby="now-heading" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
 			<div class="flex flex-wrap items-baseline justify-between gap-x-4 mb-4">
 				<h2 id="now-heading" class="text-2xl font-brand text-gray-900">Now</h2>
 				<p class="text-sm text-gray-500">Last updated <time datetime={NOW_UPDATED.toISOString().slice(0, 10)}>{fmt(NOW_UPDATED)}</time></p>
 			</div>
-			<dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			<dl class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 				<div class="border-l-4 border-primary pl-4">
 					<dt class="text-sm uppercase tracking-wide text-gray-500">Working</dt>
 					<dd class="font-semibold text-gray-900"><a href="/career.html#roles" class="hover:text-primary hover:underline">Enterprise applications and integrations at Peacocks</a></dd>
@@ -116,7 +119,7 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 				<h2 id="highlights-heading" class="text-2xl font-brand text-gray-900">Highlights</h2>
 				<a href="/career.html" class="text-primary font-semibold hover:underline">Full career →</a>
 			</div>
-			<ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			<ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 				{highlights.map((h) => (
 					<li class="group relative bg-white p-5 rounded-lg shadow-sm border border-gray-200 hover:shadow-md hover:border-primary/40 transition">
 						<p class="font-bold text-gray-900 group-hover:text-primary"><a href={h.href} class="after:absolute after:inset-0">{h.label}</a></p>

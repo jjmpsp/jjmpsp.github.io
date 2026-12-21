@@ -183,3 +183,24 @@
 @media (prefers-reduced-motion: reduce) {
   .avatar-glow { animation: none; }
 }
+
+/* Articles: the page grid widens the content into the sidebar's space once the sidebar has
+   scrolled away (BlogPost.astro adds .sidebar-collapsed). Desktop only. */
+@media (min-width: 1024px) {
+  #site-container > .grid {
+    transition: grid-template-columns 350ms ease, column-gap 350ms ease;
+  }
+  #site-container > .grid.sidebar-collapsed {
+    grid-template-columns: 0rem minmax(0, 1fr);
+    column-gap: 0;
+  }
+  #site-container > .grid.sidebar-collapsed > #side {
+    visibility: hidden;
+    overflow: hidden;
+    max-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #site-container > .grid { transition: none; }
+}
+#site-container > .grid.sidebar-instant { transition: none; }
