@@ -6,7 +6,7 @@ export const SITE = {
 	name: 'Joel Murphy',
 	title: 'Joel Murphy | IT Leader & Software Engineer, Cardiff',
 	description:
-		'Joel Murphy is a Cardiff-based IT leader and software engineer working across enterprise applications, systems integration and software delivery.',
+		'Joel Murphy is a Cardiff-based IT leader and software engineer working across enterprise applications, systems integration, and software delivery.',
 	locale: 'en_GB',
 	language: 'en-GB',
 	twitter: '@jjmpsp',
@@ -21,7 +21,7 @@ export const PERSON = {
 	familyName: 'Murphy',
 	jobTitle: 'Senior IT and Digital Leader',
 	image: '/static/img/joel-murphy.jpg',
-	description: 'Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, IT leadership and software engineering. Currently at Peacocks and Data Integration Works; previously NHS Wales and Dickies.',
+	description: 'Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, IT leadership, and software engineering. Currently at Peacocks and Data Integration Works; previously NHS Wales and Dickies.',
 	worksFor: [
 		{ name: 'Peacocks', url: 'https://www.peacocks.co.uk/' },
 		{ name: 'Data Integration Works', url: 'https://dataintegrationworks.co.uk/' },

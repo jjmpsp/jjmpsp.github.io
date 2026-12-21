@@ -8,7 +8,7 @@ skills:
   - HTML
   - Web Design
 problem: "A WordPress company website with room for improvement, and limited time to find it as a part-time developer."
-outcome: "Configuration, database and PHP changes that contributed to SEO benefits for the company."
+outcome: "Configuration, database, and PHP changes that contributed to SEO benefits for the company."
 ---
 
 ## About Box UK

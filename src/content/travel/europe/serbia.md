@@ -15,7 +15,7 @@ Serbia is a landlocked country in the central Balkans, where the Sava river meet
 - **Capital:** Belgrade
 - **Language:** Serbian, written in both Cyrillic and Latin script
 - **Currency:** Serbian dinar
-- **Known for:** nightlife, hearty food and riverside fortresses
+- **Known for:** nightlife, hearty food, and riverside fortresses
 
 ## Highlights
 

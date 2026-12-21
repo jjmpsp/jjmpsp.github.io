@@ -15,10 +15,10 @@ Spain covers most of the Iberian Peninsula, along with the Balearic and Canary I
 ## Quick facts
 
 - **Capital:** Madrid
-- **Languages:** Spanish, with Catalan, Galician and Basque also official in their regions
+- **Languages:** Spanish, with Catalan, Galician, and Basque also official in their regions
 - **Currency:** Euro
-- **Known for:** beaches, tapas and some of the most-visited cities in Europe
+- **Known for:** beaches, tapas, and some of the most-visited cities in Europe
 
 ## Highlights
 
-Barcelona has Gaudí's Sagrada Família and Park Güell, the Gothic Quarter and a city beach. Madrid is home to the Prado and Reina Sofía museums and a famously late-night food scene. Andalusia, in the south, has the Alhambra in Granada, the great mosque-cathedral of Córdoba, and Seville's cathedral and flamenco. Valencia gave the world paella and has the futuristic City of Arts and Sciences. The Balearic Islands, Mallorca, Menorca and Ibiza, and the Canary Islands off the coast of Africa are year-round holiday favourites, and the Camino de Santiago pilgrimage ends at Santiago de Compostela's cathedral in Galicia.
+Barcelona has Gaudí's Sagrada Família and Park Güell, the Gothic Quarter, and a city beach. Madrid is home to the Prado and Reina Sofía museums and a famously late-night food scene. Andalusia, in the south, has the Alhambra in Granada, the great mosque-cathedral of Córdoba, and Seville's cathedral and flamenco. Valencia gave the world paella and has the futuristic City of Arts and Sciences. The Balearic Islands, Mallorca, Menorca and Ibiza, and the Canary Islands off the coast of Africa are year-round holiday favourites, and the Camino de Santiago pilgrimage ends at Santiago de Compostela's cathedral in Galicia.

@@ -2,7 +2,7 @@
 title: "Taming JavaScript Structure with Backbone.js and Marionette"
 description: "My experience moving from jQuery soup to structured MVC applications using Backbone and Marionette."
 date: "2013-08-15"
-tags: ["JavaScript", "Backbone.js", "Marionette", "MVC", "Frontend"]
+tags: ["JavaScript", "Backbone.js", "Marionette", "MVC", "Frontend", "Web Development"]
 archived: true
 ---
 
@@ -95,7 +95,7 @@ App.addInitializer(function () {
 App.start();
 ```
 
-There's no manual rendering of each item, no string concatenation and no clean-up code. When I call `App.mainRegion.show()` with a different view later on, Marionette closes the old one and unbinds its events for me. That alone has saved me hours of head-scratching.
+There's no manual rendering of each item, no string concatenation, and no clean-up code. When I call `App.mainRegion.show()` with a different view later on, Marionette closes the old one and unbinds its events for me. That alone has saved me hours of head-scratching.
 
 ## Is it worth it?
 

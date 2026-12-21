@@ -11,7 +11,7 @@ Another quarter, another set of technologies to master. The tech world moves fas
 
 ## Retrospective on Last Quarter
 
-Last quarter's plan was all about the **AWS fundamentals**: IAM, networking, storage and billing. This quarter, I'm moving on to the serverless side.
+Last quarter's plan was all about the **AWS fundamentals**: IAM, networking, storage, and billing. This quarter, I'm moving on to the serverless side.
 
 ## Focus for Q2 2022
 

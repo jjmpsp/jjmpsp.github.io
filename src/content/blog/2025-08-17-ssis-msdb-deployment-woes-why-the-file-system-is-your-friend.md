@@ -14,7 +14,7 @@ Ah, SQL Server Integration Services. The trusty tool that shovels data from one 
 
 Picture this. You're knee-deep in a package that loads last night's orders, and a Lookup is quietly sending half the rows down the no-match output when it definitely shouldn't. Visual Studio is open, your test data is ready, and you're feeling good about your T-SQL. Then you remember the version that actually runs every night was deployed into `msdb`.
 
-Suddenly your debugging session becomes an archaeological dig. Which version is really in there? Who deployed it last? Did that fix from three weeks ago ever make it in? A package stored in `msdb` is a blob of XML sitting in a system table. You can't open it, diff it or search it without first exporting it with SSMS or `dtutil`. If several developers deploy to the same server, you'll be overwriting each other's work faster than you can say `SELECT * FROM happiness`.
+Suddenly your debugging session becomes an archaeological dig. Which version is really in there? Who deployed it last? Did that fix from three weeks ago ever make it in? A package stored in `msdb` is a blob of XML sitting in a system table. You can't open it, diff it, or search it without first exporting it with SSMS or `dtutil`. If several developers deploy to the same server, you'll be overwriting each other's work faster than you can say `SELECT * FROM happiness`.
 
 ## Testing: The Missing Piece of the Puzzle
 
@@ -36,7 +36,7 @@ You can actually see the files. Revolutionary, I know. You can put them in sourc
 
 Testing gets simpler too. Run any package straight from the share with `dtexec /F \\server\share\LoadOrders.dtsx`, swap in a different configuration file, and see the result immediately. No export, no wizard, no wondering whether your change made it in.
 
-As for passwords, set the protection level to `DontSaveSensitive` and keep secrets out of the package altogether. Connection strings and passwords then come from configuration files, environment variables or the SQL Agent job, which is where they should have been all along.
+As for passwords, set the protection level to `DontSaveSensitive` and keep secrets out of the package altogether. Connection strings and passwords then come from configuration files, environment variables, or the SQL Agent job, which is where they should have been all along.
 
 ## A Plea to Fellow Developers
 

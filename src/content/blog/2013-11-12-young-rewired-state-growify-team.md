@@ -2,7 +2,7 @@
 title: Young Rewired State 2013 - Team Growify
 date: 2013-11-12
 tags: ["Young Rewired State", "Mentoring", "Hardware", "Arduino", "Raspberry Pi"]
-description: Mentoring Team Growify at Young Rewired State 2013, building a plant management tool with a Raspberry Pi, an Arduino and open data.
+description: Mentoring Team Growify at Young Rewired State 2013, building a plant management tool with a Raspberry Pi, an Arduino, and open data.
 archived: true
 ---
 
@@ -32,13 +32,13 @@ The idea was that consumers could plant our hardware into their plants / shrubs 
 
 There were quite a few moving parts for a one-week project:
 
-1. **Sensors in the soil.** Our custom hardware measured moisture, humidity and temperature levels around the plant.
+1. **Sensors in the soil.** Our custom hardware measured moisture, humidity, and temperature levels around the plant.
 2. **Arduino and Raspberry Pi.** The hardware was programmed using C and Python, and sent HTTP web requests at set intervals to our server.
 3. **A Ruby REST API.** The backend web server received the readings and stored them against the right plant and user.
 4. **Open data.** Weather and pollution zone data was pulled in to make the app more complete and relevant to the Young Rewired State brief.
 5. **A live dashboard.** All of this information could be visualised within an online dashboard in live time, and a user could track further plants by adding them to their plants collection within their account.
 
-Getting hardware, two programming languages, a web API and open data all talking to each other in a week is no small feat, especially for a team of under-18s. I was seriously impressed.
+Getting hardware, two programming languages, a web API, and open data all talking to each other in a week is no small feat, especially for a team of under-18s. I was seriously impressed.
 
 ## Why I liked the idea
 

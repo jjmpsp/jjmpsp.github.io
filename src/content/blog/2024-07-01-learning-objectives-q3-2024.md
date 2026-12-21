@@ -1,6 +1,6 @@
 ---
 title: "Learning Objectives for Quarter 3 of 2024"
-description: "My learning goals for Q3 2024 - measuring performance properly, with benchmarks, profilers and flame graphs, before optimising anything."
+description: "My learning goals for Q3 2024 - measuring performance properly, with benchmarks, profilers, and flame graphs, before optimising anything."
 date: "2024-07-01"
 tags: ["Learning", "Goals", "Rust", "WebAssembly"]
 ---

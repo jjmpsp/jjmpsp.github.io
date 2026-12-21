@@ -2,7 +2,7 @@
 title: Learning Objectives for Quarter 4 of 2019
 date: 2019-09-16
 tags: ["Learning", "Python", "Data Science", "Machine Learning"]
-description: My learning goals for the end of 2019 (Python for data science, machine learning and deep learning with IBM's courses), plus my notes on pandas and NumPy so far.
+description: My learning goals for the end of 2019 (Python for data science, machine learning, and deep learning with IBM's courses), plus my notes on pandas and NumPy so far.
 archived: true
 ---
 
@@ -34,39 +34,39 @@ This course shouldn't be too much of a challenge for me as I already have a back
 
 What it covers:
 
-- **Module 1, Python basics:** types, expressions, variables and string operations.
-- **Module 2, data structures:** lists, tuples, sets and dictionaries.
-- **Module 3, programming fundamentals:** conditions, loops, functions, objects and classes.
+- **Module 1, Python basics:** types, expressions, variables, and string operations.
+- **Module 2, data structures:** lists, tuples, sets, and dictionaries.
+- **Module 3, programming fundamentals:** conditions, loops, functions, objects, and classes.
 - **Module 4, working with data:** reading and writing files, and loading and saving data with pandas.
 
 **Status: done!** Final exam: 25 out of 25 (100%).
 
 ### 2. Applied Data Science with Python
 
-A learning path that builds on the course above: coding in Python for data science, then analysing and visualising data with packages like scikit-learn, Matplotlib and Bokeh. The goals are:
+A learning path that builds on the course above: coding in Python for data science, then analysing and visualising data with packages like scikit-learn, Matplotlib, and Bokeh. The goals are:
 
 - proficiency in programming in Python for data science,
 - proficiency in analysing data using pandas, and
-- proficiency in creating visualisations with Python libraries such as Matplotlib, Seaborn and Folium.
+- proficiency in creating visualisations with Python libraries such as Matplotlib, Seaborn, and Folium.
 
 ### 3. Machine Learning with Python
 
 The basics of machine learning: supervised vs unsupervised learning, and how statistical modelling relates to machine learning. The modules are:
 
-- **Regression:** simple, multiple and non-linear regression, and how to evaluate regression models.
-- **Classification:** k-nearest neighbours, decision trees, logistic regression and support vector machines.
-- **Clustering:** k-means, hierarchical clustering and DBSCAN.
+- **Regression:** simple, multiple, and non-linear regression, and how to evaluate regression models.
+- **Classification:** k-nearest neighbours, decision trees, logistic regression, and support vector machines.
+- **Clustering:** k-means, hierarchical clustering, and DBSCAN.
 - **Recommender systems:** content-based recommendations and collaborative filtering.
 
 The labs use scikit-learn, so this is where the theory turns into something practical.
 
 ### 4. Deep Learning with TensorFlow
 
-The most ambitious one. "Shallow" neural networks have an input layer, one hidden layer and an output layer. Deep networks have many hidden layers, which lets them find structure in unlabelled, unstructured data like images, sound and text.
+The most ambitious one. "Shallow" neural networks have an input layer, one hidden layer, and an output layer. Deep networks have many hidden layers, which lets them find structure in unlabelled, unstructured data like images, sound, and text.
 
 The course uses Google's TensorFlow library and covers:
 
-- **TensorFlow basics:** linear, non-linear and logistic regression, and activation functions.
+- **TensorFlow basics:** linear, non-linear, and logistic regression, and activation functions.
 - **Convolutional Neural Networks (CNNs)**, mostly used for images.
 - **Recurrent Neural Networks (RNNs)** and LSTMs, for sequences like text.
 - **Unsupervised learning** with Restricted Boltzmann Machines.
@@ -95,7 +95,7 @@ df.loc[0, "Artist"]  # Nirvana
 
 NumPy is a library for scientific computing. Its arrays are more efficient than normal Python lists: they use less memory and are much faster for maths. See the [official docs](https://numpy.org/doc/) for more information.
 
-Creating, indexing and slicing arrays:
+Creating, indexing, and slicing arrays:
 
 ```python
 import numpy as np

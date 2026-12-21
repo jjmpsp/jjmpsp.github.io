@@ -19,7 +19,7 @@ ITIL isn't a strict set of rules. It's more like guidelines that help you:
 - Keep track of what's going on
 - Make sure things don't break (and fix them quickly when they do)
 
-You don't need to memorize the entire ITIL library to be good at your job. But understanding the basics will make you look like a rockstar and actually help you do better work.
+You don't need to memorise the entire ITIL library to be good at your job. But understanding the basics will make you look like a rockstar and actually help you do better work.
 
 ## The Core Concepts You Actually Need to Know
 
@@ -30,7 +30,7 @@ This confused me for ages, so let me save you the headache:
 - **Incident**: Something is broken *right now*. Sarah can't log in. The printer is on fire. The website is down. You need to fix it ASAP.
 - **Problem**: The *underlying cause* of incidents. Why does Sarah's account keep locking? Why does the printer catch fire every Tuesday? You're looking for the root cause.
 
-**Your job at the service desk?** You're mostly dealing with incidents. Log it, categorize it, fix it if you can, or escalate it if you can't. Don't try to solve world hunger. Just get people back to work.
+**Your job at the service desk?** You're mostly dealing with incidents. Log it, categorise it, fix it if you can, or escalate it if you can't. Don't try to solve world hunger. Just get people back to work.
 
 ### 2. **The Ticket is Your Best Friend**
 
@@ -44,7 +44,7 @@ I know it feels tedious when someone walks up to your desk and says "hey, can yo
 
 **Pro tip**: Write clear, concise ticket notes. Future you (or your colleague) will thank you when they have to pick up the ticket later.
 
-### 3. **Prioritization is Everything**
+### 3. **Prioritisation is Everything**
 
 Not all tickets are created equal. ITIL uses a priority matrix based on:
 - **Impact**: How many people are affected?
@@ -134,7 +134,7 @@ But here's the real secret to being great at this job: **care about the people y
 
 You're not just fixing computers. You're helping someone finish their work, meet a deadline, or just have a less stressful day. That matters.
 
-You're going to have tough days. Tickets will pile up. Users will be frustrated. Systems will break at the worst possible time. But you'll also have days where you solve a problem no one else could, or a user sends a thank-you email, or you realize you actually know what you're doing now.
+You're going to have tough days. Tickets will pile up. Users will be frustrated. Systems will break at the worst possible time. But you'll also have days where you solve a problem no one else could, or a user sends a thank-you email, or you realise you actually know what you're doing now.
 
 Stick with it. You've got this.
 

@@ -15,7 +15,7 @@ Poland is a large country in central Europe, stretching from the Baltic coast to
 - **Capital:** Warsaw
 - **Language:** Polish
 - **Currency:** Polish złoty
-- **Known for:** historic old towns, pierogi and great value for visitors
+- **Known for:** historic old towns, pierogi, and great value for visitors
 
 ## Highlights
 

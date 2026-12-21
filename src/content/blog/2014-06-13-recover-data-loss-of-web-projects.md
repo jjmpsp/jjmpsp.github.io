@@ -2,7 +2,7 @@
 title: Recover data loss of web projects
 date: 2014-06-13
 updated: 2026-12-17
-tags: ["git", "recovery", "development", "backup"]
+tags: ["git", "recovery", "development", "backup", "Web Development"]
 description: How I recovered a lost web project from Chrome's cache after a git mishap, and how to stop it happening to you.
 archived: true
 ---

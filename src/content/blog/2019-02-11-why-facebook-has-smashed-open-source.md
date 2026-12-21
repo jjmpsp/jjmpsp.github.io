@@ -24,14 +24,14 @@ Here are some of the projects that started inside Facebook and are now used by d
 - **React Native.** Build native iOS and Android apps using React.
 - **GraphQL.** A query language for APIs, where the client asks for exactly the data it needs. (See the video above for the story of how it was created.)
 - **Jest.** A JavaScript testing framework that pretty much just works out of the box.
-- **Yarn.** A faster, more reliable alternative to the npm client, built together with Exponent, Google and Tilde.
+- **Yarn.** A faster, more reliable alternative to the npm client, built together with Exponent, Google, and Tilde.
 - **Flow.** A static type checker for JavaScript.
 - **PyTorch.** A machine learning library for Python, popular with researchers.
 - **Docusaurus.** A tool for building documentation websites.
 - **HHVM and Hack.** A high-performance PHP engine, and a language built on top of PHP.
 - **RocksDB.** A fast embedded key-value store, used inside plenty of other databases.
 - **Presto.** A SQL query engine for running queries across huge amounts of data.
-- **Cassandra.** Originally built at Facebook, now an Apache project and one of the best-known NoSQL databases.
+- **Cassandra.** Originally built at Facebook, now an Apache project, and one of the best-known NoSQL databases.
 
 You can browse the full list on [Facebook Open Source](https://opensource.facebook.com/).
 
@@ -39,7 +39,7 @@ You can browse the full list on [Facebook Open Source](https://opensource.facebo
 
 It might seem strange for a company to give away tools it spent years building. But it makes a lot of sense:
 
-- **Better software.** Thousands of developers outside the company find bugs, suggest features and contribute fixes.
+- **Better software.** Thousands of developers outside the company find bugs, suggest features, and contribute fixes.
 - **Hiring.** Developers who already know React are developers who can be productive at Facebook on day one. And people want to work where the cool tools come from.
 - **Setting the standard.** If the whole industry builds on your tools, the industry moves in the direction you want it to.
 - **Reputation.** It's a great look for an engineering team.

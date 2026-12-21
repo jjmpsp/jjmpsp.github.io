@@ -18,20 +18,20 @@ Before committing months of evenings to something new, I like to check a few thi
 
 - **Is interest growing?** Looking at [Google Trends](https://trends.google.com/trends/) is a quick way to see whether people are searching for a technology more or less over time.
 - **Are people hiring for it?** Search job sites in your area for the technology and see how many roles come up.
-- **Do developers like it?** The annual Stack Overflow Developer Survey shows which technologies developers love, dread and want to learn.
+- **Do developers like it?** The annual Stack Overflow Developer Survey shows which technologies developers love, dread, and want to learn.
 - **Who's behind it?** A technology backed by a big company or a healthy open source community is less likely to disappear in a couple of years.
 
 Here are the ones I think are the greatest developments in the industry right now.
 
 ## .NET Core
 
-Microsoft's .NET used to mean Windows servers and expensive licences. .NET Core changes that: it's open source, it runs on Windows, macOS and Linux, and it's fast. You can build web apps and APIs with ASP.NET Core and run them in a Docker container on any cloud.
+Microsoft's .NET used to mean Windows servers and expensive licences. .NET Core changes that: it's open source, it runs on Windows, macOS, and Linux, and it's fast. You can build web apps and APIs with ASP.NET Core and run them in a Docker container on any cloud.
 
 For anyone already working in a Microsoft shop, it's a natural next step. For everyone else, it's a seriously good option that's no longer tied to Windows.
 
 ## React & React Native
 
-React is everywhere on the front-end, and it doesn't look like that's changing any time soon. Learn components, state and props, and you're in a great position for a huge number of front-end jobs.
+React is everywhere on the front-end, and it doesn't look like that's changing any time soon. Learn components, state, and props, and you're in a great position for a huge number of front-end jobs.
 
 The bonus is React Native: take what you've learned and build real native apps for iOS and Android. One skill set, three platforms.
 

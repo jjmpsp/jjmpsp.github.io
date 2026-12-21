@@ -3,7 +3,7 @@ title: UniSaver (funded by Jisc)
 description: An online money-saving community for students, funded through the Jisc Summer of Student Innovation and built in CodeIgniter on top of its own API.
 tags: ["PHP", "CodeIgniter", "API", "Students", "Startup"]
 problem: "Students are always looking for ways to make their money go further, and I wanted one place for them to share deals."
-outcome: "A money-saving community for sharing, rating and tracking deals, built on its own API. It won Jisc Summer of Student Innovation funding, though it was never finished."
+outcome: "A money-saving community for sharing, rating, and tracking deals, built on its own API. It won Jisc Summer of Student Innovation funding, though it was never finished."
 ---
 
 ## Introduction to UniSaver
@@ -16,7 +16,7 @@ UniSaver was listed on various startup and entrepreneur websites, but sadly neve
 
 A complete money saving community for sharing, rating, and claiming deals:
 
-- **Share deals:** freebies, discounts, product price drops, money saving tips and vouchers.
+- **Share deals:** freebies, discounts, product price drops, money saving tips, and vouchers.
 - **Rate deals,** so the best ones get the most attention.
 - **Track prices** of individual products and get told when they come down.
 - **Student discounts,** suggested based on your preferences.
@@ -30,6 +30,6 @@ Rather than building the website and then bolting on an API later, all of the da
 ## Screenshot(s)
 
 <figure class="shot">
-<a href="/static/img/projects/unisaver/screenshot.png"><img src="/static/img/projects/unisaver/screenshot.png" alt="The UniSaver homepage: a hero image of students, an overview video, sections on how UniSaver works and who it's for, and feature icons for students, spam moderation and saving time" loading="lazy" /></a>
+<a href="/static/img/projects/unisaver/screenshot.png"><img src="/static/img/projects/unisaver/screenshot.png" alt="The UniSaver homepage: a hero image of students, an overview video, sections on how UniSaver works and who it's for, and feature icons for students, spam moderation, and saving time" loading="lazy" /></a>
 <figcaption>The UniSaver homepage.</figcaption>
 </figure>

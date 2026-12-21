@@ -1,7 +1,7 @@
 ---
 title: "How to Install SQL Server Drivers for Apache and PHP on Windows"
 date: 2019-11-13
-tags: ["PHP", "SQL Server", "Windows", "Apache", "Tutorial"]
+tags: ["PHP", "SQL Server", "Windows", "Apache", "Tutorial", "Web Development"]
 description: A step-by-step guide to installing Microsoft's Drivers for PHP for SQL Server (sqlsrv and pdo_sqlsrv) on Apache for Windows, and fixing the common errors.
 archived: true
 ---
@@ -46,7 +46,7 @@ Open it in your browser and look for **PHP Version**, **Architecture**, **Compil
 ## Installation Steps
 
 1. **Install the ODBC driver.** Download and install the [Microsoft ODBC Driver for SQL Server](https://docs.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server) (version 17 at the time of writing).
-2. **Download the PHP drivers.** Get the official [Microsoft Drivers for PHP for SQL Server](https://docs.microsoft.com/en-us/sql/connect/php/download-drivers-php-sql-server) that match your PHP version. The download is a self-extracting file containing DLLs for each combination of PHP version, architecture and thread safety.
+2. **Download the PHP drivers.** Get the official [Microsoft Drivers for PHP for SQL Server](https://docs.microsoft.com/en-us/sql/connect/php/download-drivers-php-sql-server) that match your PHP version. The download is a self-extracting file containing DLLs for each combination of PHP version, architecture, and thread safety.
 3. **Locate your extension directory.** Check your `php.ini` for the `extension_dir` setting (e.g. `C:/php/ext`). The `phpinfo()` page also shows which `php.ini` is being used, under "Loaded Configuration File". Make sure you edit that one!
 4. **Copy the DLLs.** Copy the matching `.dll` files into that directory. For PHP 7.3, 64-bit, thread safe, that's `php_sqlsrv_73_ts_x64.dll` and `php_pdo_sqlsrv_73_ts_x64.dll`.
 5. **Update php.ini.** Add the extensions to your configuration file:
@@ -86,6 +86,6 @@ if ($conn === false) {
 
 ## Troubleshooting
 
-- **The extension doesn't show up in `phpinfo()`.** Check the Apache error log. A wrong DLL (wrong version, architecture or thread safety) will usually fail to load with a "module not found" or "unable to load dynamic library" warning.
+- **The extension doesn't show up in `phpinfo()`.** Check the Apache error log. A wrong DLL (wrong version, architecture, or thread safety) will usually fail to load with a "module not found" or "unable to load dynamic library" warning.
 - **"This extension requires the Microsoft ODBC Driver for SQL Server"**. Install the ODBC driver (step 1), matching the architecture of your PHP build.
 - **It works in the browser but not on the command line** (or the other way round). The CLI can use a different `php.ini`. Run `php --ini` to see which one.

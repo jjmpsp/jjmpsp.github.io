@@ -1,7 +1,7 @@
 ---
 title: "How to Make a Website Load Faster in 2019"
 date: 2019-11-13
-tags: ["Performance", "Optimization", "Web Development", "Tutorial"]
+tags: ["Performance", "Optimisation", "Web Development", "Tutorial"]
 description: Practical ways to make a website load faster in 2019 - better hosting, caching, compression, lighter JavaScript, mobile-friendly images, and how to measure it all.
 archived: true
 ---
@@ -26,7 +26,7 @@ Also think about *where* your server is. If most of your visitors are in the UK,
 
 ## Use a CDN
 
-A Content Delivery Network (like Cloudflare) keeps copies of your images, CSS and JavaScript on servers all over the world, so visitors download them from somewhere nearby. Many CDNs have a free tier, and it takes a lot of load off your own server.
+A Content Delivery Network (like Cloudflare) keeps copies of your images, CSS, and JavaScript on servers all over the world, so visitors download them from somewhere nearby. Many CDNs have a free tier, and it takes a lot of load off your own server.
 
 ## Use a Caching Layer
 
@@ -46,13 +46,13 @@ Don't forget the browser's cache, either. Tell browsers to keep static files for
 
 ## Compress everything
 
-Turn on gzip (or Brotli, where your server supports it) for text files like HTML, CSS and JavaScript. It's usually a one-line change and can cut their size by 70% or more. Minifying your CSS and JavaScript helps too.
+Turn on gzip (or Brotli, where your server supports it) for text files like HTML, CSS, and JavaScript. It's usually a one-line change and can cut their size by 70% or more. Minifying your CSS and JavaScript helps too.
 
 ## Do You Need jQuery?
 
 I'm a sucker for jQuery, but many sites today don't actually need it. Vanilla JavaScript is more capable than ever. Check out [youmightnotneedjquery.com](http://youmightnotneedjquery.com/) to see if you can shed that extra weight.
 
-The same goes for any library: every script you add has to be downloaded, parsed and run. And add `defer` to scripts that don't need to run straight away, so they don't block the page from showing:
+The same goes for any library: every script you add has to be downloaded, parsed, and run. And add `defer` to scripts that don't need to run straight away, so they don't block the page from showing:
 
 ```html
 <script src="/js/app.js" defer></script>

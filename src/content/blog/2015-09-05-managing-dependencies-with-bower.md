@@ -3,7 +3,7 @@ title: "Managing Frontend Dependencies: Bower vs npm"
 description: "Why we need a dedicated package manager for the web."
 date: "2015-09-05"
 updated: 2026-12-17
-tags: ["Tooling", "Bower", "npm", "Dependencies"]
+tags: ["Tooling", "Bower", "npm", "Dependencies", "Web Development"]
 archived: true
 ---
 
@@ -51,7 +51,7 @@ and they've got exactly the same versions as me. I've added `bower_components` t
 
 ## The Problem
 
-The folder structure `bower_components` is massive. Every package comes with its source files, docs, tests and whatever else the author decided to include. I'm now having to configure my build pipeline to cherry-pick the distribution files out of these folders.
+The folder structure `bower_components` is massive. Every package comes with its source files, docs, tests, and whatever else the author decided to include. I'm now having to configure my build pipeline to cherry-pick the distribution files out of these folders.
 
 In Gulp, that looks something like this:
 

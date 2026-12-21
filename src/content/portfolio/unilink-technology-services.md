@@ -7,7 +7,7 @@ skills:
   - User Interface Design
   - Project Management
 problem: "A prison communications company needed its Python websites and background processes to comply with GDPR."
-outcome: "An audit of IT infrastructure, data flows and data handling, advice on new technologies, and a contingency plan in case of a data breach."
+outcome: "An audit of IT infrastructure, data flows, and data handling, advice on new technologies, and a contingency plan in case of a data breach."
 ---
 
 <div class="card mb-3">

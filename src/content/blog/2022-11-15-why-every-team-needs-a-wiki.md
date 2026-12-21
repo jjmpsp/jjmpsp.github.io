@@ -2,7 +2,7 @@
 title: "If You Work in a Team, You Need a Wiki"
 date: 2022-11-15
 tags: ["Documentation", "Teamwork", "Business Continuity", "Knowledge Management", "Management"]
-description: Why internal documentation saved my team after a massive organizational collapse and why you should start yours today.
+description: Why internal documentation saved my team after a massive organisational collapse and why you should start yours today.
 ---
 
 In 2022, I started a new role at a company with a massive, vibrant workforce. We had hundreds of talented people across multiple departments, and the pace of development was breakneck. But within months, the landscape shifted dramatically. 
@@ -23,7 +23,7 @@ The answers to these questions had walked out the door. We were left with "triba
 
 ## The Wiki Rescue
 
-We realized that if we were going to survive, and eventually thrive again, we needed a single source of truth. We implemented a team wiki (using a simple, searchable tool) and made it a mandatory part of our culture. Every time we figured out a "lost" process, it went into the wiki. Every new bug fix, server configuration, and administrative workflow was documented immediately.
+We realised that if we were going to survive, and eventually thrive again, we needed a single source of truth. We implemented a team wiki (using a simple, searchable tool) and made it a mandatory part of our culture. Every time we figured out a "lost" process, it went into the wiki. Every new bug fix, server configuration, and administrative workflow was documented immediately.
 
 The results were transformative:
 1. **Business Continuity Restored**: Even as more people left during the transition, the knowledge stayed. New hires (when we eventually started growing again) could be onboarded in days instead of weeks.
@@ -35,14 +35,14 @@ The results were transformative:
 
 If you're starting from nothing, these are the pages that pay off fastest:
 
-- **How to get set up:** accounts, access, software and the first-day checklist for a new starter.
+- **How to get set up:** accounts, access, software, and the first-day checklist for a new starter.
 - **Systems and services:** what each one does, where it runs, who owns it, and who supports it.
-- **Runbooks:** step-by-step instructions for routine and emergency tasks, like deployments, restarts, certificate renewals and restoring from backup.
+- **Runbooks:** step-by-step instructions for routine and emergency tasks, like deployments, restarts, certificate renewals, and restoring from backup.
 - **Suppliers and contracts:** who to call, account numbers, renewal dates.
 - **Known issues and workarounds:** that "weird bug in the payroll integration" goes here.
 - **Decisions:** what was decided, when, and *why*. Future you will want to know.
 
-And a few things that should **not** go in it: passwords, API keys and other secrets. Point to where they're kept (a password manager or secrets vault) instead.
+And a few things that should **not** go in it: passwords, API keys, and other secrets. Point to where they're kept (a password manager or secrets vault) instead.
 
 ## Keeping It Alive
 

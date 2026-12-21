@@ -35,7 +35,7 @@ Accessibility is ensuring that all web based platforms and applications are acce
 
 ## WCAG 2.1 in a nutshell
 
-WCAG (the Web Content Accessibility Guidelines) is the W3C standard for web accessibility, with best practice design, techniques and code samples. Version 2.1 has **13 guidelines** and **78 success criteria**, grouped under four **POUR** principles:
+WCAG (the Web Content Accessibility Guidelines) is the W3C standard for web accessibility, with best practice design, techniques, and code samples. Version 2.1 has **13 guidelines** and **78 success criteria**, grouped under four **POUR** principles:
 
 - **Perceivable:** users can see or hear the content (text alternatives, captions, contrast).
 - **Operable:** users can use the interface (keyboard access, enough time, no seizure triggers).
@@ -57,7 +57,7 @@ One thing that surprised me: accessibility ratings are done on a page-by-page ba
 The workshop split users into 4 basic groups:
 
 - **Physical:** people with limited movement or dexterity.
-- **Cognitive:** for example people with autism, Asperger's or dyslexia.
+- **Cognitive:** for example people with autism, Asperger's, or dyslexia.
 - **Hearing:** people who are deaf from birth or have partial hearing loss.
 - **Vision:** people with low vision or blindness.
 
@@ -90,7 +90,7 @@ What to do:
 
 - **Let people zoom.** Text may not be large enough to read, so users need to be able to resize and zoom into content. Never use `maximum-scale=1` or `user-scalable=no` in your viewport meta tag, as this completely disables zoom on mobile.
 - **Check colour contrast.** The contrast between text and the background may not be sufficient. To meet **AA**, normal text needs a contrast ratio of at least **4.5:1** (3:1 for large text). **AAA** asks for **7:1**. Colour Contrast Analyser is a good free tool for checking this.
-- **Don't use colour alone** to show something, like the currently selected item on a page. Add an icon, underline or text, and ARIA attributes (like `aria-current`) for screen readers.
+- **Don't use colour alone** to show something, like the currently selected item on a page. Add an icon, underline, or text, and ARIA attributes (like `aria-current`) for screen readers.
 - **Don't move things around.** Do not cause content to update elsewhere on screen after selecting an item.
 - **Avoid carousels.** They tend to cause problems for screen readers as they constantly read out text. If you have to use a carousel on a page, be sure to add a pause button.
 - **Be careful with popups and modals.** They steal focus and are bad for screen readers (more on that below).
@@ -108,7 +108,7 @@ What to do:
 - Reading age may be lower. The **Flesch-Kincaid** readability test is a handy way to check how easy your text is to read.
 - A busy page layout can be confusing. KISS (Keep It Simple, Stupid).
 - Consider dyslexia: use a clear font, and stick to left-aligned text (justified text creates uneven gaps that are hard to read).
-- People may be easily distracted by animation. Avoid flickering, blinking and moving images.
+- People may be easily distracted by animation. Avoid flickering, blinking, and moving images.
 - Avoid acronyms and abbreviations, or explain them (e.g. with the `<abbr>` element and a title).
 - Use images *and* text. Just images are bad, and so are images of text.
 - Anything that flashes more than 3 times per second can trigger seizures. Don't use it.

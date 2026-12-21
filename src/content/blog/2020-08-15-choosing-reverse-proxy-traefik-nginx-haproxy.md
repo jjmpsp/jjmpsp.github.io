@@ -17,7 +17,7 @@ Here's what I learned comparing the main contenders in 2020.
 
 ## What's a reverse proxy, anyway?
 
-A reverse proxy sits in front of your applications and receives every request first. It then decides which backend should handle it (based on the domain name or the path), passes the request on, and sends the response back. Along the way it can handle HTTPS, spread load across several copies of an app, cache responses and add security headers. Your apps only ever have to speak plain HTTP to the proxy.
+A reverse proxy sits in front of your applications and receives every request first. It then decides which backend should handle it (based on the domain name or the path), passes the request on, and sends the response back. Along the way it can handle HTTPS, spread load across several copies of an app, cache responses, and add security headers. Your apps only ever have to speak plain HTTP to the proxy.
 
 ## The Contenders
 
@@ -154,7 +154,7 @@ One thing to be careful of: giving any container access to the Docker socket is 
 
 ### **Developer Parity?**
 
-Excellent. Same Docker Compose file, same labels, same behavior. This was a huge win for us.
+Excellent. Same Docker Compose file, same labels, same behaviour. This was a huge win for us.
 
 ---
 
@@ -265,7 +265,7 @@ There's no "best" reverse proxy. It depends on your needs.
 
 For us, **Traefik** hit the sweet spot: easy to configure, great developer experience, and lightweight enough for our infrastructure. The automatic service discovery and SSL management saved us countless hours.
 
-If you're running a containerized stack and want dev/prod parity, give Traefik a try. If you need raw performance or have a static setup, stick with Nginx or HAProxy.
+If you're running a containerised stack and want dev/prod parity, give Traefik a try. If you need raw performance or have a static setup, stick with Nginx or HAProxy.
 
 Either way, you can't go wrong. They're all excellent tools.
 

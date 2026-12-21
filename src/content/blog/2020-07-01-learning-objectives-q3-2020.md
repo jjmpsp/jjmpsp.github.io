@@ -1,6 +1,6 @@
 ---
 title: "Learning Objectives for Quarter 3 of 2020"
-description: "My learning goals for Q3 2020 - building a CI/CD pipeline that builds, tests and deploys a containerised demo app to Kubernetes."
+description: "My learning goals for Q3 2020 - building a CI/CD pipeline that builds, tests, and deploys a containerised demo app to Kubernetes."
 date: "2020-07-01"
 tags: ["Learning", "Goals", "Docker", "K8s"]
 ---

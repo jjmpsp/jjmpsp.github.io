@@ -1,6 +1,6 @@
 ---
 title: "Learning Objectives for Quarter 4 of 2024"
-description: "My learning goals for Q4 2024 - applying system design principles to a small demo app, from requirements to scaling, caching and failure."
+description: "My learning goals for Q4 2024 - applying system design principles to a small demo app, from requirements to scaling, caching, and failure."
 date: "2024-10-01"
 tags: ["Learning", "Goals", "Rust", "WebAssembly"]
 ---
@@ -34,7 +34,7 @@ The questions I want to work through for the demo app:
 - **Failure.** What happens when each part goes down? What's the impact, and how does it recover?
 - **Trade-offs.** Every decision has one. Writing them down is half the value.
 
-This is where *Designing Data-Intensive Applications* finally earns its place on my reading list every quarter. It's widely recommended for understanding the trade-offs behind databases, replication and distributed systems.
+This is where *Designing Data-Intensive Applications* finally earns its place on my reading list every quarter. It's widely recommended for understanding the trade-offs behind databases, replication, and distributed systems.
 
 ## How I'm going to do it
 

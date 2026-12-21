@@ -64,7 +64,7 @@ console.log(products);
 
 `waitUntil: 'networkidle2'` waits until the page has (more or less) stopped making network requests, and `waitForSelector` waits until the elements you want actually exist.
 
-You can also act like a user: `page.click()`, `page.type()` and `page.keyboard.press()` let you log in, fill in search boxes and click "Load more" buttons.
+You can also act like a user: `page.click()`, `page.type()` and `page.keyboard.press()` let you log in, fill in search boxes, and click "Load more" buttons.
 
 ## Tips
 

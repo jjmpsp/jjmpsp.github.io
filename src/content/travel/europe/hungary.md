@@ -15,7 +15,7 @@ Hungary is a landlocked country in central Europe, on the Danube and the Great H
 - **Capital:** Budapest
 - **Language:** Hungarian
 - **Currency:** Hungarian forint
-- **Known for:** thermal baths, paprika and the Danube
+- **Known for:** thermal baths, paprika, and the Danube
 
 ## Highlights
 

@@ -15,7 +15,7 @@ Norway runs along the western side of the Scandinavian peninsula, from the North
 - **Capital:** Oslo
 - **Language:** Norwegian
 - **Currency:** Norwegian krone; Norway is not in the European Union
-- **Known for:** fjords, the northern lights and the midnight sun
+- **Known for:** fjords, the northern lights, and the midnight sun
 
 ## Highlights
 

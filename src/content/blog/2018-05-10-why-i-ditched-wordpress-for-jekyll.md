@@ -1,7 +1,7 @@
 ---
 title: Why I ditched WordPress for Jekyll
 date: 2018-05-10
-tags: ["Jekyll", "WordPress", "Migration", "Static Site Generators"]
+tags: ["Jekyll", "WordPress", "Migration", "Static Site Generators", "Web Development"]
 description: Comparing WordPress and Jekyll, and explaining why I moved my website to a static site generator.
 archived: true
 ---
@@ -70,7 +70,7 @@ This point kind of goes hand-in-hand as being a positive and a negative when dev
 
 By having a static website you can focus on the content instead of the infrastructure. There's no database to back up, no database to get hacked, and no "Error establishing a database connection" page at 2am.
 
-The flip side is that anything dynamic, like comments, contact forms or search, needs another solution, usually a third-party service or a bit of JavaScript.
+The flip side is that anything dynamic, like comments, contact forms, or search, needs another solution, usually a third-party service or a bit of JavaScript.
 
 ## Is Jekyll for everyone?
 

@@ -3,7 +3,7 @@ title: "Joel's Travels in Andorra, Europe"
 tags:
   - Andorra
   - Travel
-description: "Joel Murphy's travel map: Andorra, the small Pyrenean country between France and Spain known for skiing, hiking and tax-free shopping."
+description: "Joel Murphy's travel map: Andorra, the small Pyrenean country between France and Spain known for skiing, hiking, and tax-free shopping."
 images:
   - /static/img/countries/andorra/valira-river-and-mountains.jpg
   - /static/img/countries/andorra/joel-by-the-valira-river.jpg
@@ -25,4 +25,4 @@ Andorra is a small, mountainous country high in the Pyrenees, wedged between Fra
 
 ## Highlights
 
-Winter brings skiers to the large Grandvalira and Pal Arinsal ski areas, while summer opens up hundreds of kilometres of marked hiking trails, mountain lakes and cycling routes. Low taxes make the shops along Avinguda Meritxell in Andorra la Vella popular for electronics, perfume and outdoor gear, and the Caldea spa uses the region's natural thermal waters. Romanesque churches dot the valleys, and the Madriu-Perafita-Claror Valley is a UNESCO World Heritage Site.
+Winter brings skiers to the large Grandvalira and Pal Arinsal ski areas, while summer opens up hundreds of kilometres of marked hiking trails, mountain lakes, and cycling routes. Low taxes make the shops along Avinguda Meritxell in Andorra la Vella popular for electronics, perfume, and outdoor gear, and the Caldea spa uses the region's natural thermal waters. Romanesque churches dot the valleys, and the Madriu-Perafita-Claror Valley is a UNESCO World Heritage Site.

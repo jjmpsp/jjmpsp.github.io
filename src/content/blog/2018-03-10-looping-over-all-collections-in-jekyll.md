@@ -1,7 +1,7 @@
 ---
 title: How to loop over any collection type in Jekyll
 date: 2018-03-10
-tags: ["Jekyll", "Liquid", "Static Site Generators", "Frontend"]
+tags: ["Jekyll", "Liquid", "Static Site Generators", "Frontend", "Web Development"]
 description: A quick guide on how to iterate through every collection in Jekyll (and the documents inside them) using Liquid.
 archived: true
 ---

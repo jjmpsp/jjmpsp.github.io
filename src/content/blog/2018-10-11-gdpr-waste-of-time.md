@@ -26,7 +26,7 @@ This isn't just a minor annoyance for the user; it's also a technical burden. It
 
 ## A Better Way?
 
-Personally, I believe this is a feature that should be handled at the browser level rather than the website level. Imagine if privacy preferences were part of a standardized meta tag in the `<head>` section of websites, or defined in a machine-readable file like `favicon.ico` or `robots.txt`.
+Personally, I believe this is a feature that should be handled at the browser level rather than the website level. Imagine if privacy preferences were part of a standardised meta tag in the `<head>` section of websites, or defined in a machine-readable file like `favicon.ico` or `robots.txt`.
 
 We could have a `cookies.meta.json` file that looks something like this:
 

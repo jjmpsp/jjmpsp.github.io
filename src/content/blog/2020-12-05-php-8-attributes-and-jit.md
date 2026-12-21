@@ -1,8 +1,8 @@
 ---
 title: "PHP 8.0: Attributes, JIT, and Constructor Promotion"
-description: "The syntactic sugar in PHP 8 is sweet: constructor promotion, attributes, named arguments, match and the nullsafe operator, plus what the JIT really does."
+description: "The syntactic sugar in PHP 8 is sweet: constructor promotion, attributes, named arguments, match, and the nullsafe operator, plus what the JIT really does."
 date: "2020-12-05"
-tags: ["PHP", "PHP 8", "New Features", "JIT"]
+tags: ["PHP", "PHP 8", "New Features", "JIT", "Web Development"]
 ---
 
 **PHP 8.0** is out, and while everyone is talking about the **JIT (Just In Time)** compiler, I'm actually more excited about the syntax improvements.

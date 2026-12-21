@@ -2,7 +2,7 @@
 title: "Foundation vs Bootstrap: Why I Chose Foundation for my Latest Project"
 description: "Bootstrap is everywhere, but Foundation gives me more semantic control."
 date: "2016-02-28"
-tags: ["CSS", "Frontend", "Responsive Design", "Foundation", "Bootstrap"]
+tags: ["CSS", "Frontend", "Responsive Design", "Foundation", "Bootstrap", "Web Development"]
 archived: true
 ---
 
@@ -14,7 +14,7 @@ For my latest project, I decided to try **Zurb Foundation**.
 
 ## The two frameworks at a glance
 
-Both frameworks do the same basic job: a responsive grid, a set of ready-made components (buttons, navigation, modals and so on) and some JavaScript to make them work. Where they differ is in how much they decide for you.
+Both frameworks do the same basic job: a responsive grid, a set of ready-made components (buttons, navigation, modals, and so on) and some JavaScript to make them work. Where they differ is in how much they decide for you.
 
 | | Bootstrap 3 | Foundation 6 |
 |---|---|---|

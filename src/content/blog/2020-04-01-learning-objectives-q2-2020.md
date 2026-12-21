@@ -60,7 +60,7 @@ spec:
 ## How I'm going to do it
 
 - **A local cluster.** [minikube](https://minikube.sigs.k8s.io/) or [kind](https://kind.sigs.k8s.io/) run a whole Kubernetes cluster on a laptop, so I can break things without anyone noticing.
-- **The official [Kubernetes tutorials](https://kubernetes.io/docs/tutorials/)**, which walk through deploying, exposing, scaling and updating an app.
+- **The official [Kubernetes tutorials](https://kubernetes.io/docs/tutorials/)**, which walk through deploying, exposing, scaling, and updating an app.
 - **kubectl, every day.** `kubectl get`, `describe` and `logs` are how you find out what's actually going on.
 
 ## Practical Projects

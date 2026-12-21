@@ -124,7 +124,7 @@ Implement:
 - **Metrics**: Response times, error rates, throughput
 - **Logs**: What's happening in the system?
 - **Alerts**: When something goes wrong, know immediately
-- **Dashboards**: Visualize system health at a glance
+- **Dashboards**: Visualise system health at a glance
 
 **Example**: If your API response time suddenly spikes, you need to know *why*. Is it a database query? A third-party service? A memory leak? Without feedback, you're flying blind.
 
@@ -235,7 +235,7 @@ If not, try a different approach. Fail fast, learn quickly.
 - **Over-engineer**: Don't build for problems you don't have yet.
 - **Ignore feedback**: If users are complaining, listen.
 - **Skip documentation**: "The code is self-documenting" is a lie.
-- **Optimize prematurely**: Make it work, then make it fast.
+- **Optimise prematurely**: Make it work, then make it fast.
 - **Design in isolation**: Get feedback early and often.
 
 ## A Real-World Example
@@ -258,7 +258,7 @@ Let me walk you through a real system I designed:
 - **Action**: Added retry logic and failure notifications
 
 **Feedback Loop 3 (Code Review)**:
-- A colleague pointed out we had no way to prioritize urgent jobs
+- A colleague pointed out we had no way to prioritise urgent jobs
 - **Action**: Implemented priority queues
 
 **Feedback Loop 4 (Post-Mortem)**:

@@ -1,6 +1,6 @@
 ---
 title: "Learning Objectives for Quarter 4 of 2022"
-description: "My learning goals for Q4 2022 - keeping serverless apps observable and affordable, with logging, tracing, alarms and cost controls."
+description: "My learning goals for Q4 2022 - keeping serverless apps observable and affordable, with logging, tracing, alarms, and cost controls."
 date: "2022-10-01"
 tags: ["Learning", "Goals", "AWS", "Lambda"]
 ---
@@ -28,8 +28,8 @@ Serverless apps are made of lots of small moving parts, which makes them harder 
 **Observability**
 
 - **Structured logging.** Logging JSON rather than plain text makes CloudWatch Logs Insights far more useful, as you can search and filter by any field.
-- **Tracing.** AWS X-Ray follows a request through API Gateway, Lambda and DynamoDB, so you can see where the time goes.
-- **Alarms.** Get told about errors, throttling and slow responses before users notice.
+- **Tracing.** AWS X-Ray follows a request through API Gateway, Lambda, and DynamoDB, so you can see where the time goes.
+- **Alarms.** Get told about errors, throttling, and slow responses before users notice.
 
 ```python
 import json
@@ -56,7 +56,7 @@ def handler(event, context):
 
 ## How I'm going to do it
 
-- Adding structured logs, tracing and alarms to my demo app.
+- Adding structured logs, tracing, and alarms to my demo app.
 - Reading the AWS Well-Architected Framework's cost optimisation and operational excellence sections.
 
 ## Practical Projects

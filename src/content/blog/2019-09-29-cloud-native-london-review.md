@@ -28,7 +28,7 @@ I've included the Twitter handles of each speaker where I could find them, becau
 
 ## Getting there
 
-As I was in work on Tuesday, I arrived in London at 7pm on Tuesday evening, caught up on some emails and then went to bed. My accommodation was only a 15 minute Tube journey from CodeNode London, where the conference was held.
+As I was in work on Tuesday, I arrived in London at 7pm on Tuesday evening, caught up on some emails, and then went to bed. My accommodation was only a 15 minute Tube journey from CodeNode London, where the conference was held.
 
 ## Day 1 of Cloud Native London
 

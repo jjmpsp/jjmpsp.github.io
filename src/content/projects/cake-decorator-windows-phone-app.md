@@ -1,9 +1,9 @@
 ---
 title: Cake decorator (Windows Phone app)
-description: A Windows Phone app I built for my mum, with over 300 cake designs for inspiration, a favourites manager and a recipe manager.
+description: A Windows Phone app I built for my mum, with over 300 cake designs for inspiration, a favourites manager, and a recipe manager.
 tags: ["Windows Phone", "Mobile App"]
 problem: "My mum's main hobby is decorating cakes, and she wanted her recipes and design ideas in one place."
-outcome: "A Windows Phone app with over 300 cake designs for inspiration, a favourites list and a recipe manager, submitted to the Windows Phone store."
+outcome: "A Windows Phone app with over 300 cake designs for inspiration, a favourites list, and a recipe manager, submitted to the Windows Phone store."
 ---
 
 ## Introduction to Cake Decorator

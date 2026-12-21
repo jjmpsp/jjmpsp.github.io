@@ -4,12 +4,12 @@ permalink: about/technical-skills.html
 title: Technical Skills
 narrow: false
 crumbtitle: About Joel Murphy
-description: Joel Murphy's technical skills and qualifications, from enterprise applications and systems integration to software engineering, cloud and networking.
-ogDescription: Joel Murphy's technical skills and qualifications, from enterprise applications and systems integration to software engineering, cloud and networking.
+description: Joel Murphy's technical skills and qualifications, from enterprise applications and systems integration to software engineering, cloud, and networking.
+ogDescription: Joel Murphy's technical skills and qualifications, from enterprise applications and systems integration to software engineering, cloud, and networking.
 ---
 
 ## Skills overview
-My experience spans **enterprise applications, systems integration, IT leadership and software engineering**. I've worked for start-ups and large organisations, in employed and contract roles, and I've run my own small businesses too, so I'm used to picking up whatever a role needs: development, project management, or leading a team.
+My experience spans **enterprise applications, systems integration, IT leadership, and software engineering**. I've worked for start-ups and large organisations, in employed and contract roles, and I've run my own small businesses too, so I'm used to picking up whatever a role needs: development, project management, or leading a team.
 
 You can read more about where I've used these skills on the [career](/career.html) and [portfolio](/portfolio.html) pages of my website.
 

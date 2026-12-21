@@ -3,7 +3,7 @@ title: "Trying out React Hooks: Goodbye Class Components?"
 description: "I finally refactored my old class-based components to functional components with Hooks. Here is why `useEffect` is both magic and confusing."
 date: "2021-08-20"
 # heroImage: "/static/img/blog/react-hooks.jpg"
-tags: ["JavaScript", "React", "Frontend", "Refactoring"]
+tags: ["JavaScript", "React", "Frontend", "Refactoring", "Web Development"]
 ---
 
 I've been resisting the hype train for **React Hooks** for a while. My Class components worked fine. `componentDidMount`, `componentDidUpdate`, and `componentWillUnmount` made sense to my OOP-wired brain.
@@ -71,7 +71,7 @@ The dependency array is the key to the whole thing:
 
 The infinite loop happens when an effect with no dependency array sets state: setting state causes a render, the render runs the effect, the effect sets state... and round we go.
 
-The cleanup function runs before the effect runs again, and when the component is removed. That's where you clear timers, remove event listeners and cancel requests:
+The cleanup function runs before the effect runs again, and when the component is removed. That's where you clear timers, remove event listeners, and cancel requests:
 
 ```javascript
 useEffect(() => {

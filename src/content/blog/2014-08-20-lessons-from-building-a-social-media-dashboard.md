@@ -2,7 +2,7 @@
 title: "Lessons from Building a Social Media Dashboard in My Spare Time"
 description: "What I learned from my first real side project - aggregating Twitter, Facebook, and Instagram feeds."
 date: "2014-08-20"
-tags: ["Side Projects", "API", "JavaScript", "PHP", "Learning"]
+tags: ["Side Projects", "API", "JavaScript", "PHP", "Learning", "Web Development"]
 archived: true
 ---
 
@@ -55,7 +55,7 @@ The first request in any 5 minute window calls the API and stores the result. Ev
 
 I'm a perfectionist, and I kept adding "just one more feature" before launching. A better UI. Dark mode. Filtering by hashtags. Analytics. The list kept growing.
 
-Eventually, I realized: **it's a side project**. It doesn't need to be perfect. It just needs to work well enough to be useful and teach me something.
+Eventually, I realised: **it's a side project**. It doesn't need to be perfect. It just needs to work well enough to be useful and teach me something.
 
 I shipped it with a basic UI and core functionality. I can always iterate later.
 

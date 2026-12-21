@@ -20,11 +20,11 @@ Johannesburg is the largest city in South Africa and the country's economic cent
 
 ## Quick facts
 
-- **Country:** South Africa, which has three capitals: Pretoria, Cape Town and Bloemfontein
+- **Country:** South Africa, which has three capitals: Pretoria, Cape Town, and Bloemfontein
 - **Languages:** South Africa has many official languages; English is widely used
 - **Currency:** South African rand
 - **Getting there:** O. R. Tambo International Airport is South Africa's main international airport
 
 ## Highlights
 
-Johannesburg grew out of the 1886 gold rush on the Witwatersrand, and its history is told at the Apartheid Museum and at Constitution Hill, a former prison that is now home to the Constitutional Court. In Soweto, Vilakazi Street has the house where Nelson Mandela once lived, and Desmond Tutu also lived on the same street. Maboneng and Braamfontein are known for street art, markets and restaurants. Just outside the city, the Cradle of Humankind is a UNESCO World Heritage Site where some of the oldest human ancestor fossils were found, and Pilanesberg National Park offers safaris within a few hours' drive.
+Johannesburg grew out of the 1886 gold rush on the Witwatersrand, and its history is told at the Apartheid Museum and at Constitution Hill, a former prison that is now home to the Constitutional Court. In Soweto, Vilakazi Street has the house where Nelson Mandela once lived, and Desmond Tutu also lived on the same street. Maboneng and Braamfontein are known for street art, markets, and restaurants. Just outside the city, the Cradle of Humankind is a UNESCO World Heritage Site where some of the oldest human ancestor fossils were found, and Pilanesberg National Park offers safaris within a few hours' drive.

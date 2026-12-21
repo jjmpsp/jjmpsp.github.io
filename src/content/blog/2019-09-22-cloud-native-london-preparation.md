@@ -24,7 +24,7 @@ If you're new to the term, "cloud native" is a way of building and running appli
 - **containers** (like Docker) to package applications,
 - **orchestration** (like Kubernetes) to run and scale those containers,
 - **microservices**, where an application is split into small services that can be deployed on their own, and
-- **automation** for everything: building, testing, deploying and monitoring.
+- **automation** for everything: building, testing, deploying, and monitoring.
 
 The [Cloud Native Computing Foundation (CNCF)](https://www.cncf.io/) looks after many of the open source projects in this space, including Kubernetes itself.
 

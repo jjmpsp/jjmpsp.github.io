@@ -21,6 +21,11 @@ export const redirects = {
 	'/product-reviews/': '/product-reviews.html',
 	'/projects/': '/projects.html',
 	'/travel/': '/travel.html',
+	// Topic pages renamed for British spelling.
+	'/tags/humor.html': '/tags/humour.html',
+	'/tags/optimization.html': '/tags/optimisation.html',
+	// The "web" topic was folded into "Web Development".
+	'/tags/web.html': '/tags/web-development.html',
 	// The Belgium page was published with a misspelt address.
 	'/travel/europe/belguim.html': '/travel/europe/belgium.html',
 	'/tag/': '/tags.html',

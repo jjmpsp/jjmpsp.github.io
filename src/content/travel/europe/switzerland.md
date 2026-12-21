@@ -13,10 +13,10 @@ Switzerland is a landlocked, mountainous country in the heart of Europe, famous 
 ## Quick facts
 
 - **Capital:** Bern, the federal city
-- **Languages:** German, French, Italian and Romansh
+- **Languages:** German, French, Italian, and Romansh
 - **Currency:** Swiss franc
-- **Getting around:** trains, buses and boats run like clockwork and connect almost everywhere
+- **Getting around:** trains, buses, and boats run like clockwork and connect almost everywhere
 
 ## Highlights
 
-The Alps are the main attraction: the Matterhorn above Zermatt, the Jungfrau region around Interlaken and Grindelwald, and Jungfraujoch, home to the highest railway station in Europe. Scenic trains such as the Glacier Express and the Bernina Express cross the mountains. Lucerne has the wooden Chapel Bridge and a lakeside setting below Mount Pilatus, and Geneva, on Lake Geneva, is home to the European headquarters of the United Nations and the Jet d'Eau fountain. Zurich is the largest city, and Bern's arcaded old town is a UNESCO World Heritage Site. Swiss chocolate, cheese fondue and raclette are essential.
+The Alps are the main attraction: the Matterhorn above Zermatt, the Jungfrau region around Interlaken and Grindelwald, and Jungfraujoch, home to the highest railway station in Europe. Scenic trains such as the Glacier Express and the Bernina Express cross the mountains. Lucerne has the wooden Chapel Bridge and a lakeside setting below Mount Pilatus, and Geneva, on Lake Geneva, is home to the European headquarters of the United Nations and the Jet d'Eau fountain. Zurich is the largest city, and Bern's arcaded old town is a UNESCO World Heritage Site. Swiss chocolate, cheese fondue, and raclette are essential.

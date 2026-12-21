@@ -1,6 +1,6 @@
 ---
 title: "Learning Objectives for Quarter 3 of 2022"
-description: "My learning goals for Q3 2022 - building a demo app with the Serverless Framework, API Gateway and DynamoDB, all defined as code."
+description: "My learning goals for Q3 2022 - building a demo app with the Serverless Framework, API Gateway, and DynamoDB, all defined as code."
 date: "2022-07-01"
 tags: ["Learning", "Goals", "AWS", "Lambda"]
 ---
@@ -23,7 +23,7 @@ For this quarter, my primary focus is shifting towards **Cloud & Serverless**.
 
 ## This quarter: the demo app, with the Serverless Framework
 
-Wiring Lambda, API Gateway, permissions and a database together by hand is fiddly. The [Serverless Framework](https://www.serverless.com/framework/docs) lets you describe the whole thing in one file and deploy it with one command:
+Wiring Lambda, API Gateway, permissions, and a database together by hand is fiddly. The [Serverless Framework](https://www.serverless.com/framework/docs) lets you describe the whole thing in one file and deploy it with one command:
 
 ```yaml
 # serverless.yml

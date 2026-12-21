@@ -36,7 +36,7 @@ The practical project for this year is a small demo application styled with **Ta
 The first reaction most people have (mine included) is "that's just inline styles!". But there are some real benefits:
 
 - **No naming things.** No more agonising over `.card-wrapper-inner`.
-- **A design system for free.** Spacing, colours and font sizes come from a fixed scale, so things stay consistent.
+- **A design system for free.** Spacing, colours, and font sizes come from a fixed scale, so things stay consistent.
 - **Tiny CSS files.** Tailwind removes every class you don't use from the final build.
 - **It fits components.** In React, the component *is* the reusable unit, so you don't need reusable CSS classes as much.
 

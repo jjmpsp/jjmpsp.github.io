@@ -8,7 +8,7 @@ archived: true
 
 Today I want to share a super handy PowerShell snippet for creating monthly archives.
 
-If you've got a folder full of log files, database dumps or backups that just keeps growing, it doesn't take long before it's impossible to find anything. This script sorts every file into a `year\month` folder based on when it was last modified, so you end up with something like this:
+If you've got a folder full of log files, database dumps, or backups that just keeps growing, it doesn't take long before it's impossible to find anything. This script sorts every file into a `year\month` folder based on when it was last modified, so you end up with something like this:
 
 ```text
 C:\logs\unorganised\

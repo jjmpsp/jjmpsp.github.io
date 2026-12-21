@@ -3,8 +3,8 @@ layout: ../../layouts/Page.astro
 permalink: about/personal-life.html
 title: Personal Life
 narrow: false
-description: "Life outside work for Joel Murphy: Cardiff, Regan and Crimbo the dog, gigs, food festivals, and a goal to travel as much of the world as possible."
-ogDescription: "Life outside work for Joel Murphy: Cardiff, Regan and Crimbo the dog, gigs, food festivals, and a goal to travel as much of the world as possible."
+description: "Life outside work for Joel Murphy: Cardiff, Regan, and Crimbo the dog, gigs, food festivals, and a goal to travel as much of the world as possible."
+ogDescription: "Life outside work for Joel Murphy: Cardiff, Regan, and Crimbo the dog, gigs, food festivals, and a goal to travel as much of the world as possible."
 ---
 
 ## Personal Life

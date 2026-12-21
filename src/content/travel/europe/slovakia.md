@@ -15,7 +15,7 @@ Slovakia is a mountainous, landlocked country in central Europe, east of Austria
 - **Capital:** Bratislava
 - **Language:** Slovak
 - **Currency:** Euro (since 2009)
-- **Known for:** castles, caves and the High Tatras
+- **Known for:** castles, caves, and the High Tatras
 
 ## Highlights
 

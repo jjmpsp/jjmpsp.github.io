@@ -15,7 +15,7 @@ The Czech Republic, also known as Czechia, is a landlocked country in central Eu
 - **Capital:** Prague
 - **Language:** Czech
 - **Currency:** Czech koruna (crown)
-- **Known for:** castles, spa towns and some of the best beer in the world
+- **Known for:** castles, spa towns, and some of the best beer in the world
 
 ## Highlights
 

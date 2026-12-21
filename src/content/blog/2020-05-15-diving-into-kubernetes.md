@@ -1,6 +1,6 @@
 ---
 title: "Experimenting with Kubernetes: Moving Beyond Docker Compose"
-description: "A weekend hack moving a Laravel app from Docker Compose to a local Kubernetes cluster with Minikube: what pods, deployments and services are, and the lessons I learned."
+description: "A weekend hack moving a Laravel app from Docker Compose to a local Kubernetes cluster with Minikube: what pods, deployments, and services are, and the lessons I learned."
 date: "2020-05-15"
 # heroImage: "/static/img/blog/kubernetes-experiment.jpg"
 tags: ["DevOps", "Kubernetes", "Docker", "Infrastructure"]

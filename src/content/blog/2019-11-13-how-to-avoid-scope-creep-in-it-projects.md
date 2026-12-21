@@ -13,7 +13,7 @@ If you've ever worked on an IT project, you'll already know that one of the most
 
 If you're unaware of what the term 'scope creep' is then chances are that you're very early on in your software development career.
 
-Scope creep is when a project slowly grows beyond what was originally agreed. It rarely happens all at once. It's a "could you just add..." here, and a "wouldn't it be nice if..." there. Each request seems small on its own, but together they push back deadlines, blow budgets and burn out the people doing the work.
+Scope creep is when a project slowly grows beyond what was originally agreed. It rarely happens all at once. It's a "could you just add..." here, and a "wouldn't it be nice if..." there. Each request seems small on its own, but together they push back deadlines, blow budgets, and burn out the people doing the work.
 
 Common causes:
 
@@ -49,13 +49,13 @@ This is the most important rule of them all. Outline exactly what you're going t
 
 ## 4. Write a contract early on
 
-Whether it's a formal contract with a client or a signed-off project brief inside your organisation, get the scope, deliverables and timescales agreed in writing before the work starts. Include how changes will be handled: who can request them, how they'll be estimated, and who approves the extra time or cost.
+Whether it's a formal contract with a client or a signed-off project brief inside your organisation, get the scope, deliverables, and timescales agreed in writing before the work starts. Include how changes will be handled: who can request them, how they'll be estimated, and who approves the extra time or cost.
 
 That last part matters. Scope *changing* isn't the problem (projects should adapt as you learn more). The problem is scope changing without anyone agreeing what it costs.
 
 ## 5. Use project management tools to track your progress
 
-Tools such as Trello are perfect for outlining project requirements. A board with columns like *To do*, *In progress* and *Done* makes it obvious to everyone what was agreed and what's been added since. When a new request comes in, it goes on the board as a new card, so it's visible, discussed and prioritised rather than quietly squeezed in.
+Tools such as Trello are perfect for outlining project requirements. A board with columns like *To do*, *In progress* and *Done* makes it obvious to everyone what was agreed and what's been added since. When a new request comes in, it goes on the board as a new card, so it's visible, discussed, and prioritised rather than quietly squeezed in.
 
 ## 6. Label "nice to have" work in your branch names
 

@@ -1,9 +1,9 @@
 ---
 title: Loner.me (Social networking website)
-description: A social network I built from scratch in PHP, Node.js and JavaScript to win a bet, with live chatrooms, feeds, notifications, search and a music jukebox.
+description: A social network I built from scratch in PHP, Node.js, and JavaScript to win a bet, with live chatrooms, feeds, notifications, search, and a music jukebox.
 tags: ["PHP", "Node.js", "JavaScript", "WebSockets", "Social Network"]
 problem: "A friend bet me I couldn't build a social network from scratch."
-outcome: "Three months later the site was live, with chatrooms, feeds and posting. Around 100 active users took to the chatrooms before I let the domain expire."
+outcome: "Three months later the site was live, with chatrooms, feeds, and posting. Around 100 active users took to the chatrooms before I let the domain expire."
 ---
 
 ## Introduction to Loner.me Social Network
@@ -13,7 +13,7 @@ loner.me was a social network written from scratch in PHP, Node, JavaScript, HTM
 Looking back at the website now, it's pretty damn ugly because it lacks quite a bit of styling, but I still like it. I am quite glad that I managed to create this website because it helped me learn so much more about website development and server management. The website was live for some time and I managed to get around 100 active users using the chatroom feature because they thought it was pretty cool. When the domain expired I decided that I didn't want to continue working on this website, so I closed it down.
 
 <figure class="shot">
-<a href="/static/img/projects/loner/screenshot14.jpg"><img src="/static/img/projects/loner/screenshot14.jpg" alt="The Loner.me chatrooms page, listing rooms such as Couch Potato, Gaming, Holiday, Lego and Linux" loading="lazy" /></a>
+<a href="/static/img/projects/loner/screenshot14.jpg"><img src="/static/img/projects/loner/screenshot14.jpg" alt="The Loner.me chatrooms page, listing rooms such as Couch Potato, Gaming, Holiday, Lego, and Linux" loading="lazy" /></a>
 <figcaption>The chatrooms page, the most popular part of the site.</figcaption>
 </figure>
 
@@ -32,7 +32,7 @@ Looking back at the website now, it's pretty damn ugly because it lacks quite a 
 
 ## How it worked
 
-The main website was written in PHP, with the pages served in the usual way. The "live" parts (chat messages, new posts and notifications appearing without a refresh) were handled by a separate Node.js server using WebSockets. A WebSocket keeps a connection open between the browser and the server, so the server can push new messages to everyone in a chatroom the moment they're sent, instead of each browser having to keep asking "anything new?".
+The main website was written in PHP, with the pages served in the usual way. The "live" parts (chat messages, new posts, and notifications appearing without a refresh) were handled by a separate Node.js server using WebSockets. A WebSocket keeps a connection open between the browser and the server, so the server can push new messages to everyone in a chatroom the moment they're sent, instead of each browser having to keep asking "anything new?".
 
 ## Screenshots
 

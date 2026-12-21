@@ -27,7 +27,7 @@ As my career moves further into leading teams and making decisions about technol
 
 ## This quarter: microservices
 
-Microservices split an application into small services that can be built, deployed and scaled on their own, usually by separate teams. Done well, teams can move quickly without treading on each other's toes. Done badly, you get a "distributed monolith": all the complexity of a distributed system, with none of the benefits.
+Microservices split an application into small services that can be built, deployed, and scaled on their own, usually by separate teams. Done well, teams can move quickly without treading on each other's toes. Done badly, you get a "distributed monolith": all the complexity of a distributed system, with none of the benefits.
 
 What I want to understand properly:
 

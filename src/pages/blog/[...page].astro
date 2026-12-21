@@ -17,7 +17,7 @@ export async function getStaticPaths({ paginate }) {
 const { page } = Astro.props;
 ---
 
-<BaseLayout pageType="CollectionPage" title={page.currentPage === 1 ? 'Writing | Joel Murphy' : `Writing, page ${page.currentPage} | Joel Murphy`} description={page.currentPage === 1 ? 'Posts by Joel Murphy on software development, DevOps, leadership and learning.' : `Page ${page.currentPage} of ${page.lastPage} of posts by Joel Murphy on software development, DevOps, leadership and learning.`}>
+<BaseLayout pageType="CollectionPage" title={page.currentPage === 1 ? 'Writing | Joel Murphy' : `Writing, page ${page.currentPage} | Joel Murphy`} description={page.currentPage === 1 ? 'Posts by Joel Murphy on software development, DevOps, leadership, and learning.' : `Page ${page.currentPage} of ${page.lastPage} of posts by Joel Murphy on software development, DevOps, leadership and learning.`}>
     <div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
         <h1 class="text-3xl sm:text-4xl font-brand text-primary mb-2">Writing</h1>
         {page.currentPage === 1 && (
@@ -26,7 +26,7 @@ const { page } = Astro.props;
                     I've been writing here since 2013. Some of it is technical: fixes for errors that cost me an afternoon, notes on tools I've tried, and what I've learned leading teams and looking after systems that people rely on. Some of it is simply life: travel, a hackathon, a rant about a tool that drove me mad.
                 </p>
                 <p>
-                    I share it because nearly everything I know, I learned from someone who took the time to write it down: blog posts, forum answers and guides from people I've never met. Writing my own experiences down is how I pay that back.
+                    I share it because nearly everything I know, I learned from someone who took the time to write it down: blog posts, forum answers, and guides from people I've never met. Writing my own experiences down is how I pay that back.
                 </p>
                 <p>
                     It helps me too. Explaining something properly is the quickest way to find out whether I really understand it, and the posts are a record of how my thinking has changed over the years. If one of them saves you an afternoon, or makes you feel less alone with a problem, it was worth writing.
@@ -34,7 +34,7 @@ const { page } = Astro.props;
             </div>
         )}
         <p class="text-gray-600 mb-8">
-            {page.total} posts on development, DevOps, leadership and learning.
+            {page.total} posts on development, DevOps, leadership, and learning.
             Browse by <a href="/tags.html" class="text-primary font-semibold hover:underline">topic</a> or <a href="/search.html" class="text-primary font-semibold hover:underline">search</a>.
         </p>
         <div>

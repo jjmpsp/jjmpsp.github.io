@@ -7,7 +7,7 @@ import { SITE } from '../config/site';
 
 const title = 'Career';
 const description =
-	'Joel Murphy’s career so far: from Windows Phone apps and hackathons to senior development at Dickies Workwear, the NHS Wales e-learning platform and Data Integration Works.';
+	'Joel Murphy’s career so far: from Windows Phone apps and hackathons to senior development at Dickies Workwear, the NHS Wales e-learning platform, and Data Integration Works.';
 const schema = pageNode('AboutPage', `${SITE.url}/career.html`, `${title} | Joel Murphy`, description, {
 	about: { '@id': ids.person },
 	mainEntity: { '@id': ids.person },
@@ -16,7 +16,7 @@ const schema = pageNode('AboutPage', `${SITE.url}/career.html`, `${title} | Joel
 const external = (r: Role) => r.url?.startsWith('http');
 const groups: { id: string; heading: string; intro: string; items: Role[]; dated: boolean }[] = [
 	{ id: 'roles', heading: 'Roles', intro: 'Where I’ve worked, most recent first.', items: roles, dated: true },
-	{ id: 'other-work', heading: 'Client, contract and founder work', intro: 'Alongside and before those roles.', items: otherWork, dated: false },
+	{ id: 'other-work', heading: 'Client, contract, and founder work', intro: 'Alongside and before those roles.', items: otherWork, dated: false },
 	{ id: 'education', heading: 'Education and qualifications', intro: '', items: education, dated: true },
 	{ id: 'voluntary', heading: 'Voluntary work', intro: 'Giving some time back.', items: voluntary, dated: true },
 	{ id: 'events', heading: 'Events and community', intro: 'Things I’ve taken part in that shaped how I work.', items: events, dated: true },
@@ -29,8 +29,8 @@ const groups: { id: string; heading: string; intro: string; items: Role[]; dated
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">{title}</h1>
 		<div class="prose sm:prose-lg max-w-none text-gray-700 mb-8">
 			<p>
-				I started out building websites and iOS, Android and Windows Phone apps and participating in hackathons in Cardiff and London, and I’ve worked my way through
-				agency and client work, e-commerce and the NHS to where I am now: enterprise applications, the
+				I started out building websites and iOS, Android, and Windows Phone apps and participating in hackathons in Cardiff and London, and I’ve worked my way through
+				agency and client work, e-commerce, and the NHS to where I am now: enterprise applications, the
 				integrations between them, and leading the technical side of the work.
 			</p>
 			<p>

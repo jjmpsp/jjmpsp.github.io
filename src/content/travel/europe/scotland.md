@@ -4,9 +4,9 @@ tags:
   - Scotland
   - United Kingdom
   - Travel
-description: "Joel Murphy's travel map: Scotland, from Edinburgh's castle and festivals to the Highlands, Loch Ness and the Isle of Skye."
+description: "Joel Murphy's travel map: Scotland, from Edinburgh's castle and festivals to the Highlands, Loch Ness, and the Isle of Skye."
 ---
-Scotland is the northernmost nation of the United Kingdom, known for its mountains, lochs and islands. It is one of the places on Joel's travel map.
+Scotland is the northernmost nation of the United Kingdom, known for its mountains, lochs, and islands. It is one of the places on Joel's travel map.
 
 ## Quick facts
 

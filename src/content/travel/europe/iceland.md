@@ -3,7 +3,7 @@ title: "Joel's Travels in Iceland, Europe"
 tags:
   - Iceland
   - Travel
-description: "Joel Murphy's travel map: Iceland, the land of glaciers, geysers, waterfalls and the northern lights."
+description: "Joel Murphy's travel map: Iceland, the land of glaciers, geysers, waterfalls, and the northern lights."
 ---
 Iceland is a volcanic island in the North Atlantic, just south of the Arctic Circle. It is one of the places on Joel's travel map.
 

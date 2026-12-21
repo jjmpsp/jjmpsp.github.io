@@ -23,13 +23,13 @@ The assignment was to build a full blogging system from scratch, and it had to:
 
 "Compatible with IE6+" was the tricky one. Internet Explorer 6 didn't understand a lot of modern CSS (including media queries), so the site had to look sensible without them and only add the extras for browsers that could handle them. That idea, building a solid base that works everywhere and then layering improvements on top, is called **progressive enhancement**, and it's still good practice today.
 
-A **print stylesheet** is a separate set of CSS rules that only applies when someone prints the page: hiding the navigation, sidebars and adverts, and making the text black on white so it's easy to read and doesn't waste ink.
+A **print stylesheet** is a separate set of CSS rules that only applies when someone prints the page: hiding the navigation, sidebars, and adverts, and making the text black on white so it's easy to read and doesn't waste ink.
 
 ## Screenshot of Lew’s Coffee Shop Website
 
 <figure class="shot">
-<a href="/static/img/projects/lews-coffee-shop/screenshot.jpg"><img src="/static/img/projects/lews-coffee-shop/screenshot.jpg" alt="The Lew's Coffee Shop website running locally, with a brown header, navigation for blog, price list, the wall, reviews and about us, and a sidebar with social links" loading="lazy" /></a>
+<a href="/static/img/projects/lews-coffee-shop/screenshot.jpg"><img src="/static/img/projects/lews-coffee-shop/screenshot.jpg" alt="The Lew's Coffee Shop website running locally, with a brown header, navigation for blog, price list, the wall, reviews, and about us, and a sidebar with social links" loading="lazy" /></a>
 <figcaption>The site in development, with placeholder text still in place.</figcaption>
 </figure>
 
-The site had a blog, a price list, reviews and "The Wall", with an "image of the week" from The Wall shown in the sidebar.
+The site had a blog, a price list, reviews, and "The Wall", with an "image of the week" from The Wall shown in the sidebar.

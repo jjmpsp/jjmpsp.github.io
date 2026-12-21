@@ -117,7 +117,7 @@ Don't skip this bit! At the very least, compare the row counts of every table on
 SELECT COUNT(*) FROM users;
 ```
 
-Then spot-check a few records with awkward data in them: accented characters, long text and dates.
+Then spot-check a few records with awkward data in them: accented characters, long text, and dates.
 
 ## Understanding why a database migration needs to be performed
 

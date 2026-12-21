@@ -2,7 +2,7 @@
 title: "Why I'm Picking Vue.js (It just feels like HTML)"
 description: "React feels like programming, but Vue feels like designing. Here is why I love the single file component."
 date: "2017-06-15"
-tags: ["JavaScript", "Vue.js", "Frontend", "Frameworks"]
+tags: ["JavaScript", "Vue.js", "Frontend", "Frameworks", "Web Development"]
 archived: true
 ---
 
@@ -88,7 +88,7 @@ Under the hood, Vue tracks which data each part of the template uses. When that 
 
 - **Computed properties.** Values that are worked out from other data and cached until that data changes. Perfect for things like filtered lists or totals.
 - **You can start small.** Drop a single `<script>` tag on an existing page and use Vue for one widget. No build step required until you want one.
-- **`vue-cli`.** When you *do* want a proper build setup, `vue init webpack my-project` gives you Webpack, hot reloading and single file components, all configured. After my [Webpack adventures](/blog/2016-10-10-webpack-configuration-hell.html), that's a real relief.
+- **`vue-cli`.** When you *do* want a proper build setup, `vue init webpack my-project` gives you Webpack, hot reloading, and single file components, all configured. After my [Webpack adventures](/blog/2016-10-10-webpack-configuration-hell.html), that's a real relief.
 - **The docs are excellent.** Honestly some of the best I've read for any framework.
 
 ## Decision time

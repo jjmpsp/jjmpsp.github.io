@@ -2,7 +2,7 @@
 title: "Why I Love Symfony Components (Without the Framework)"
 description: "You don't need the whole kitchen sink. Just use the parts you need."
 date: "2018-06-20"
-tags: ["PHP", "Symfony", "Composer", "Architecture"]
+tags: ["PHP", "Symfony", "Composer", "Architecture", "Web Development"]
 ---
 
 I'm working on a small CLI tool for a client. They didn't want a full Laravel or Symfony installation. It needed to be lightweight.
@@ -15,7 +15,7 @@ In the past, I would have written my own router, my own console argument parser,
 
 Thanks to **Composer** and standard **PSR** interfaces, I just pulled in:
 
-- `symfony/console`: For handling command line arguments and colors.
+- `symfony/console`: For handling command line arguments and colours.
 - `symfony/process`: For executing shell commands safely.
 - `guzzlehttp/guzzle`: For making API requests.
 
@@ -27,7 +27,7 @@ My `composer.json` is small, but I have enterprise-grade tools powering my simpl
 
 ## What that looks like in practice
 
-Here's a cut-down version of a command. Arguments, options, help text and coloured output, all handled for me:
+Here's a cut-down version of a command. Arguments, options, help text, and coloured output, all handled for me:
 
 ```php
 use Symfony\Component\Console\Command\Command;

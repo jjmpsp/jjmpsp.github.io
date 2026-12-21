@@ -8,7 +8,7 @@ skills:
   - User Interface Design
   - Project Management
 problem: "Thirteen e-commerce websites and 14 years of e-commerce data to maintain and modernise."
-outcome: "A custom, service-driven PHP 7 framework built on Slim; 14 years of data cleansed, migrated and normalised; and help hiring new developers for the IT and Marketing department."
+outcome: "A custom, service-driven PHP 7 framework built on Slim; 14 years of data cleansed, migrated, and normalised; and help hiring new developers for the IT and Marketing department."
 ---
 
 ## About Dickies

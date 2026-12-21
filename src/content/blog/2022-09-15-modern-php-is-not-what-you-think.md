@@ -1,8 +1,8 @@
 ---
 title: "Modern PHP Is Not What You Think It Is"
-description: "Stop making 'PHP is dead' jokes. A tour of modern PHP 8.1: union types, enums, readonly properties, fibers, performance and the tooling around it."
+description: "Stop making 'PHP is dead' jokes. A tour of modern PHP 8.1: union types, enums, readonly properties, fibers, performance, and the tooling around it."
 date: "2022-09-15"
-tags: ["PHP", "Modern PHP", "Types", "Ecosystem"]
+tags: ["PHP", "Modern PHP", "Types", "Ecosystem", "Web Development"]
 ---
 
 I still hear the jokes. "Does anyone still use PHP?" "Double underscore spaghetti code."
@@ -37,7 +37,7 @@ function format(int|float $value): string
 
 ### Enums
 
-Native enums are finally here and they are powerful. They can have values, methods and even implement interfaces:
+Native enums are finally here and they are powerful. They can have values, methods, and even implement interfaces:
 
 ```php
 enum Status: string

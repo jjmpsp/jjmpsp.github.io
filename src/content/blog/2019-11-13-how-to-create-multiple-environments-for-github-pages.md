@@ -1,7 +1,7 @@
 ---
 title: "How to Create Multiple Environments for GitHub Pages"
 date: 2019-11-13
-tags: ["GitHub Pages", "CI/CD", "DevOps", "Tutorial"]
+tags: ["GitHub Pages", "CI/CD", "DevOps", "Tutorial", "Web Development"]
 description: How to set up separate staging and production environments for a GitHub Pages site, with per-environment config and an automated deployment pipeline.
 archived: true
 ---

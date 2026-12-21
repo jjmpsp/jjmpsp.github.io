@@ -1,6 +1,6 @@
 ---
 title: "Playwright: Puppeteer but Better?"
-description: "Why I've switched from Puppeteer to Microsoft's Playwright: multiple browsers, auto-waiting, codegen and locators, with examples for scraping and testing."
+description: "Why I've switched from Puppeteer to Microsoft's Playwright: multiple browsers, auto-waiting, codegen, and locators, with examples for scraping and testing."
 date: "2023-02-20"
 tags: ["Tooling", "Playwright", "Scraping", "Testing"]
 ---
@@ -39,7 +39,7 @@ await page.click('#load-more');
 await page.getByRole('button', { name: 'Load more' }).click();
 ```
 
-That `getByRole` is a **locator**. Locators find elements the way a user would (by role, label or text) rather than by fragile CSS classes that change every time someone redesigns the page.
+That `getByRole` is a **locator**. Locators find elements the way a user would (by role, label, or text) rather than by fragile CSS classes that change every time someone redesigns the page.
 
 ## Codegen
 

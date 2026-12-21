@@ -1,7 +1,7 @@
 ---
 title: "How to make the internet a funnier place by adding beards to all images (Joke Post)"
 date: 2015-04-26
-tags: ["humor", "google-chrome", "extension", "fun"]
+tags: ["humour", "google-chrome", "extension", "fun"]
 description: A look at Wurstify, a Chrome extension that adds a Conchita Wurst beard to every face on the web.
 archived: true
 ---

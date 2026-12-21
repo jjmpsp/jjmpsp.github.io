@@ -2,7 +2,7 @@
 title: "Goodbye CodeIgniter, Hello Laravel"
 description: "Why I'm finally moving away from the 'include everything' pattern to a modern dependency injection container."
 date: "2014-02-15"
-tags: ["PHP", "Laravel", "CodeIgniter", "Frameworks", "Backend"]
+tags: ["PHP", "Laravel", "CodeIgniter", "Frameworks", "Backend", "Web Development"]
 archived: true
 ---
 
@@ -16,7 +16,7 @@ The lack of namespacing (PHP 5.3 is standard now, come on!), the singleton patte
 
 Nothing, if you're building a small site and want to get it out of the door quickly. That's always been its strength. The problems start when a project grows:
 
-- **Everything hangs off `$this`.** Models, libraries, the database and helpers all get loaded into the controller with `$this->load->...`. It's handy, but it means every class secretly depends on one giant super-object.
+- **Everything hangs off `$this`.** Models, libraries, the database, and helpers all get loaded into the controller with `$this->load->...`. It's handy, but it means every class secretly depends on one giant super-object.
 - **No namespaces.** Class names have to be unique across the whole app, so you end up with names like `User_model` and `MY_Controller`.
 - **Testing is painful.** Because everything reaches out to the global CodeIgniter instance, it's really hard to swap out a dependency (like the database) for a fake one in a unit test.
 - **No package manager.** Third-party code gets downloaded as a zip and dropped into a folder. Updating it is a manual job that nobody ever does.

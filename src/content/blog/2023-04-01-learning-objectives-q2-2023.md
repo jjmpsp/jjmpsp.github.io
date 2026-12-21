@@ -25,8 +25,8 @@ For this quarter, my primary focus is shifting towards **AI & Automation**.
 
 I've used Python on and off for years (including the [data science courses back in 2019](/blog/2019-09-16-learning-objectives-for-q4.html)), but I want to get much better at using it for the boring, repetitive tasks that eat up a working week:
 
-- **Files and folders:** renaming, sorting and archiving (I did a similar thing [with PowerShell](/blog/2019-03-03-powershell-monthly-backup-archive.html) a while back).
-- **Spreadsheets and CSVs:** reading, cleaning and combining them with `csv` and pandas.
+- **Files and folders:** renaming, sorting, and archiving (I did a similar thing [with PowerShell](/blog/2019-03-03-powershell-monthly-backup-archive.html) a while back).
+- **Spreadsheets and CSVs:** reading, cleaning, and combining them with `csv` and pandas.
 - **APIs:** pulling data from web services with `requests`.
 - **Scheduling:** running scripts automatically with cron or Windows Task Scheduler.
 

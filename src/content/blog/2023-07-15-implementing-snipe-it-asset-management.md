@@ -5,7 +5,7 @@ date: "2023-07-15"
 tags: ["IT Management", "Open Source", "PHP", "Laravel", "DevOps"]
 ---
 
-For years, our IT asset management was a mess. We tracked laptops, monitors, keyboards, and licenses across multiple Excel spreadsheets. Different teams had different versions. Nobody knew who had what equipment. When someone left the company, we'd scramble to figure out what hardware needed to be returned.
+For years, our IT asset management was a mess. We tracked laptops, monitors, keyboards, and licences across multiple Excel spreadsheets. Different teams had different versions. Nobody knew who had what equipment. When someone left the company, we'd scramble to figure out what hardware needed to be returned.
 
 It was chaos.
 
@@ -15,10 +15,10 @@ I knew we needed a proper asset management system, but commercial solutions were
 
 ## What is Snipe-IT?
 
-[Snipe-IT](https://snipeitapp.com/) is a free, open-source IT asset management system built on Laravel. It's designed to help organizations track:
+[Snipe-IT](https://snipeitapp.com/) is a free, open-source IT asset management system built on Laravel. It's designed to help organisations track:
 
 - **Hardware**: Laptops, desktops, monitors, phones, servers
-- **Software Licenses**: Track what's installed where and when licenses expire
+- **Software Licences**: Track what's installed where and when licences expire
 - **Accessories**: Keyboards, mice, cables, adapters
 - **Consumables**: Items that get used up (toner, paper, etc.)
 - **Components**: RAM, hard drives, and other parts
@@ -33,7 +33,7 @@ Budget was a concern. Commercial asset management tools can cost thousands per y
 
 ### 2. **Built on Laravel**
 
-As someone who's worked with PHP and Laravel for years, this was a huge plus. I could customize it if needed, understand the codebase, and troubleshoot issues without relying on vendor support.
+As someone who's worked with PHP and Laravel for years, this was a huge plus. I could customise it if needed, understand the codebase, and troubleshoot issues without relying on vendor support.
 
 ### 3. **Self-Hosted**
 
@@ -46,7 +46,7 @@ Snipe-IT includes everything we needed:
 - Email notifications for due dates and checkouts
 - Barcode/QR code generation for physical asset tracking
 - Audit logs for compliance
-- Custom fields for organization-specific data
+- Custom fields for organisation-specific data
 - REST API for integrations
 
 ### 5. **Active Development**
@@ -72,7 +72,7 @@ The whole process took about an hour.
 We had years of asset data scattered across spreadsheets. Snipe-IT supports CSV imports, so I:
 
 1. Consolidated our spreadsheets into a single CSV
-2. Cleaned up the data (standardized formats, removed duplicates)
+2. Cleaned up the data (standardised formats, removed duplicates)
 3. Mapped columns to Snipe-IT fields
 4. Imported everything in batches
 
@@ -107,13 +107,13 @@ We know exactly who has what equipment. When someone leaves, we have a checklist
 
 Every check-in, check-out, and update is logged. This is invaluable for compliance and troubleshooting.
 
-### ✅ **License Management**
+### ✅ **Licence Management**
 
-We can track software licenses and get alerts before they expire. No more surprise renewals.
+We can track software licences and get alerts before they expire. No more surprise renewals.
 
 ### ✅ **Better Budgeting**
 
-We have accurate data on what equipment we own, what's aging, and what needs replacing. This makes budgeting for hardware refreshes much easier.
+We have accurate data on what equipment we own, what's ageing, and what needs replacing. This makes budgeting for hardware refreshes much easier.
 
 ## Challenges We Faced
 
@@ -125,15 +125,15 @@ Garbage in, garbage out. Our initial import had inconsistencies (typos, missing 
 
 Getting everyone to use the system consistently took effort. Some people wanted to stick with their spreadsheets. We had to enforce the new process and show the benefits.
 
-### 3. **Customization**
+### 3. **Customisation**
 
-We needed a few custom fields specific to our organization. While Snipe-IT supports custom fields, I had to dig into the Laravel codebase for some advanced tweaks.
+We needed a few custom fields specific to our organisation. While Snipe-IT supports custom fields, I had to dig into the Laravel codebase for some advanced tweaks.
 
 ## Would I Recommend It?
 
 **Absolutely.**
 
-If you're a small to medium-sized organization struggling with asset management, Snipe-IT is a no-brainer. It's free, powerful, and solves a real problem.
+If you're a small to medium-sized organisation struggling with asset management, Snipe-IT is a no-brainer. It's free, powerful, and solves a real problem.
 
 For larger enterprises with complex needs, you might need a commercial solution with dedicated support. But for most teams, Snipe-IT is more than enough.
 

@@ -2,8 +2,8 @@
 layout: ../layouts/Page.astro
 title: About Joel Murphy
 crumbtitle: About Joel Murphy
-description: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration and running technical teams.
-ogDescription: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration and running technical teams.
+description: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, and running technical teams.
+ogDescription: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, and running technical teams.
 ---
 
 See also: [Career](/career.html), [CV (PDF)](/static/files/joel-murphy-cv.pdf), [Technical skills](/about/technical-skills.html), [Personal life](/about/personal-life.html)
@@ -14,15 +14,15 @@ See also: [Career](/career.html), [CV (PDF)](/static/files/joel-murphy-cv.pdf), 
 
 I'm a software engineer and IT leader from Cardiff. Most of my work sits where systems meet: enterprise applications, the integrations that move data between them, and the people and processes that keep it all running.
 
-These days I run [Data Integration Works](https://dataintegrationworks.co.uk/), a small, independent data integration consultancy I founded here in Cardiff. We help businesses get more out of the systems they already own: connecting ERP, e-commerce, finance and warehouse systems, building reporting in Power BI and SQL Server, and automating the manual jobs that eat up people's time. We work with businesses in retail, e-commerce, wholesale and distribution, manufacturing, logistics and healthcare.
+These days I run [Data Integration Works](https://dataintegrationworks.co.uk/), a small, independent data integration consultancy I founded here in Cardiff. We help businesses get more out of the systems they already own: connecting ERP, e-commerce, finance and warehouse systems, building reporting in Power BI and SQL Server, and automating the manual jobs that eat up people's time. We work with businesses in retail, e-commerce, wholesale and distribution, manufacturing, logistics, and healthcare.
 
-I learn best by building something, breaking it and working out why. My first Windows Phone app was made purely for fun, and that habit has stuck with me ever since.
+I learn best by building something, breaking it, and working out why. My first Windows Phone app was made purely for fun, and that habit has stuck with me ever since.
 
 ## How I got here
 
 I started with small apps and websites, then hackathons and [Young Rewired State](/blog/2013-11-12-young-rewired-state-growify-team.html), where I went from taking part to mentoring younger coders. At [Cardiff University](https://www.cardiff.ac.uk/) I studied Computer Science with Business Information Systems, and spent a lot of my spare time on side projects, including [UniSaver](/projects/unisaver.html), which won funding from Jisc, and a [social media dashboard](/projects/social-media-dashboard.html) that a friend and I took to Kickstarter.
 
-Along the way I co-founded a small development studio and took on client and contract work. Between permanent roles I've worked as an IT contractor, on WordPress and Laravel sites, database migrations, Power Apps, Power BI, PowerShell and Python. At [Dickies Workwear](/portfolio/dickies-workwear.html) I was lead developer, looking after 13 e-commerce sites and leading the PHP framework behind sites that generate more than £4M a year. In 2019 I joined the NHS Wales Informatics Service to lead [Learning@Wales](/portfolio/learning-at-wales.html), the e-learning platform used across NHS Wales by around 500,000 people. During the pandemic I managed a national team of more than 120 people for Test, Trace, Protect, and since 2022 I've looked after 150+ enterprise applications and their integrations at Peacocks, where I still work alongside running my own consultancy.
+Along the way I co-founded a small development studio and took on client and contract work. Between permanent roles I've worked as an IT contractor, on WordPress and Laravel sites, database migrations, Power Apps, Power BI, PowerShell, and Python. At [Dickies Workwear](/portfolio/dickies-workwear.html) I was lead developer, looking after 13 e-commerce sites and leading the PHP framework behind sites that generate more than £4M a year. In 2019 I joined the NHS Wales Informatics Service to lead [Learning@Wales](/portfolio/learning-at-wales.html), the e-learning platform used across NHS Wales by around 500,000 people. During the pandemic I managed a national team of more than 120 people for Test, Trace, Protect, and since 2022 I've looked after 150+ enterprise applications and their integrations at Peacocks, where I still work alongside running my own consultancy.
 
 You can read more on the [career](/career.html) and [portfolio](/portfolio.html) pages of my website.
 
@@ -50,14 +50,14 @@ Volunteering has been part of my life for as long as I've been working:
 
 ## Outside work
 
-Outside work I'm usually out and about in Cardiff with my partner, Regan, and our dog, Crimbo: walks, gigs, food festivals and the city's bars. I'll happily tell you [why Cardiff is the best city in the world](/blog/2019-01-01-ten-reasons-why-cardiff-is-the-best-city-in-the-world.html).
+Outside work I'm usually out and about in Cardiff with my partner, Regan, and our dog, Crimbo: walks, gigs, food festivals, and the city's bars. I'll happily tell you [why Cardiff is the best city in the world](/blog/2019-01-01-ten-reasons-why-cardiff-is-the-best-city-in-the-world.html).
 
 <figure>
   <img src="/static/img/joel-and-regan-at-the-beach.jpeg" alt="Joel taking a selfie on a sandy beach, with Regan standing behind him and the sea beyond" width="1000" height="504" loading="lazy" class="rounded-lg shadow-sm" />
   <figcaption>Regan and me at the beach.</figcaption>
 </figure>
 
-Travel is the other big one. I've been travelling since I left school, and my goal is to see as much of the world as I can. So far that's [{{countryCount}} countries](/travel.html), mostly in Europe, with North America, Africa and Asia in the mix. You can read more on the [personal life](/about/personal-life.html) page of my website.
+Travel is the other big one. I've been travelling since I left school, and my goal is to see as much of the world as I can. So far that's [{{countryCount}} countries](/travel.html), mostly in Europe, with North America, Africa, and Asia in the mix. You can read more on the [personal life](/about/personal-life.html) page of my website.
 
 ## Qualifications
 

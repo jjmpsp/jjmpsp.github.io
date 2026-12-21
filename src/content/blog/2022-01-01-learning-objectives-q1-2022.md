@@ -25,17 +25,17 @@ For this quarter, my primary focus is shifting towards **Cloud & Serverless**.
 
 I've spent a lot of time in Azure over the years (I even added [Learn Azure in a Month of Lunches](/blog/2019-08-22-new-book-learn-azure-in-a-month-of-lunches.html) to my reading list). But AWS is still the biggest cloud provider, and the ideas carry over between clouds. Terraform also works across all of them, so last quarter's practice won't go to waste.
 
-Serverless is the bit I'm most curious about: writing small functions, and letting the cloud provider worry about servers, scaling and patching.
+Serverless is the bit I'm most curious about: writing small functions, and letting the cloud provider worry about servers, scaling, and patching.
 
 ## This quarter: AWS fundamentals
 
 Before touching Lambda, I want a solid understanding of the core services that everything else is built on:
 
-- **IAM (Identity and Access Management):** users, roles and policies. Pretty much every AWS problem I've seen eventually comes back to permissions.
-- **VPC:** networking, subnets and security groups.
+- **IAM (Identity and Access Management):** users, roles, and policies. Pretty much every AWS problem I've seen eventually comes back to permissions.
+- **VPC:** networking, subnets, and security groups.
 - **S3:** object storage, used by almost everything.
 - **EC2:** virtual machines, the "traditional" way of running things.
-- **CloudWatch:** logs, metrics and alarms.
+- **CloudWatch:** logs, metrics, and alarms.
 - **Billing and budgets:** knowing what things cost *before* they cost it.
 
 The principle of least privilege is the big one with IAM: give each user or service only the permissions it needs. A policy that only allows reading from one bucket looks like this:

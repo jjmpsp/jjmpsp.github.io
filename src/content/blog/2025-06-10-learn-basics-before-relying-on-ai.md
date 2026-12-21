@@ -31,7 +31,7 @@ AI can write code for you. But if you don't understand loops, conditionals, data
 
 ### **Science**
 
-AI can summarize research papers and explain concepts. But if you don't understand the scientific method, how to evaluate evidence, or how to think critically, you'll accept whatever the AI tells you as truth. And AI gets things wrong. A lot.
+AI can summarise research papers and explain concepts. But if you don't understand the scientific method, how to evaluate evidence, or how to think critically, you'll accept whatever the AI tells you as truth. And AI gets things wrong. A lot.
 
 ### **Engineering**
 

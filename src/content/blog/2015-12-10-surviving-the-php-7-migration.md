@@ -2,7 +2,7 @@
 title: "Surviving the PHP 7 Migration: It Breaks, But It's Fast"
 description: "We upgraded our legacy application from PHP 5.6 to 7.0. Here is everything that broke."
 date: "2015-12-10"
-tags: ["PHP", "Migration", "Performance", "Legacy Code"]
+tags: ["PHP", "Migration", "Performance", "Legacy Code", "Web Development"]
 archived: true
 ---
 

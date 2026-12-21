@@ -1,6 +1,6 @@
 ---
 title: "Learning Objectives for Quarter 4 of 2020"
-description: "My learning goals for Q4 2020 - running containers well in production with health checks, resource limits, monitoring and a proper reverse proxy."
+description: "My learning goals for Q4 2020 - running containers well in production with health checks, resource limits, monitoring, and a proper reverse proxy."
 date: "2020-10-01"
 tags: ["Learning", "Goals", "Docker", "K8s"]
 ---
@@ -28,7 +28,7 @@ Deploying something is the easy part. Keeping it healthy is where the real work 
 - **Health checks.** Kubernetes can only restart a broken container if it knows it's broken. *Liveness probes* answer "is this container alive?", and *readiness probes* answer "is it ready to receive traffic?".
 - **Resource requests and limits.** Tell Kubernetes how much CPU and memory a container needs, and the most it's allowed, so one greedy app can't starve everything else on the node.
 - **Monitoring.** Prometheus to collect metrics, and Grafana to graph them. If you can't see it, you can't fix it.
-- **Getting traffic in.** I've already compared [Traefik, NGINX and HAProxy](/blog/2020-08-15-choosing-reverse-proxy-traefik-nginx-haproxy.html) as reverse proxies, so the next step is putting one in front of the cluster as an Ingress controller.
+- **Getting traffic in.** I've already compared [Traefik, NGINX, and HAProxy](/blog/2020-08-15-choosing-reverse-proxy-traefik-nginx-haproxy.html) as reverse proxies, so the next step is putting one in front of the cluster as an Ingress controller.
 
 Probes and limits are just a few extra lines in the container spec:
 

@@ -13,7 +13,7 @@ For my latest side project (a simple API that resizes images), I decided to try 
 
 ## What "serverless" actually means
 
-There are still servers, obviously. You just don't manage them. You write a function, upload it, and the platform runs it whenever a request (or some other event) comes in. It handles scaling, patching and restarting for you, and you pay per request rather than per month.
+There are still servers, obviously. You just don't manage them. You write a function, upload it, and the platform runs it whenever a request (or some other event) comes in. It handles scaling, patching, and restarting for you, and you pay per request rather than per month.
 
 ## The Setup
 

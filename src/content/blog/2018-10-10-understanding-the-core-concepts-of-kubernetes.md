@@ -2,7 +2,7 @@
 title: Understanding the core concepts of Kubernetes
 date: 2018-10-10
 tags: ["Kubernetes", "DevOps", "Infrastructure", "Containers", "Orchestration"]
-description: A high-level overview of nodes, pods, deployments, services and the Kubernetes control plane, with a small working example.
+description: A high-level overview of nodes, pods, deployments, services, and the Kubernetes control plane, with a small working example.
 archived: true
 ---
 

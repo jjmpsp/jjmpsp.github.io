@@ -2,14 +2,14 @@
 title: Top 5 security flaws within websites and how to prevent them
 date: 2014-03-15
 updated: 2026-12-17
-tags: ["security", "web", "hacking", "pentesting", "best practices"]
-description: Five common website security flaws I kept seeing in 2014 (directory traversal, SQL injection, IDOR, XSS and sloppy testing) and how to prevent them.
+tags: ["security", "Web Development", "hacking", "pentesting", "best practices"]
+description: Five common website security flaws I kept seeing in 2014 (directory traversal, SQL injection, IDOR, XSS, and sloppy testing) and how to prevent them.
 archived: true
 ---
 
 [![Web exploits](/static/img/posts/top-5-security-flaws-within-websites/web-exploits.png)](/static/img/posts/top-5-security-flaws-within-websites/web-exploits.png)
 
-So we're now into 2014 and websites are starting to become way more advanced by implementing new technologies such as AJAX, fancy web forms and even web sockets. However, little do webmasters realise that they're opening a space for huge security flaws within their websites / web applications / web services for malicious hackers to take advantage of.
+So we're now into 2014 and websites are starting to become way more advanced by implementing new technologies such as AJAX, fancy web forms, and even web sockets. However, little do webmasters realise that they're opening a space for huge security flaws within their websites / web applications / web services for malicious hackers to take advantage of.
 
 It could be that a hacker wants to take down your service just for the fun of it, or maybe you've become a serious business competitor of theirs and so they want to take down your service as soon as possible so they start making more sales. Or maybe a hacker just thinks they have balls because they can actually do this kinda thing behind a keyboard - when in fact they'd probably soil themselves right in front of you if you tracked them down and confronted them asking why they hacked your website :p
 
@@ -21,7 +21,7 @@ In this post I will discuss the top 5 security flaws I see way too often on the 
 
 ## Security flaw #5: Ajax security exploits
 
-Ajax is a cool technology, but one major problem with it is that people who are implementing it into their websites don't really understand some of the potential security flaws that pop up from using it. An Ajax request is just a normal HTTP request. Anyone can open their browser's developer tools, see exactly what your page is sending, change it and send it again. So anything your backend receives, whether it came from a form, a cookie or an Ajax call, has to be treated as untrusted.
+Ajax is a cool technology, but one major problem with it is that people who are implementing it into their websites don't really understand some of the potential security flaws that pop up from using it. An Ajax request is just a normal HTTP request. Anyone can open their browser's developer tools, see exactly what your page is sending, change it, and send it again. So anything your backend receives, whether it came from a form, a cookie, or an Ajax call, has to be treated as untrusted.
 
 One rule when creating backend systems:
 

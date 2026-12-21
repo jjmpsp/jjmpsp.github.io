@@ -27,7 +27,7 @@ Microsoft publishes a few base images, from smallest to largest:
 | Image | Good for |
 |---|---|
 | `nanoserver` | Tiny, but very limited. Mainly for .NET Core apps. |
-| `servercore` | Full Windows Server without the desktop. Runs most traditional Windows apps, IIS and .NET Framework. |
+| `servercore` | Full Windows Server without the desktop. Runs most traditional Windows apps, IIS, and .NET Framework. |
 | `windows` | The full Windows API, for apps that need things Server Core doesn't have. |
 
 Be aware that they're big. Even Server Core is several gigabytes, so the first pull takes a while.

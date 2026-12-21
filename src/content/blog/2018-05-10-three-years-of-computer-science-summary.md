@@ -38,12 +38,12 @@ Here's the good news: pretty much everything taught on a Computer Science degree
 
 1. **Programming.** Variables, loops, functions, then object-oriented and functional programming. Pick one language and get comfortable with it.
 2. **Data structures and algorithms.** Arrays, linked lists, trees, hash tables, sorting and searching, and "Big O" notation for describing how fast something is. This is the stuff that comes up in job interviews.
-3. **Maths for computing.** Logic, sets, probability and a bit of discrete maths. Less scary than it sounds.
-4. **How computers work.** Binary, CPUs, memory and how your code actually gets run.
-5. **Operating systems.** Processes, threads, memory management and file systems.
-6. **Networking.** How data gets from A to B: TCP/IP, DNS and HTTP.
+3. **Maths for computing.** Logic, sets, probability, and a bit of discrete maths. Less scary than it sounds.
+4. **How computers work.** Binary, CPUs, memory, and how your code actually gets run.
+5. **Operating systems.** Processes, threads, memory management, and file systems.
+6. **Networking.** How data gets from A to B: TCP/IP, DNS, and HTTP.
 7. **Databases.** Designing tables and writing SQL.
-8. **Software engineering.** Working in teams, version control, testing and project management.
+8. **Software engineering.** Working in teams, version control, testing, and project management.
 9. **Security.** How systems get attacked and how to defend them.
 
 And some brilliant free places to learn them:

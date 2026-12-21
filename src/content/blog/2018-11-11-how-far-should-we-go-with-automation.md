@@ -27,7 +27,7 @@ But in all honesty, what's the actual point of this?
 
 The good ol' light switch works every time. It doesn't need Wi-Fi, it doesn't need a firmware update, and it doesn't stop working when a company decides to shut down its servers. It's a few steps away from your bed, and it takes less than a second to use.
 
-To be fair, there are some genuinely great uses for this kind of technology. For someone with limited mobility, being able to control the lights, heating and doors by voice can be life-changing. But for most of us, it's convenience for the sake of convenience.
+To be fair, there are some genuinely great uses for this kind of technology. For someone with limited mobility, being able to control the lights, heating, and doors by voice can be life-changing. But for most of us, it's convenience for the sake of convenience.
 
 ## Where does it stop?
 

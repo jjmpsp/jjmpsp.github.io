@@ -26,7 +26,7 @@ Here are my top 10 reasons why I think Cardiff is the greatest City in the world
 </div>
 </div>
 
-For a capital city, Cardiff is pretty compact. The city centre, the castle, the main shopping streets, Cardiff Central train station and the Principality Stadium are all within a few minutes' walk of each other. Most of the time you don't need a car, or even a bus, to get where you're going.
+For a capital city, Cardiff is pretty compact. The city centre, the castle, the main shopping streets, Cardiff Central train station, and the Principality Stadium are all within a few minutes' walk of each other. Most of the time you don't need a car, or even a bus, to get where you're going.
 
 ## 9. It's not quite London, but it's not far from it.
 
@@ -61,7 +61,7 @@ Everyone loves cheap booze, but finding the cheapest pint is half the fun. Whate
 </div>
 </div>
 
-Cardiff contains multiple University campuses and this makes it a popular choice amongst students to decide to come and study here. Between Cardiff University, Cardiff Metropolitan University and the University of South Wales, there are tens of thousands of students in the city, which keeps it young, busy and full of events all year round.
+Cardiff contains multiple University campuses and this makes it a popular choice amongst students to decide to come and study here. Between Cardiff University, Cardiff Metropolitan University, and the University of South Wales, there are tens of thousands of students in the city, which keeps it young, busy, and full of events all year round.
 
 ## 6. It has some of the loveliest parks
 
@@ -72,7 +72,7 @@ Cardiff contains multiple University campuses and this makes it a popular choice
 </div>
 </div>
 
-Bute Park sits right behind Cardiff Castle, slap bang in the middle of the city, and you can follow the River Taff through it for miles. Roath Park has its lake, boats and botanical gardens. For a city centre, there's an awful lot of green space. Just bring a coat.
+Bute Park sits right behind Cardiff Castle, slap bang in the middle of the city, and you can follow the River Taff through it for miles. Roath Park has its lake, boats, and botanical gardens. For a city centre, there's an awful lot of green space. Just bring a coat.
 
 ## 5. You can cycle pretty much anywhere.
 
@@ -109,7 +109,7 @@ What do you fancy to eat? Maybe a Pizza? Plenty of Italian restaurants. It has c
 
 If working at a startup company, or launching your own startup company is right for you, then relocating here is a great idea. There's a range of places to get started, from co-working spaces in the city centre to incubators and accelerators that help you turn an idea into a business.
 
-Welsh ICE is an award-winning startup centre and co-working space just up the road in Caerphilly, and there are regular meetups, hackathons and tech events in the city too. (I've written about one of them, [Launch48 Cardiff](/blog/2013-11-11-launch-cardiff-hackathon.html), before.)
+Welsh ICE is an award-winning startup centre and co-working space just up the road in Caerphilly, and there are regular meetups, hackathons, and tech events in the city too. (I've written about one of them, [Launch48 Cardiff](/blog/2013-11-11-launch-cardiff-hackathon.html), before.)
 
 ## 2. There are plenty of sports events here.
 
@@ -137,7 +137,7 @@ Cardiff Bus operates a number of routes across all parts of the City and surroun
 
 I'll be completely honest in saying it's somewhat sad to see the wasted potential that Cardiff airport could offer, but even still there are now more connections offered than ever before with Qatar Airways now offering daily flight connections to Doha.
 
-There are also trains from Cardiff Central to London, Bristol, Birmingham, Manchester and pretty much everywhere in South Wales.
+There are also trains from Cardiff Central to London, Bristol, Birmingham, Manchester, and pretty much everywhere in South Wales.
 
 Want to travel elsewhere by coach? Cardiff's old central bus station was knocked down to make way for a new one, but as of 2019 there are no plans to continue developing this new bus station, so for now we'll just have to deal with walking to Sophia Gardens to catch coaches operated by National Express and MegaBus.
 

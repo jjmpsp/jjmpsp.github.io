@@ -1,9 +1,9 @@
 ---
 title: Ysgol Glantaf App
-description: A Welsh-language HTML5 web app I built for my school, with announcements, timetables and lesson information pulled from the school's online system.
+description: A Welsh-language HTML5 web app I built for my school, with announcements, timetables, and lesson information pulled from the school's online system.
 tags: ["HTML5", "JavaScript", "PHP", "Mobile", "Welsh"]
 problem: "Getting announcements and timetables out of my school's online system and onto pupils' phones, in Welsh."
-outcome: "A Welsh-language web app with announcements, timetables, the current lesson and experimental GPS registration. Chatting with Moodle friends was never finished because of scraping limits."
+outcome: "A Welsh-language web app with announcements, timetables, the current lesson, and experimental GPS registration. Chatting with Moodle friends was never finished because of scraping limits."
 ---
 
 ## Introduction to Ysgol Glantaf App
@@ -23,7 +23,7 @@ As Ysgol Glantaf is a Welsh-medium school, the app was in Welsh.
 ## Screenshot of Ysgol Glantaf App
 
 <figure class="shot" style="max-width: 18rem;">
-<img src="/static/img/projects/glantaf/app.jpg" alt="The Ysgol Glantaf app on an Android phone, showing a grid of Welsh-language buttons for announcements, current lesson, Twitter, contacts, timetable, tasks, device, about and log out" loading="lazy" />
+<img src="/static/img/projects/glantaf/app.jpg" alt="The Ysgol Glantaf app on an Android phone, showing a grid of Welsh-language buttons for announcements, current lesson, Twitter, contacts, timetable, tasks, device, about, and log out" loading="lazy" />
 <figcaption>The app's home screen, 2012.</figcaption>
 </figure>
 

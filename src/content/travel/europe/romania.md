@@ -15,8 +15,8 @@ Romania is in south-east Europe, curved around the Carpathian Mountains and reac
 - **Capital:** Bucharest
 - **Language:** Romanian, a Romance language close to Italian
 - **Currency:** Romanian leu
-- **Known for:** Transylvania, medieval towns and painted monasteries
+- **Known for:** Transylvania, medieval towns, and painted monasteries
 
 ## Highlights
 
-Bucharest has grand boulevards and the Palace of the Parliament, one of the largest administrative buildings in the world, alongside an old town of cafés and bars. Transylvania is the highlight for many: Bran Castle is linked with the Dracula legend, Peleș Castle sits in the mountains at Sinaia, and Brașov, Sibiu and Sighișoara, Vlad the Impaler's birthplace, are well-preserved Saxon towns. The Transfăgărășan road climbs dramatically over the Carpathians in summer. In the north, the painted monasteries of Bucovina and the wooden churches of Maramureș are UNESCO World Heritage Sites, and the Danube Delta is a haven for birdlife.
+Bucharest has grand boulevards and the Palace of the Parliament, one of the largest administrative buildings in the world, alongside an old town of cafés and bars. Transylvania is the highlight for many: Bran Castle is linked with the Dracula legend, Peleș Castle sits in the mountains at Sinaia, and Brașov, Sibiu, and Sighișoara, Vlad the Impaler's birthplace, are well-preserved Saxon towns. The Transfăgărășan road climbs dramatically over the Carpathians in summer. In the north, the painted monasteries of Bucovina and the wooden churches of Maramureș are UNESCO World Heritage Sites, and the Danube Delta is a haven for birdlife.

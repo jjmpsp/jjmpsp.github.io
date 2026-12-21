@@ -2,7 +2,7 @@
 title: "Is CoffeeScript Worth the Transpilation Step?"
 description: "Syntactic sugar or unnecessary abstraction? My thoughts on Python-esque JavaScript."
 date: "2014-11-20"
-tags: ["JavaScript", "CoffeeScript", "Syntactic Sugar"]
+tags: ["JavaScript", "CoffeeScript", "Syntactic Sugar", "Web Development"]
 archived: true
 ---
 

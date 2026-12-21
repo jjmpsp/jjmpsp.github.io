@@ -14,18 +14,18 @@ const items = (await getCollection('projects', ({ data }) => !data.draft)).sort(
 );
 ---
 
-<BaseLayout ads={false} pageType="CollectionPage" title="Work & Projects | Joel Murphy" description="Joel Murphy's work: roles at the NHS Wales Informatics Service and Dickies Workwear, client and contract work, and apps, websites and side projects built over the years.">
+<BaseLayout ads={false} pageType="CollectionPage" title="Work & Projects | Joel Murphy" description="Joel Murphy's work: roles at the NHS Wales Informatics Service and Dickies Workwear, client and contract work, and apps, websites, and side projects built over the years.">
 	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Work &amp; Projects</h1>
-		<p class="text-gray-600 mb-8">What I've done for employers and clients, and what I've built for myself. Each page covers the problem, what I did and how it turned out. For the full timeline, see my <a href="/career.html" class="text-primary hover:underline">career</a>.</p>
+		<p class="text-gray-600 mb-8">What I've done for employers and clients, and what I've built for myself. Each page covers the problem, what I did, and how it turned out. For the full timeline, see my <a href="/career.html" class="text-primary hover:underline">career</a>.</p>
 
 		<h2 class="text-2xl font-brand text-gray-900 mb-1">Employer and client work</h2>
-		<p class="text-gray-600 mb-6">Roles, contracts and client projects. Also on the <a href={pageUrl("/portfolio")} class="text-primary hover:underline">portfolio</a> page.</p>
+		<p class="text-gray-600 mb-6">Roles, contracts, and client projects. Also on the <a href={pageUrl("/portfolio")} class="text-primary hover:underline">portfolio</a> page.</p>
 		<CardGrid items={work} basePath="/portfolio" linkText="Read more" images headingLevel={3} />
 
 		<h2 class="text-2xl font-brand text-gray-900 mt-12 mb-1">Side projects</h2>
-		<p class="text-gray-600 mb-6">Apps, websites and experiments, many from my early years of learning by building.</p>
+		<p class="text-gray-600 mb-6">Apps, websites, and experiments, many from my early years of learning by building.</p>
 		<CardGrid items={items} basePath="/projects" linkText="View project" images headingLevel={3} />
 	</div>
 </BaseLayout>

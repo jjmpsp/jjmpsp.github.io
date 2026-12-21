@@ -8,7 +8,7 @@ ogDescription: PowerShell 2.0 has been removed from Windows 11 24H2 and Windows 
 
 Microsoft has finally pulled the plug on Windows PowerShell 2.0. It's removed from Windows 11 version 24H2 starting with the August 2025 non-security update, and from Windows Server 2025 starting with the September 2025 security update. Microsoft's announcement is [KB5065506](https://support.microsoft.com/help/5065506).
 
-For most people this changes nothing. Windows PowerShell 5.1 is still there, and PowerShell 7 is a quick install away. But if you look after an old script, installer or product that was written for 2.0, it's worth knowing what's happened and what your options are.
+For most people this changes nothing. Windows PowerShell 5.1 is still there, and PowerShell 7 is a quick install away. But if you look after an old script, installer, or product that was written for 2.0, it's worth knowing what's happened and what your options are.
 
 <!--more-->
 
@@ -35,7 +35,7 @@ Microsoft does document one escape hatch, which it calls "a last resort temporar
 Before you do that, remember that reinstalling it brings the downgrade attack back on that machine. If something genuinely can't run without 2.0, your options from best to worst are:
 
 1. **Fix the script.** This is nearly always the real answer (see below).
-2. **Upgrade the product.** The usual culprits are old versions of Exchange, SharePoint and SQL Server, plus some installers that check for 2.0 explicitly. Newer versions of those products use modern PowerShell. For third-party tools, check whether the vendor has a newer release.
+2. **Upgrade the product.** The usual culprits are old versions of Exchange, SharePoint, and SQL Server, plus some installers that check for 2.0 explicitly. Newer versions of those products use modern PowerShell. For third-party tools, check whether the vendor has a newer release.
 3. **Isolate it.** Run the legacy workload in a VM on an older Windows release that still has the 2.0 feature, with as little network access as you can get away with.
 4. **Use Microsoft's reinstall package**, on as few machines as possible, as a stopgap while you do one of the above.
 
@@ -44,7 +44,7 @@ Before you do that, remember that reinstalling it brings the downgrade attack ba
 The good news is that 5.1 is almost entirely backwards compatible with 2.0, so most scripts run unchanged. The ones that break usually do so because something in them asks for 2.0 explicitly. Things to look for:
 
 - `#Requires -Version 2` at the top of a script. This means "2.0 or later", so it's usually harmless, but check it anyway.
-- Scheduled tasks, shortcuts or batch files that call `powershell.exe -Version 2`. Remove the flag and test.
+- Scheduled tasks, shortcuts, or batch files that call `powershell.exe -Version 2`. Remove the flag and test.
 - Modules or snap-ins written for the .NET 2.0/3.5 runtime. These are the hardest cases and may need replacing.
 
 Once a script runs on 5.1, consider whether it should move to PowerShell 7. That's the version still getting new features, and it runs on Linux and macOS as well.
@@ -53,7 +53,7 @@ Once a script runs on 5.1, consider whether it should move to PowerShell 7. That
 
 If you manage a fleet of machines:
 
-- **Search first.** Look through scheduled tasks, Group Policy scripts, deployment tooling and installers for `-Version 2` before the update lands, rather than finding out from a failed overnight job.
+- **Search first.** Look through scheduled tasks, Group Policy scripts, deployment tooling, and installers for `-Version 2` before the update lands, rather than finding out from a failed overnight job.
 - **Test on a 24H2 machine.** Run the important scripts there before rolling the update out widely.
 - **Remove it from older machines too.** Windows 11 23H2 and older still have the optional 2.0 feature. If nothing there needs it, turn it off now (`Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root`) and get the security benefit early.
 

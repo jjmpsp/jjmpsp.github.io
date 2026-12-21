@@ -38,12 +38,12 @@ Here's a rough guide to which tool fits which job:
 | I want to build... | A good place to start |
 |---|---|
 | A website | HTML and CSS, then JavaScript |
-| A website with logins and a database | JavaScript plus a backend language like PHP, Python or Node.js |
+| A website with logins and a database | JavaScript plus a backend language like PHP, Python, or Node.js |
 | A mobile app | Swift (iPhone), Kotlin (Android), or React Native for both |
 | Something to automate boring tasks | Python |
 | A game | C# with the Unity engine |
 
-Don't overthink the choice. The basics (variables, conditions, loops and functions) are the same in pretty much every language, so whatever you learn first will make the next one easier.
+Don't overthink the choice. The basics (variables, conditions, loops, and functions) are the same in pretty much every language, so whatever you learn first will make the next one easier.
 
 ## Write your first program
 

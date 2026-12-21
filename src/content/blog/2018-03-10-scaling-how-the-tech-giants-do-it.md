@@ -61,7 +61,7 @@ Another concept is load balancing. Load balancing is the process of distributing
 The fastest request is the one you never have to process. Big sites cache at every level they can:
 
 - **In the browser**, using HTTP cache headers so returning visitors don't download the same files twice.
-- **At the edge**, using a CDN (Content Delivery Network) that keeps copies of your images, CSS and JavaScript on servers close to your users all around the world.
+- **At the edge**, using a CDN (Content Delivery Network) that keeps copies of your images, CSS, and JavaScript on servers close to your users all around the world.
 - **In the application**, using an in-memory store like Redis or Memcached for the results of expensive database queries.
 
 A good cache can take a huge amount of load off your servers for very little effort.

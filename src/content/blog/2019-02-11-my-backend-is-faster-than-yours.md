@@ -1,7 +1,7 @@
 ---
 title: My backend is faster than yours...
 date: 2019-02-11
-tags: ["Backend", "PHP", "Architecture", "Frameworks", "Laravel"]
+tags: ["Backend", "PHP", "Architecture", "Frameworks", "Laravel", "Web Development"]
 description: Choosing a backend in 2019, why PHP is still a strong contender, and twelve things to look for in a backend framework.
 archived: true
 ---
@@ -49,7 +49,7 @@ If you're one of those people who hate PHP, then I recommend you check out PHP 7
 
 As a developer who has created a PHP framework in the past and worked with several different technologies, these are the things you should be looking out for in a framework:
 
-1. **CLI support.** Does the framework support running commands from the CLI as well as a webserver? You'll want it for scheduled tasks, database migrations, queue workers and one-off scripts.
+1. **CLI support.** Does the framework support running commands from the CLI as well as a webserver? You'll want it for scheduled tasks, database migrations, queue workers, and one-off scripts.
 
 2. **API support.** Can you create an API easily? Look for routing that handles different HTTP methods, JSON responses out of the box, and some help with versioning and authentication.
 
@@ -69,9 +69,9 @@ As a developer who has created a PHP framework in the past and worked with sever
 
 10. **Helper methods.** Does the framework include helper methods for the boring stuff: string and array manipulation, dates, URLs, validation? Small things, but they add up.
 
-11. **Authentication support.** Logging in, registration, password resets and "remember me" are easy to get subtly wrong. A framework that gives you a well-tested version is worth a lot.
+11. **Authentication support.** Logging in, registration, password resets, and "remember me" are easy to get subtly wrong. A framework that gives you a well-tested version is worth a lot.
 
-12. **Plugin support.** As a developer, you shouldn't need to be constantly writing software from scratch. In fact, you should be reusing other people's well-maintained code wherever it makes sense. A healthy package ecosystem (via Composer, npm and so on) means somebody has probably already solved your problem.
+12. **Plugin support.** As a developer, you shouldn't need to be constantly writing software from scratch. In fact, you should be reusing other people's well-maintained code wherever it makes sense. A healthy package ecosystem (via Composer, npm, and so on) means somebody has probably already solved your problem.
 
 ## Do you even need a backend?
 

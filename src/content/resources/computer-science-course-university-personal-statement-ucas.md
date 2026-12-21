@@ -16,13 +16,13 @@ If you’re looking for an example / sample personal statement for a computer sc
 
 Personal statement
 
-“Three apples have changed the world: Adam’s, Newton’s and Steve’s.”
+“Three apples have changed the world: Adam’s, Newton’s, and Steve’s.”
 
 Since I got an Xbox 360 at the age of 12, and my first laptop computer at the age of 14, I have always been a tech fanatic.
 
 Sometime back in 2007, I was playing on my xbox 360 when all of a sudden the console decided to die on me and display the red rings of death. I decided to research the red ring problem further until one day I managed to fix the console. The problem suddenly became well known to other consoles and started happening to my friends consoles too, so they asked me to fix theirs. A year later I had opened up and fixed almost fifty consoles for friends and family.
 
-From my experience of learning about the Xbox 360 hardware, I decided to take CISCO as part of one of my GCSE subjects in school. Cisco is still one of my subjects to this day after 4 whole school years of learning about computer hardware and networking. Thanks to Cisco, I have a much better idea of how computers work and communicate. I have also learnt basic office skills from creating pamphlets, PowerPoint’s and booklets.
+From my experience of learning about the Xbox 360 hardware, I decided to take CISCO as part of one of my GCSE subjects in school. Cisco is still one of my subjects to this day after 4 whole school years of learning about computer hardware and networking. Thanks to Cisco, I have a much better idea of how computers work and communicate. I have also learnt basic office skills from creating pamphlets, PowerPoint’s, and booklets.
 
 Back in 2009, I discovered the world of programming for the first time and decided to teach myself basic programming in VB.NET. Since then, I have taught myself 8 programming languages in total, which include:
 PHP, HTML, CSS, MYSQL + Database query languages, C#, C++ , Javascript / The jQuery framework. During my time learning these programming languages I have coded many applications and started many personal projects. If you’d like to see any of my projects in detail, I have setup my own website where most of my newest projects are posted. You can visit my website by going to: http://www.joel-murphy.com .

@@ -2,7 +2,7 @@
 title: "Webpack: Configuration Hell or Bundle Heaven?"
 description: "My struggle to understand loaders, plugins, and hot module replacement after years of Gulp."
 date: "2016-10-10"
-tags: ["Tooling", "Webpack", "JavaScript", "Bundling"]
+tags: ["Tooling", "Webpack", "JavaScript", "Bundling", "Web Development"]
 archived: true
 ---
 

@@ -16,7 +16,7 @@ The aim of the event was simple: Work with strangers that you've never met befor
 
 ## What is Launch48?
 
-Launch48 is a weekend event where people from all sorts of backgrounds turn up, listen to a load of ideas being pitched, and then split into teams to turn the best ones into something real by Sunday evening. It's not just for developers either. The [Cardiff weekend](http://www.launch48.com/cardiffweekend) brought together an eclectic mix of folk from web development, marketing, business and education, which is exactly what you need if you want to end up with more than a half-finished app.
+Launch48 is a weekend event where people from all sorts of backgrounds turn up, listen to a load of ideas being pitched, and then split into teams to turn the best ones into something real by Sunday evening. It's not just for developers either. The [Cardiff weekend](http://www.launch48.com/cardiffweekend) brought together an eclectic mix of folk from web development, marketing, business, and education, which is exactly what you need if you want to end up with more than a half-finished app.
 
 ## How the weekend went
 
@@ -28,7 +28,7 @@ To sum up WannaBeASpaceman in a short sentence:
 
 > WannaBeASpaceman is a library of short videos for children who need help to answer the question: "What do you want to be when you grow up?"
 
-After many beers, waters and slices of pizza we came up with a working prototype, a business plan, as well as a pitch of what WannaBeASpaceman was going to be (all in under 48 hours!)
+After many beers, waters, and slices of pizza we came up with a working prototype, a business plan, as well as a pitch of what WannaBeASpaceman was going to be (all in under 48 hours!)
 
 You can see our final result [here](http://beaspaceman.herokuapp.com/) which is kindly hosted by [Heroku](https://www.heroku.com/).
 
@@ -43,7 +43,7 @@ Over 48 hours, with hardly any sleep and a lot of coffee, our team of nine:
 - designed the website, and
 - got a social media presence up and running.
 
-The principle behind the site was not to try and solve every problem in the world of careers advice, but to do one thing well: beautiful, simple and inspiring videos to help anyone who needs some careers guidance. Or, as the tagline put it: **Search. Watch. Be inspired.**
+The principle behind the site was not to try and solve every problem in the world of careers advice, but to do one thing well: beautiful, simple, and inspiring videos to help anyone who needs some careers guidance. Or, as the tagline put it: **Search. Watch. Be inspired.**
 
 The team also wrote down some core values for the project, which I still think are a pretty good set for any startup:
 
@@ -58,7 +58,7 @@ Unfortunately WannaBeASpaceMan didn't take off (no pun intended) beyond the Laun
 ## What I took away from it
 
 - **Scope is everything.** You've only got a weekend, so the team that agrees early on what *not* to build wins.
-- **Mixed teams are brilliant.** Having marketing, business and education people alongside developers meant we had a pitch and a plan, not just code.
+- **Mixed teams are brilliant.** Having marketing, business, and education people alongside developers meant we had a pitch and a plan, not just code.
 - **A working demo beats slides.** Being able to show something real at the end made the pitch so much easier.
 
 If there's a Launch48 or a similar hackathon near you, I'd definitely recommend giving it a go. Worst case, you'll meet some great people and eat a lot of pizza.

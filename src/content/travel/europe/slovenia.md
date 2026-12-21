@@ -8,14 +8,14 @@ description: Joel Murphy's travels in Slovenia.
 ogDescription: Joel Murphy's travels in Slovenia.
 ---
 
-Slovenia is a small country where the Alps meet the Mediterranean, between Italy, Austria, Hungary and Croatia. It is one of the places on Joel's travel map.
+Slovenia is a small country where the Alps meet the Mediterranean, between Italy, Austria, Hungary, and Croatia. It is one of the places on Joel's travel map.
 
 ## Quick facts
 
 - **Capital:** Ljubljana
 - **Language:** Slovene
 - **Currency:** Euro (since 2007)
-- **Known for:** lakes, caves and mountains packed into a small space
+- **Known for:** lakes, caves, and mountains packed into a small space
 
 ## Highlights
 

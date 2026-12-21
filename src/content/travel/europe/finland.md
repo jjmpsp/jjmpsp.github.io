@@ -6,7 +6,7 @@ tags:
   - Travel
 description: "Joel Murphy's travel map: Finland, from Helsinki and the Suomenlinna sea fortress to Lapland and the northern lights."
 ---
-Finland is a Nordic country of forests and lakes, bordered by Sweden, Norway and Russia. It is one of the places on Joel's travel map.
+Finland is a Nordic country of forests and lakes, bordered by Sweden, Norway, and Russia. It is one of the places on Joel's travel map.
 
 ## Quick facts
 

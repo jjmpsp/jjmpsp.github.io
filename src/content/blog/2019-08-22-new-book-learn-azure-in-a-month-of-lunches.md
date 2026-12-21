@@ -22,7 +22,7 @@ Since I decided I'm going to specialise in becoming an expert with the Azure pla
 
 ## The "month of lunches" idea
 
-The whole Month of Lunches series is built around one idea: each chapter is short enough to read and try out on your lunch break. The Azure book breaks the most important concepts and tasks into 21 bite-sized lessons, complete with examples, exercises and labs. A little bit every day is a lot more realistic for me than trying to set aside whole weekends.
+The whole Month of Lunches series is built around one idea: each chapter is short enough to read and try out on your lunch break. The Azure book breaks the most important concepts and tasks into 21 bite-sized lessons, complete with examples, exercises, and labs. A little bit every day is a lot more realistic for me than trying to set aside whole weekends.
 
 ## Azure certifications have changed
 

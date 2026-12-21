@@ -1,6 +1,6 @@
 ---
 title: "Why Python is the King of Scraping: Beautiful Soup"
-description: "Moving from Node.js to Python for scraping, just for the data processing ecosystem: a Requests, Beautiful Soup and pandas pipeline, with a full example."
+description: "Moving from Node.js to Python for scraping, just for the data processing ecosystem: a Requests, Beautiful Soup, and pandas pipeline, with a full example."
 date: "2021-06-10"
 tags: ["Python", "Scraping", "BeautifulSoup", "Data"]
 ---

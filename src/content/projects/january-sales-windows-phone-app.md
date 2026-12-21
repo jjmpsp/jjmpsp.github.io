@@ -1,6 +1,6 @@
 ---
 title: January Sales (Windows Phone app)
-description: A simple Windows Phone app for working out sale prices and savings in pounds, dollars or euros, with a slider for the discount percentage.
+description: A simple Windows Phone app for working out sale prices and savings in pounds, dollars, or euros, with a slider for the discount percentage.
 tags: ["Windows Phone", "Mobile App"]
 problem: "Working out percentage discounts in your head during the sales is a pain."
 outcome: "A calculator app: pick a currency, enter the price, slide to the discount, and see what you'll pay and how much you'll save."
@@ -11,7 +11,7 @@ outcome: "A calculator app: pick a currency, enter the price, slide to the disco
 January Sales is a Windows Phone app for calculating the prices of products inclusive of their sale value. Pick a currency, enter the original price, slide the bar to the discount, and it tells you what you'll pay and how much you're saving.
 
 <div class="gallery gallery-phone">
-<figure><img src="/static/img/projects/january-sales/screenshot1.png" alt="January Sales app: a sale percentage slider set to 10%, currency options for pounds, dollars and euros, and an item price box" loading="lazy" /><figcaption>Choose the discount, currency and price.</figcaption></figure>
+<figure><img src="/static/img/projects/january-sales/screenshot1.png" alt="January Sales app: a sale percentage slider set to 10%, currency options for pounds, dollars, and euros, and an item price box" loading="lazy" /><figcaption>Choose the discount, currency, and price.</figcaption></figure>
 <figure><img src="/static/img/projects/january-sales/screenshot2.png" alt="January Sales app showing a result: sale price £22.95, saving £2.55 off the original price" loading="lazy" /><figcaption>10% off £25.50: you pay £22.95 and save £2.55.</figcaption></figure>
 </div>
 

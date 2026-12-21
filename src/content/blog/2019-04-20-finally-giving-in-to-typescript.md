@@ -2,7 +2,7 @@
 title: "Finally Giving in to TypeScript"
 description: "I fought it for years. I didn't want build steps. I was wrong."
 date: "2019-04-20"
-tags: ["JavaScript", "TypeScript", "Frontend", "Typing"]
+tags: ["JavaScript", "TypeScript", "Frontend", "Typing", "Web Development"]
 archived: true
 ---
 

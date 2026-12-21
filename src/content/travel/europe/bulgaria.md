@@ -15,7 +15,7 @@ Bulgaria is in south-east Europe, on the western shore of the Black Sea. It is o
 - **Capital:** Sofia
 - **Language:** Bulgarian, written in the Cyrillic alphabet
 - **Currency:** Euro (since January 2026; previously the lev)
-- **Known for:** Black Sea beaches, mountain monasteries and rose oil
+- **Known for:** Black Sea beaches, mountain monasteries, and rose oil
 
 ## Highlights
 

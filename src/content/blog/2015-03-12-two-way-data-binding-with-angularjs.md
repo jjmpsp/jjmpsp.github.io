@@ -2,7 +2,7 @@
 title: "Understanding Two-Way Data Binding in AngularJS"
 description: "The magic of ng-model and why I might never touch jQuery for forms again."
 date: "2015-03-12"
-tags: ["JavaScript", "AngularJS", "Frontend", "Frameworks"]
+tags: ["JavaScript", "AngularJS", "Frontend", "Frameworks", "Web Development"]
 archived: true
 ---
 

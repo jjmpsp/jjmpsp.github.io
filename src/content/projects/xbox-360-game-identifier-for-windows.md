@@ -17,7 +17,7 @@ The application itself was made up of a database of games, which tied in with a 
 ## Screenshot(s)
 
 <figure class="shot">
-<a href="/static/img/projects/xbox-360-game-identifier/screenshot.jpg"><img src="/static/img/projects/xbox-360-game-identifier/screenshot.jpg" alt="Game Identifier by JJMPSP: a list of game IDs on the left, the selected game's icon, box art, release date and description, and buttons to save box art, download game files and change the save location" loading="lazy" /></a>
+<a href="/static/img/projects/xbox-360-game-identifier/screenshot.jpg"><img src="/static/img/projects/xbox-360-game-identifier/screenshot.jpg" alt="Game Identifier by JJMPSP: a list of game IDs on the left, the selected game's icon, box art, release date, and description, and buttons to save box art, download game files, and change the save location" loading="lazy" /></a>
 <figcaption>Game Identifier, showing the details for one game.</figcaption>
 </figure>
 
@@ -25,7 +25,7 @@ The application itself was made up of a database of games, which tied in with a 
 
 On the Xbox 360, games and their files are stored in folders named after each game's **Title ID**, a hexadecimal code like `58410A06`. That's not much use to a human! The program read those IDs and the game container files, looked each one up, and showed you what it actually was:
 
-- the game's name, icon and box art,
+- the game's name, icon, and box art,
 - its release date and description, and
 - options to save the artwork, download game files, and create a folder for every game ID in one go ("Mass Game ID Folder Maker").
 

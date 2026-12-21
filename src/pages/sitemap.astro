@@ -8,7 +8,7 @@ const entries = await getSiteIndex();
 const sections = [...new Set(entries.map((e) => e.section))];
 ---
 
-<BaseLayout ads={false} pageType="WebPage" title="Sitemap | Joel Murphy" description="A list of every page on joel-murphy.co.uk: writing, projects, portfolio, travel and more.">
+<BaseLayout ads={false} pageType="WebPage" title="Sitemap | Joel Murphy" description="A list of every page on joel-murphy.co.uk: writing, projects, portfolio, travel, and more.">
 	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs currentTitle="Sitemap" />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Sitemap</h1>

@@ -2,11 +2,11 @@
 title: "The Task Runner Wars: Why I'm Switching from Grunt to Gulp"
 description: "Configuration vs Code. Why readable streams are winning me over."
 date: "2014-04-10"
-tags: ["Tooling", "JavaScript", "Grunt", "Gulp", "Build Tools"]
+tags: ["Tooling", "JavaScript", "Grunt", "Gulp", "Build Tools", "Web Development"]
 archived: true
 ---
 
-For the last year, my `Gruntfile.js` has been the heart of my development workflow. It compiles my SASS, minifies my JS, and optimizes my images. But it's growing inconveniently large. Defining configuration objects for every single plugin is getting tedious.
+For the last year, my `Gruntfile.js` has been the heart of my development workflow. It compiles my SASS, minifies my JS, and optimises my images. But it's growing inconveniently large. Defining configuration objects for every single plugin is getting tedious.
 
 I decided to try out **Gulp.js** this weekend.
 
@@ -49,7 +49,7 @@ module.exports = function (grunt) {
 };
 ```
 
-Every plugin gets its own block of config, and the steps talk to each other through files on disk (that `tmp/all.js` in the middle). Now imagine that for SASS, images, a dev server, live reload and a watch task. You can see how my Gruntfile got out of hand.
+Every plugin gets its own block of config, and the steps talk to each other through files on disk (that `tmp/all.js` in the middle). Now imagine that for SASS, images, a dev server, live reload, and a watch task. You can see how my Gruntfile got out of hand.
 
 ## Streams over Config
 
