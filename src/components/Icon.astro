@@ -1,0 +1,23 @@
+---
+// Small line icons for buttons and link lists. They inherit the text colour and are hidden from
+// screen readers, so the text beside them does the talking.
+interface Props {
+	name: 'code' | 'mail' | 'external' | 'briefcase' | 'work' | 'pen' | 'send' | 'download' | 'user' | 'arrow';
+	class?: string;
+}
+const { name, class: cls = 'h-4 w-4' } = Astro.props;
+
+const paths: Record<Props['name'], string> = {
+	code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+	mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+	external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+	briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+	work: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+	pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+	send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+	download: '<path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>',
+	user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+	arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+};
+---
+<svg aria-hidden="true" class:list={['shrink-0', cls]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={paths[name]} />

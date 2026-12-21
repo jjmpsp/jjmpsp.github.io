@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import ArchiveList from './ArchiveList.astro';
 import AdSense from './AdSense.astro';
 import { socials } from '../data/socials';
@@ -34,9 +35,9 @@ const promos = [
 			))}
 		</ul>
 
-		<div class="grid grid-cols-2 gap-2 mt-4">
-			<a href="/about/technical-skills.html" class="bg-primary text-white font-semibold text-sm py-2.5 rounded-full hover:bg-primary-hover transition-colors">Skills</a>
-			<a href="/contact.html" class="border-2 border-primary text-primary font-semibold text-sm py-2 rounded-full hover:bg-primary hover:text-white transition-colors">Get in touch</a>
+		<div class="grid grid-cols-2 lg:grid-cols-[auto_minmax(0,1fr)] gap-2 mt-4">
+			<a href="/about/technical-skills.html" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-4 bg-primary text-white font-semibold text-sm py-2.5 rounded-full hover:bg-primary-hover transition-colors"><Icon name="code" class="h-3.5 w-3.5" />Skills</a>
+			<a href="/contact.html" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-2 border-2 border-primary text-primary font-semibold text-sm py-2 rounded-full hover:bg-primary hover:text-white transition-colors"><Icon name="mail" class="h-3.5 w-3.5" />Get in touch</a>
 		</div>
 	</section>
 
@@ -56,7 +57,7 @@ const promos = [
 			<li class="flex gap-2"><span class="text-primary" aria-hidden="true">✓</span>Managed integration support</li>
 		</ul>
 		<p class="text-xs text-gray-500 mb-4">Cardiff-based, working on site or remotely.</p>
-		<a href="https://dataintegrationworks.co.uk/services/" target="_blank" rel="noopener" class="block text-center bg-primary text-white font-semibold text-sm py-2.5 rounded-full hover:bg-primary-hover transition-colors">See how we can help</a>
+		<a href="https://dataintegrationworks.co.uk/services/" target="_blank" rel="noopener" class="flex items-center justify-center gap-2 bg-primary text-white font-semibold text-sm py-2.5 rounded-full hover:bg-primary-hover transition-colors">See how we can help<Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
 	</section>
 
 	<!-- Kept away from the profile buttons above so nobody clicks an ad by mistake. -->

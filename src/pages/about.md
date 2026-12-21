@@ -6,7 +6,26 @@ description: About Joel Murphy, a Cardiff-based IT leader and software engineer 
 ogDescription: About Joel Murphy, a Cardiff-based IT leader and software engineer with experience in enterprise applications, systems integration, and running technical teams.
 ---
 
-See also: [Career](/career.html), [CV (PDF)](/static/files/joel-murphy-cv.pdf), [Technical skills](/about/technical-skills.html), [Personal life](/about/personal-life.html)
+This page is the story behind the CV: who I am, how I got into technology, what I care about at work, and what I get up to outside it. If you're after something more specific, these pages go into more detail.
+
+<ul class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-6">
+  <li><a href="/career.html" class="group flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 no-underline transition-colors hover:border-primary hover:bg-primary/5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white"><svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+    <span><span class="block font-semibold text-gray-900 group-hover:text-primary">Career</span><span class="block text-sm text-gray-600">Every role, from my first apps to now.</span></span>
+  </a></li>
+  <li><a href="/static/files/joel-murphy-cv.pdf" type="application/pdf" class="group flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 no-underline transition-colors hover:border-primary hover:bg-primary/5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white"><svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg></span>
+    <span><span class="block font-semibold text-gray-900 group-hover:text-primary">CV (PDF)</span><span class="block text-sm text-gray-600">My CV as a PDF, to download.</span></span>
+  </a></li>
+  <li><a href="/about/technical-skills.html" class="group flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 no-underline transition-colors hover:border-primary hover:bg-primary/5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white"><svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span>
+    <span><span class="block font-semibold text-gray-900 group-hover:text-primary">Technical skills</span><span class="block text-sm text-gray-600">The languages, platforms, and tools I work with.</span></span>
+  </a></li>
+  <li><a href="/about/personal-life.html" class="group flex items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 no-underline transition-colors hover:border-primary hover:bg-primary/5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white"><svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+    <span><span class="block font-semibold text-gray-900 group-hover:text-primary">Personal life</span><span class="block text-sm text-gray-600">Cardiff, Regan, Crimbo the dog, and trying everything once.</span></span>
+  </a></li>
+</ul>
 
 ---
 
