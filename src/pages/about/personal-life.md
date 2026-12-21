@@ -33,9 +33,13 @@ Travelling has been a hobby of mine since I left school. My goal is to see as mu
 
 During the week you'll usually find me at the gym or listening to music.
 
-I'm always up for trying new things, and I don't see any opportunity as a waste of time. My motto: "You have to try everything once in life. If not, you have no place to judge something without actually experiencing it."
+I'm always up for trying new things, and I don't see any opportunity as a waste of time. My motto:
 
-And a favourite quote of mine: "Three Apples have changed the world; Adam's, Newton's, and Steve's."
+> You have to try everything once in life. If not, you have no place to judge something without actually experiencing it.
+
+And a favourite quote of mine:
+
+> Three Apples have changed the world; Adam's, Newton's, and Steve's.
 
 <div class="card mb-3 max-w-sm mx-auto">
     <img class="card-img-top lazy-img my-0" src="/static/img/joel-with-champagne.jpg" width="600" height="1065" loading="lazy" title="Joel raising a glass of champagne" alt="Joel smiling and raising a glass of champagne, wearing a green tartan shirt">
