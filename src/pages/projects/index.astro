@@ -14,7 +14,7 @@ const items = (await getCollection('projects', ({ data }) => !data.draft)).sort(
 );
 ---
 
-<BaseLayout pageType="CollectionPage" title="Work & Projects | Joel Murphy" description="Joel Murphy's work: roles at the NHS Wales Informatics Service and Dickies Workwear, client and contract work, and apps, websites and side projects built over the years.">
+<BaseLayout ads={false} pageType="CollectionPage" title="Work & Projects | Joel Murphy" description="Joel Murphy's work: roles at the NHS Wales Informatics Service and Dickies Workwear, client and contract work, and apps, websites and side projects built over the years.">
 	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Work &amp; Projects</h1>

@@ -2,11 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CardGrid from '../../components/CardGrid.astro';
-import { getTrips, getGuides, placeName, regionName, coverImage } from '../../utils/travel';
+import { getTrips, getGuides, placeName, regionName, coverImage, countCountries, COUNT_RULE } from '../../utils/travel';
 import { pageUrl } from '../../utils/urls';
 
 const trips = await getTrips();
 const guides = await getGuides();
+const countries = await countCountries();
 
 const regions = [...new Set(trips.map(regionName))].sort();
 ---
@@ -16,7 +17,7 @@ const regions = [...new Set(trips.map(regionName))].sort();
 		<Breadcrumbs />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Travel</h1>
 		<p class="text-gray-600 mb-8">
-			I love to travel. So far I have visited {trips.length} countries and cities. Here they are.
+			I love to travel. So far I have visited {countries} countries. Here they are. <span class="text-sm">({COUNT_RULE})</span>
 		</p>
 
 		{regions.map((region) => (

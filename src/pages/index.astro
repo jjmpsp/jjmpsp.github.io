@@ -3,20 +3,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import TagCloud from '../components/TagCloud.astro';
 import { getCollection } from 'astro:content';
 import { getPublishedPosts } from '../utils/tags';
-import { getTrips } from '../utils/travel';
+import { countCountries } from '../utils/travel';
 import { pageUrl } from '../utils/urls';
 import { readingTime } from '../utils/reading-time';
 import { formatDate } from '../utils/dates';
 import { pageNode, ids } from '../utils/schema';
-import { SITE } from '../config/site';
+import { SITE, NOW_UPDATED } from '../config/site';
 
 const posts = await getPublishedPosts();
 const latest = posts.slice(0, 3);
 const projects = await getCollection('projects', ({ data }) => !data.draft);
 const portfolio = await getCollection('portfolio', ({ data }) => !data.draft);
-const trips = await getTrips();
-// Great Britain is an overview of the England, Scotland and Wales pages, so it isn't counted separately.
-const countries = trips.filter((t) => t.id !== 'europe/great-britain').length;
+const countries = await countCountries(); // the same count as the travel and About pages
 
 // Explore, split into work and life: separate enough to find your way, linked enough to see the whole person.
 const explore = [
@@ -58,7 +56,7 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 });
 ---
 
-<BaseLayout title={SITE.title} type="profile" schema={profile}>
+<BaseLayout ads={false} title={SITE.title} type="profile" schema={profile}>
 	<div class="space-y-8">
 		<section class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 			<h1 class="text-4xl sm:text-5xl font-brand text-primary mb-4">Hey, I'm Joel <span class="wave" aria-hidden="true">👋</span></h1>
@@ -83,8 +81,15 @@ const profile = pageNode('ProfilePage', `${SITE.url}/`, SITE.title, SITE.descrip
 		</section>
 
 		<section aria-labelledby="now-heading" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-			<h2 id="now-heading" class="text-2xl font-brand text-gray-900 mb-4">Now</h2>
-			<dl class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-4 mb-4">
+				<h2 id="now-heading" class="text-2xl font-brand text-gray-900">Now</h2>
+				<p class="text-sm text-gray-500">Last updated <time datetime={NOW_UPDATED.toISOString().slice(0, 10)}>{fmt(NOW_UPDATED)}</time></p>
+			</div>
+			<dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+				<div class="border-l-4 border-primary pl-4">
+					<dt class="text-sm uppercase tracking-wide text-gray-500">Working</dt>
+					<dd class="font-semibold text-gray-900"><a href="/career.html#roles" class="hover:text-primary hover:underline">Enterprise applications and integrations at Peacocks</a></dd>
+				</div>
 				<div class="border-l-4 border-primary pl-4">
 					<dt class="text-sm uppercase tracking-wide text-gray-500">Running</dt>
 					<dd class="font-semibold text-gray-900"><a href="https://dataintegrationworks.co.uk/" target="_blank" rel="noopener" class="hover:text-primary hover:underline">Data Integration Works</a></dd>

@@ -21,6 +21,8 @@ export const redirects = {
 	'/product-reviews/': '/product-reviews.html',
 	'/projects/': '/projects.html',
 	'/travel/': '/travel.html',
+	// The Belgium page was published with a misspelt address.
+	'/travel/europe/belguim.html': '/travel/europe/belgium.html',
 	'/tag/': '/tags.html',
 	// The old talks page only ever held placeholder text; the conference posts are the closest match.
 	'/talks-presentations/': '/tags/conferences.html',

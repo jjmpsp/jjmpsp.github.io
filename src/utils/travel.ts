@@ -10,6 +10,21 @@ export async function getTrips(): Promise<Trip[]> {
 	return items.sort((a, b) => placeName(a).localeCompare(placeName(b)));
 }
 
+/**
+ * How many countries Joel has visited: the one number used everywhere on the site.
+ * Each trip page counts once, with two rules:
+ * - England, Scotland and Wales count as separate countries, so the Great Britain
+ *   overview page isn't counted on top of them.
+ * - A city page counts as its country (Johannesburg is South Africa).
+ */
+export async function countCountries(): Promise<number> {
+	return (await getTrips()).filter((t) => !NOT_COUNTED.has(t.id)).length;
+}
+const NOT_COUNTED = new Set(['europe/great-britain']);
+
+/** The sentence that explains the count, shown on the travel page. */
+export const COUNT_RULE = 'England, Scotland and Wales are counted separately, and Johannesburg counts as South Africa.';
+
 /** Travel guides (articles), excluding drafts. */
 export async function getGuides() {
 	return getCollection('travel', ({ id, data }) => !data.draft && id.startsWith('guides/'));

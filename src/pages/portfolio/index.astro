@@ -9,7 +9,7 @@ const items = (await getCollection('portfolio', ({ data }) => !data.draft)).sort
 );
 ---
 
-<BaseLayout pageType="CollectionPage" title="Portfolio | Joel Murphy" description="Companies and organisations I have worked with, and what I did for them.">
+<BaseLayout ads={false} pageType="CollectionPage" title="Portfolio | Joel Murphy" description="Companies and organisations I have worked with, and what I did for them.">
 	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Portfolio</h1>

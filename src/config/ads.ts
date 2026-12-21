@@ -27,5 +27,8 @@ export type AdSlotName = Exclude<keyof typeof AD_SLOTS, 'default'>;
 
 export const adSlotId = (slot: AdSlotName) => AD_SLOTS[slot] || AD_SLOTS.default;
 
-// Pages AdSense does not allow ads on: no real content (404, search results) or
-// used for navigation and contact. They pass ads={false} to BaseLayout.
+// Pages without ads pass ads={false} to BaseLayout. Two kinds:
+// - Pages AdSense does not allow ads on: no real content (404, search results) or
+//   used for navigation and contact.
+// - Professional pages, kept ad-free so they read as a CV: home, About, Career,
+//   Work (projects) and Portfolio, including each project and portfolio entry.

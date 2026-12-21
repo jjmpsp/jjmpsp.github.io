@@ -52,3 +52,6 @@ export const PERSON = {
 	],
 	sameAs: socials.map((s) => s.href),
 };
+
+// When the "Now" section on the home page was last checked. Change it whenever you edit that section.
+export const NOW_UPDATED = new Date('2026-12-21');

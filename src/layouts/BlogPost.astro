@@ -16,7 +16,8 @@ import { CARD, HERO, cardUrl, heroUrl } from '../utils/share-card';
 import { imageExists, postImage } from '../utils/post-image';
 
 // Used for blog posts and for entries of the other collections (projects, portfolio, ...).
-const { post, headings = [] } = Astro.props;
+// ads: false on professional pages (portfolio and project entries), so recruiters see no ads.
+const { post, headings = [], ads = true } = Astro.props;
 const { title, description, date, updated, heroImage, tags, archived } = post.data;
 // Portfolio entries also carry role, duration and skills.
 const { role, duration, skills } = post.data as { role?: string; duration?: string; skills?: string[] };
@@ -95,6 +96,7 @@ const schema = articleNode({
 ---
 
 <BaseLayout
+	ads={ads}
 	title={title.length > 55 ? title : `${title} | Joel Murphy`}
 	description={metaDescription}
 	type={date ? 'article' : 'website'}
@@ -157,7 +159,7 @@ const schema = articleNode({
 			<slot />
 		</div>
 
-		{words >= 700 && (
+		{ads && words >= 700 && (
 			<div id="mid-article-ad" hidden>
 				<AdSense slot="midArticle" format="fluid" layout="in-article" class="my-8 not-prose" deferred />
 			</div>
@@ -183,7 +185,7 @@ const schema = articleNode({
 		<ShareBar url={url} title={title} description={metaDescription} image={shareImage ? abs(shareImage) : undefined} noun={isBlog ? 'post' : 'page'} />
 
 		<!-- Extra space keeps the ad clear of the share buttons, so it isn't clicked by mistake. -->
-		<AdSense slot="inArticle" format="fluid" layout="in-article" class="mt-14" />
+		{ads && <AdSense slot="inArticle" format="fluid" layout="in-article" class="mt-14" />}
 
 		{(older || newer) && (
 			<nav class="mt-10 pt-8 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="More posts">

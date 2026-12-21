@@ -2,8 +2,25 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { getSiteIndex } from '../utils/site-index';
+import { extraSearchPages } from '../utils/search-text';
+import { getPublishedPosts, getTagGroups } from '../utils/tags';
+import { pageUrl, tagUrl } from '../utils/urls';
+import { formatDate } from '../utils/dates';
 
-const entries = await getSiteIndex();
+// Titles and summaries go in the page so results show instantly; the full text of each page
+// (/search-text.json) loads straight after and adds matches from anywhere in a page.
+const extras = (await extraSearchPages()).map(({ text, ...entry }) => entry);
+const entries = [...extras, ...(await getSiteIndex())];
+
+// Shown while the search box is empty.
+const startHere = [
+	{ title: 'Career', url: '/career.html', text: 'Roles, education and events, from first apps to now.' },
+	{ title: 'Work & Projects', url: '/projects.html', text: 'Client work, apps, websites and side projects.' },
+	{ title: 'Technical skills', url: '/about/technical-skills.html', text: 'Languages, platforms and tools I work with.' },
+	{ title: 'About me', url: '/about.html', text: 'Who I am and what I do.' },
+];
+const recent = (await getPublishedPosts()).slice(0, 5);
+const topics = (await getTagGroups()).slice(0, 12);
 ---
 
 <BaseLayout noindex ads={false} pageType="SearchResultsPage" title="Search | Joel Murphy" description="Search Joel Murphy's writing, projects, portfolio and travel pages on joel-murphy.co.uk.">
@@ -37,6 +54,39 @@ const entries = await getSiteIndex();
 
 		<p id="search-status" class="text-gray-600 mb-4" aria-live="polite"></p>
 		<ol id="search-results" class="space-y-6"></ol>
+
+		<div id="search-suggestions" class="space-y-8">
+			<section aria-labelledby="start-heading">
+				<h2 id="start-heading" class="text-xl font-brand text-gray-900 mb-3">Start here</h2>
+				<ul class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+					{startHere.map((p) => (
+						<li class="group relative rounded-lg border border-gray-200 p-4 hover:border-primary/40 hover:shadow-sm transition">
+							<a href={p.url} class="font-semibold text-gray-900 group-hover:text-primary after:absolute after:inset-0">{p.title}</a>
+							<p class="text-sm text-gray-600 mt-1">{p.text}</p>
+						</li>
+					))}
+				</ul>
+			</section>
+			<section aria-labelledby="recent-heading">
+				<h2 id="recent-heading" class="text-xl font-brand text-gray-900 mb-3">Latest writing</h2>
+				<ul class="space-y-2">
+					{recent.map((post) => (
+						<li>
+							<a href={pageUrl(`/blog/${post.id}`)} class="font-semibold text-gray-900 hover:text-primary">{post.data.title}</a>
+							<span class="text-sm text-gray-500"> · {formatDate(post.data.date)}</span>
+						</li>
+					))}
+				</ul>
+			</section>
+			<section aria-labelledby="topics-heading">
+				<h2 id="topics-heading" class="text-xl font-brand text-gray-900 mb-3">Popular topics</h2>
+				<ul class="flex flex-wrap gap-2">
+					{topics.map((t) => (
+						<li><a href={tagUrl(t.tag)} class="inline-block rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700 hover:bg-primary hover:text-white transition-colors">{t.tag} <span class="opacity-70">({t.posts.length})</span></a></li>
+					))}
+				</ul>
+			</section>
+		</div>
 	</div>
 
 	<script id="search-index" type="application/json" is:inline set:html={JSON.stringify(entries).replace(/</g, String.fromCharCode(92) + "u003c")} />
@@ -49,25 +99,32 @@ const entries = await getSiteIndex();
 	const input = document.getElementById('search-input') as HTMLInputElement;
 	const status = document.getElementById('search-status')!;
 	const results = document.getElementById('search-results')!;
+	const suggestions = document.getElementById('search-suggestions')!;
+	let fullText: Record<string, string> = {}; // url -> page text, once loaded
 
 	function score(entry: Entry, words: string[]): number {
 		const title = entry.title.toLowerCase();
 		const tags = entry.tags.join(' ').toLowerCase();
 		const desc = entry.description.toLowerCase();
+		const body = fullText[entry.url] ?? '';
 		let total = 0;
 		for (const w of words) {
-			const s = (title.includes(w) ? 5 : 0) + (tags.includes(w) ? 3 : 0) + (desc.includes(w) ? 1 : 0);
+			const s = (title.includes(w) ? 5 : 0) + (tags.includes(w) ? 3 : 0) + (desc.includes(w) ? 1 : 0) + (body.includes(w) ? 1 : 0);
 			if (s === 0) return 0; // every word must match somewhere
 			total += s;
 		}
+		// Pages with the exact phrase ("sql server") beat pages with the words apart ("serverless").
+		const phrase = words.join(' ');
+		if (words.length > 1) total += (title.includes(phrase) ? 6 : 0) + (desc.includes(phrase) || body.includes(phrase) ? 4 : 0);
 		return total;
 	}
 
 	function render(query: string) {
 		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 		results.replaceChildren();
+		suggestions.hidden = words.length > 0;
 		if (!words.length) {
-			status.textContent = `Search ${index.length} pages.`;
+			status.textContent = `Search ${index.length} pages, or start with one of these.`;
 			return;
 		}
 		const hits = index
@@ -95,6 +152,13 @@ const entries = await getSiteIndex();
 	const initial = new URLSearchParams(location.search).get('q') ?? '';
 	input.value = initial;
 	render(initial);
+	fetch('/search-text.json')
+		.then((r) => (r.ok ? r.json() : {}))
+		.then((text) => {
+			fullText = text;
+			if (input.value.trim()) render(input.value.trim());
+		})
+		.catch(() => {}); // titles and summaries still work without it
 	input.addEventListener('input', () => {
 		const q = input.value.trim();
 		history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);

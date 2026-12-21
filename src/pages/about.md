@@ -57,7 +57,7 @@ Outside work I'm usually out and about in Cardiff with my partner, Regan, and ou
   <figcaption>Regan and me at the beach.</figcaption>
 </figure>
 
-Travel is the other big one. I've been travelling since I left school, and my goal is to see as much of the world as I can. So far that's [43 countries](/travel.html), mostly in Europe, with North America, Africa and Asia in the mix. You can read more on the [personal life](/about/personal-life.html) page of my website.
+Travel is the other big one. I've been travelling since I left school, and my goal is to see as much of the world as I can. So far that's [{{countryCount}} countries](/travel.html), mostly in Europe, with North America, Africa and Asia in the mix. You can read more on the [personal life](/about/personal-life.html) page of my website.
 
 ## Qualifications
 
