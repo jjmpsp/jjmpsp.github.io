@@ -34,7 +34,17 @@ const travel = defineCollection({
     loader: md('travel'),
     schema: commonSchema.extend({
         featuredImage: z.string().optional(), // file name in /static/img/countries/
-        images: z.array(z.string()).optional(), // photo gallery
+        featuredImageCaption: z.string().optional(), // describes the featured image (alt text)
+        // General facts about the place, shown in a wiki-style box with a link to its Wikipedia article.
+        // Text may use **bold** and [links](/path.html).
+        wiki: z.object({
+            article: z.string(), // Wikipedia article name, e.g. "Czech_Republic"
+            summary: z.string(),
+            facts: z.array(z.object({ label: z.string(), value: z.string() })),
+            highlights: z.string(),
+        }).optional(),
+        // Photo gallery. Every photo needs a caption: it is shown under the photo and used as its alt text.
+        images: z.array(z.object({ src: z.string(), caption: z.string().min(1) })).optional(),
     }),
 });
 

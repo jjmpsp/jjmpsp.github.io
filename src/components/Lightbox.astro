@@ -6,6 +6,7 @@
 <dialog id="lightbox" aria-label="Photo viewer">
 	<div class="lightbox-stage"><img alt="" /></div>
 	<p class="lightbox-count" aria-live="polite"></p>
+	<p class="lightbox-caption" aria-hidden="true"></p>
 	<button type="button" data-close class="lightbox-button" aria-label="Close">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12" /></svg>
 	</button>
@@ -46,6 +47,22 @@
 	}
 	img { max-width: 100%; max-height: 100%; border-radius: 0.25rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 	.lightbox-count { position: absolute; top: 1.35rem; left: 1.25rem; margin: 0; font-size: 0.875rem; }
+	/* Phones: between the arrows at the bottom. Wider screens: under the photo. */
+	.lightbox-caption {
+		position: absolute;
+		left: 4rem;
+		right: 4rem;
+		bottom: 0.625rem;
+		min-height: 2.75rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.3;
+		text-align: center;
+	}
+	.lightbox-caption:empty { display: none; }
 
 	.lightbox-button {
 		position: absolute;
@@ -66,7 +83,8 @@
 	[data-step='-1'] { left: 0.75rem; }
 	[data-step='1'] { right: 0.75rem; }
 	@media (min-width: 640px) {
-		.lightbox-stage { padding: 4rem 4.5rem 2rem; }
+		.lightbox-stage { padding: 4rem 4.5rem 3.5rem; }
+		.lightbox-caption { left: 4.5rem; right: 4.5rem; bottom: 0.5rem; }
 		[data-step] { bottom: auto; top: calc(50% - 1.375rem); }
 	}
 </style>
@@ -76,6 +94,7 @@
 	const photo = dialog.querySelector('img')!;
 	const stage = dialog.querySelector<HTMLElement>('.lightbox-stage')!;
 	const count = dialog.querySelector('.lightbox-count')!;
+	const caption = dialog.querySelector('.lightbox-caption')!;
 	const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]')];
 	let current = 0;
 
@@ -84,6 +103,7 @@
 		current = (i + links.length) % links.length;
 		photo.src = links[current].href;
 		photo.alt = links[current].querySelector('img')?.alt ?? '';
+		caption.textContent = photo.alt;
 		count.textContent = `${current + 1} of ${links.length}`;
 		// Fetch the neighbours so the next step is instant.
 		for (const next of [at(current + 1), at(current - 1)]) new Image().src = next.href;

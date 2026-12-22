@@ -3,7 +3,8 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BlogPost from '../../layouts/BlogPost.astro';
-import { placeName, coverImage } from '../../utils/travel';
+import { placeName, regionName, getTrips, cover as coverPhoto, wikiText, wikipediaUrl } from '../../utils/travel';
+import PlaceInfo from '../../components/PlaceInfo.astro';
 import { pageUrl } from '../../utils/urls';
 import AdSense from '../../components/AdSense.astro';
 import Lightbox from '../../components/Lightbox.astro';
@@ -18,20 +19,31 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
+// The next place, in the same order as the List view on /travel (by region, then A to Z),
+// going round from the last place back to the first. Guides don't get one.
+const ordered = (await getTrips()).sort((a, b) => regionName(a).localeCompare(regionName(b)));
+const here = ordered.findIndex((t) => t.id === item.id);
+const next = here === -1 ? undefined : ordered[(here + 1) % ordered.length];
 const { Content } = await render(item);
 const isGuide = item.id.startsWith('guides/');
 const place = placeName(item);
-const cover = coverImage(item);
-const photos = (item.data.images ?? []).filter((src) => src !== cover);
+const cover = coverPhoto(item);
+const photos = (item.data.images ?? []).filter((p) => p.src !== cover?.src);
 // Only pages with real writing get an ad: AdSense treats photo-only pages as low-value content.
-const hasWriting = (item.body ?? '').split(/\s+/).filter(Boolean).length >= 150;
+// Counts the words a reader sees: Joel's notes, plus the general-information box and its headings.
+const boxWords = item.data.wiki ? `About ${place} General information ${place} at a glance Highlights Read more about ${place} on Wikipedia` : '';
+const hasWriting = `${item.body ?? ''} ${wikiText(item)} ${boxWords}`.split(/\s+/).filter(Boolean).length >= 150;
+const hasNotes = (item.body ?? '').trim().length > 0;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const description = `Photos and notes from Joel Murphy's travels in ${place}: places visited, highlights and tips for your own trip.`;
+function imageObject(p: { src: string; caption: string }) {
+	return { '@type': 'ImageObject', contentUrl: abs(p.src), url: abs(p.src), caption: p.caption, name: p.caption };
+}
 const schema = pageNode('WebPage', url, item.data.title, description, {
-	about: { '@type': 'Country', name: place },
+	about: { '@type': 'Country', name: place, ...(item.data.wiki ? { sameAs: wikipediaUrl(item.data.wiki.article) } : {}) },
 	author: { '@id': ids.person },
-	...(cover ? { primaryImageOfPage: { '@type': 'ImageObject', url: abs(cover) } } : {}),
-	...(item.data.images?.length ? { image: item.data.images.map(abs) } : {}),
+	...(cover ? { primaryImageOfPage: imageObject(cover) } : {}),
+	...(item.data.images?.length ? { image: item.data.images.map(imageObject) } : {}),
 });
 ---
 
@@ -40,21 +52,30 @@ const schema = pageNode('WebPage', url, item.data.title, description, {
 		<Content />
 	</BlogPost>
 ) : (
-	<BaseLayout title={`${item.data.title} | Joel Murphy`} description={description} image={cover} imageAlt={`Photo of ${place}`} schema={schema}>
+	<BaseLayout title={`${item.data.title} | Joel Murphy`} description={description} image={cover?.src} imageAlt={cover?.caption} schema={schema}>
 		<article class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 			<Breadcrumbs currentTitle={place} />
-			{cover && (photos.length > 0 ? (
-				<a href={cover} data-lightbox class="block mb-6 rounded-lg cursor-zoom-in">
-					<img src={cover} alt={`Photo of ${place}`} class="w-full max-h-96 object-cover rounded-lg" />
-				</a>
-			) : (
-				<img src={cover} alt={`Photo of ${place}`} class="w-full max-h-96 object-cover rounded-lg mb-6" />
-			))}
+			{cover && (
+				<figure class="mb-6">
+					{photos.length > 0 ? (
+						<a href={cover.src} data-lightbox class="block rounded-lg cursor-zoom-in">
+							<img src={cover.src} alt={cover.caption} class="w-full max-h-96 object-cover rounded-lg" />
+						</a>
+					) : (
+						<img src={cover.src} alt={cover.caption} class="w-full max-h-96 object-cover rounded-lg" />
+					)}
+					<figcaption aria-hidden="true" class="mt-2 text-sm text-gray-600">{cover.caption}</figcaption>
+				</figure>
+			)}
 			<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-6">{item.data.title}</h1>
 
-			<div class="prose sm:prose-lg max-w-none">
-				<Content />
-			</div>
+			{hasNotes && (
+				<div class="prose sm:prose-lg max-w-none">
+					<Content />
+				</div>
+			)}
+
+			{item.data.wiki && <PlaceInfo place={place} wiki={item.data.wiki} />}
 
 			{hasWriting && <AdSense slot="travel" format="auto" class="mt-8" />}
 
@@ -62,19 +83,28 @@ const schema = pageNode('WebPage', url, item.data.title, description, {
 				<section class="mt-8">
 					<h2 class="text-2xl font-brand text-gray-900 mb-4">Photos</h2>
 					<div class="columns-1 sm:columns-2 gap-4">
-						{photos.map((src) => (
-							<a href={src} data-lightbox class="block mb-4 rounded-lg break-inside-avoid cursor-zoom-in">
-								<img src={src} alt={`Photo from ${place}`} class="w-full rounded-lg" loading="lazy" />
-							</a>
+						{photos.map((photo) => (
+							<figure class="mb-4 break-inside-avoid">
+								<a href={photo.src} data-lightbox class="block rounded-lg cursor-zoom-in">
+									<img src={photo.src} alt={photo.caption} class="w-full rounded-lg" loading="lazy" />
+								</a>
+								<figcaption aria-hidden="true" class="mt-1.5 text-sm text-gray-600">{photo.caption}</figcaption>
+							</figure>
 						))}
 					</div>
 					<Lightbox />
 				</section>
 			)}
 
-			<p class="mt-8 pt-6 border-t border-gray-200">
+			<nav class="mt-8 pt-6 border-t border-gray-200 flex flex-wrap items-end justify-between gap-x-6 gap-y-3" aria-label="More places">
 				<a href={pageUrl('/travel')} class="text-primary hover:underline">← All the places I have visited</a>
-			</p>
+				{next && (
+					<a href={pageUrl(`/travel/${next.id}`)} rel="next" class="ml-auto text-right text-primary hover:underline">
+						<span class="block text-xs uppercase tracking-wide text-gray-500">Next place</span>
+						{placeName(next)} →
+					</a>
+				)}
+			</nav>
 		</article>
 	</BaseLayout>
 )}

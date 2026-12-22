@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "check:seo": "node scripts/check-seo.mjs",
-    "og-image": "node scripts/make-og-image.mjs"
+    "og-image": "node scripts/make-og-image.mjs",
+    "images": "node scripts/optimise-images.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -29,5 +30,11 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "world-atlas": "^2.0.2"
   }
 }

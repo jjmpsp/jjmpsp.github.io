@@ -11,6 +11,7 @@ import '../styles/global.css';
 import '../styles/reader.css';
 
 import ScrollToTop from '../components/ScrollToTop.astro';
+import SidebarToggle from '../components/SidebarToggle.astro';
 import ReaderPreferences from '../components/ReaderPreferences.astro';
 import { ADS_LIVE, ADSENSE_CLIENT } from '../config/ads';
 import { SITE } from '../config/site';
@@ -162,10 +163,11 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
                  Otherwise the sidebar runs the full height, so its sticky ad keeps working. -->
             <div class="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-8">
                 <div class="w-full min-w-0 content lg:col-start-2 lg:row-start-1" id="content" tabindex="-1">
+                    <SidebarToggle />
                     <slot />
                 </div>
                 {Astro.slots.has('wide') && (
-                    <div class="min-w-0 lg:col-span-2 lg:row-start-2">
+                    <div class="min-w-0 lg:col-span-2 lg:row-start-2" data-wide>
                         <slot name="wide" />
                     </div>
                 )}

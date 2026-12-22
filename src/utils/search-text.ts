@@ -5,6 +5,7 @@ import path from 'node:path';
 import { getCollection } from 'astro:content';
 import { getPublishedPosts } from './tags';
 import { pageUrl } from './urls';
+import { wikiText, type Trip } from './travel';
 import { roles, otherWork, education, voluntary, events, type Role } from '../data/career';
 
 const MAX = 20_000; // characters per page: plenty for matching, keeps the file small
@@ -60,7 +61,10 @@ export async function getSearchText(): Promise<Record<string, string>> {
 		['money_savings', '/money-saving'], ['product_reviews', '/product-reviews'], ['resources', '/resources'],
 	] as const;
 	for (const [name, base] of collections) {
-		for (const item of await getCollection(name, ({ data }) => !data.draft)) out[pageUrl(`${base}/${item.id}`)] = plainText(item.body ?? '');
+		for (const item of await getCollection(name, ({ data }) => !data.draft)) {
+			const wiki = name === 'travel' ? wikiText(item as Trip) : '';
+			out[pageUrl(`${base}/${item.id}`)] = plainText(`${item.body ?? ''}\n\n${wiki}`);
+		}
 	}
 	for (const p of await extraSearchPages()) out[p.url] = p.text;
 	return out;

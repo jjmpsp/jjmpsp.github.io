@@ -42,9 +42,46 @@ export function regionName(trip: Trip): string {
 	return trip.id.split('/')[0].split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
-/** The image to show for a trip: its featured image if the file exists, else its first photo. */
-export function coverImage(trip: Trip): string | undefined {
+export type Photo = { src: string; caption: string };
+
+/** The image to show for a trip, with its caption: its featured image if the file exists, else its first photo. */
+export function cover(trip: Trip): Photo | undefined {
 	const featured = trip.data.featuredImage && `/static/img/countries/${trip.data.featuredImage}`;
-	if (featured && fs.existsSync(path.join(process.cwd(), 'public', featured))) return featured;
+	if (featured && fs.existsSync(path.join(process.cwd(), 'public', featured))) {
+		return { src: featured, caption: trip.data.featuredImageCaption ?? `Photo of ${placeName(trip)}` };
+	}
 	return trip.data.images?.[0];
+}
+
+/** The photo for a place's thumbnail on the travel globe: Joel's own first photo, else the cover. */
+export function mapPhoto(trip: Trip): Photo | undefined {
+	return trip.data.images?.[0] ?? cover(trip);
+}
+
+/** Where that thumbnail is served (src/pages/static/img/thumbs/travel/[...slug].webp.ts). */
+export const mapThumbUrl = (trip: Trip) => (mapPhoto(trip) ? `/static/img/thumbs/travel/${trip.id}.webp` : undefined);
+
+/** Just the cover image's path. */
+export function coverImage(trip: Trip): string | undefined {
+	return cover(trip)?.src;
+}
+
+/** "Czech_Republic" -> its English Wikipedia URL. */
+export function wikipediaUrl(article: string): string {
+	return `https://en.wikipedia.org/wiki/${encodeURIComponent(article.replace(/ /g, '_')).replace(/%2C/g, ',')}`;
+}
+
+/** The small amount of Markdown used in place facts (**bold** and [links](url)) -> safe HTML. */
+export function inlineMarkdown(text: string): string {
+	return text
+		.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+		.replace(/\[([^\]]+)\]\(((?:\/|https:\/\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
+/** Plain text of a place's general facts, for search and word counts. */
+export function wikiText(trip: Trip): string {
+	const w = trip.data.wiki;
+	if (!w) return '';
+	return [w.summary, ...w.facts.map((f) => `${f.label}: ${f.value}`), w.highlights].join('\n\n');
 }

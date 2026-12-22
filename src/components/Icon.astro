@@ -2,7 +2,7 @@
 // Small line icons for buttons and link lists. They inherit the text colour and are hidden from
 // screen readers, so the text beside them does the talking.
 interface Props {
-	name: 'code' | 'mail' | 'external' | 'briefcase' | 'work' | 'pen' | 'send' | 'download' | 'user' | 'arrow';
+	name: 'code' | 'mail' | 'external' | 'briefcase' | 'work' | 'pen' | 'send' | 'download' | 'user' | 'arrow' | 'check';
 	class?: string;
 }
 const { name, class: cls = 'h-4 w-4' } = Astro.props;
@@ -18,6 +18,7 @@ const paths: Record<Props['name'], string> = {
 	download: '<path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>',
 	user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 	arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+	check: '<path d="M20 6 9 17l-5-5"/>',
 };
 ---
 <svg aria-hidden="true" class:list={['shrink-0', cls]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={paths[name]} />

@@ -1,0 +1,46 @@
+---
+// General, encyclopedia-style facts about a travel place: a summary, a quick-facts box and the
+// highlights, with a link to the place's Wikipedia article. Kept apart from Joel's own notes.
+import Icon from './Icon.astro';
+import { inlineMarkdown, wikipediaUrl } from '../utils/travel';
+
+interface Props {
+	place: string;
+	wiki: { article: string; summary: string; facts: { label: string; value: string }[]; highlights: string };
+}
+const { place, wiki } = Astro.props;
+---
+
+<section class="place-info my-8 rounded-lg border border-gray-200" aria-labelledby="place-info-title">
+	<header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-gray-200 bg-gray-50 px-5 py-3 rounded-t-lg">
+		<h2 id="place-info-title" class="text-xl font-brand text-gray-900">About {place}</h2>
+		<span class="text-xs uppercase tracking-wide text-gray-500">General information</span>
+	</header>
+	<div class="flow-root px-5 py-4">
+		<table class="mb-4 w-full border border-gray-200 text-sm sm:float-right sm:ml-6 sm:w-72">
+			<caption class="border border-b-0 border-gray-200 bg-gray-100 px-3 py-2 text-left font-semibold text-gray-900">{place} at a glance</caption>
+			<tbody>
+				{wiki.facts.map((f) => (
+					<tr class="border-t border-gray-200 align-top">
+						<th scope="row" class="w-28 bg-gray-50 px-3 py-2 text-left font-semibold text-gray-700">{f.label}</th>
+						<td class="px-3 py-2 text-gray-800" set:html={inlineMarkdown(f.value)} />
+					</tr>
+				))}
+			</tbody>
+		</table>
+		<p class="text-gray-800 leading-relaxed" set:html={inlineMarkdown(wiki.summary)} />
+		<h3 class="mt-4 mb-1 text-lg font-semibold text-gray-900">Highlights</h3>
+		<p class="text-gray-800 leading-relaxed" set:html={inlineMarkdown(wiki.highlights)} />
+	</div>
+	<footer class="border-t border-gray-200 px-5 py-3 text-sm">
+		<a href={wikipediaUrl(wiki.article)} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
+			Read more about {place} on Wikipedia
+			<Icon name="external" class="h-3.5 w-3.5" />
+			<span class="sr-only">(opens in a new tab)</span>
+		</a>
+	</footer>
+</section>
+
+<style>
+	.place-info :global(a:not([target])) { color: var(--color-primary); text-decoration: underline; }
+</style>

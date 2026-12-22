@@ -2,24 +2,80 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import CardGrid from '../../components/CardGrid.astro';
+import TravelMap from '../../components/TravelMap.astro';
 import { getTrips, getGuides, placeName, regionName, coverImage, countCountries, COUNT_RULE } from '../../utils/travel';
 import { pageUrl } from '../../utils/urls';
+import { travelStats } from '../../utils/travel-stats';
 
 const trips = await getTrips();
 const guides = await getGuides();
 const countries = await countCountries();
 
 const regions = [...new Set(trips.map(regionName))].sort();
+const stats = travelStats(trips);
+const fmt = new Intl.NumberFormat('en-GB');
+const landM = (stats.landKm2 / 1_000_000).toFixed(1);
+// The ring on the "world" tile: the share of the world's countries visited.
+const RING = 2 * Math.PI * 34;
+const records = [
+	{ label: 'Furthest from home', place: stats.records.furthest, detail: `${fmt.format(stats.records.furthest.km)} km from ${stats.home}` },
+	{ label: 'Furthest north', place: stats.records.north, detail: `${stats.records.north.at![0].toFixed(1)}° N` },
+	{ label: 'Furthest south', place: stats.records.south, detail: `${Math.abs(stats.records.south.at![0]).toFixed(1)}° ${stats.records.south.at![0] < 0 ? 'S' : 'N'}` },
+	{ label: 'Furthest west', place: stats.records.west, detail: `${Math.abs(stats.records.west.at![1]).toFixed(1)}° W` },
+	{ label: 'Furthest east', place: stats.records.east, detail: `${stats.records.east.at![1].toFixed(1)}° E` },
+];
 ---
 
 <BaseLayout pageType="CollectionPage" title="Travel | Joel Murphy" description="The countries and cities Joel Murphy has visited across Europe, North America, Africa, and Asia, with photos and notes from each trip.">
 	<div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
 		<Breadcrumbs />
 		<h1 class="text-3xl sm:text-4xl font-brand text-primary mb-4">Travel</h1>
-		<p class="text-gray-600 mb-8">
+		<p class="text-gray-600 mb-6">
 			I love to travel. So far I have visited {countries} countries. Here they are. <span class="text-sm">({COUNT_RULE})</span>
 		</p>
 
+		<section aria-labelledby="stats-title" class="mb-8">
+			<h2 id="stats-title" class="sr-only">Travel statistics</h2>
+			<dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+				<div class="stat-tile flex items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 p-4">
+					<svg viewBox="0 0 80 80" class="h-11 w-11 shrink-0 -rotate-90" aria-hidden="true">
+						<circle cx="40" cy="40" r="34" class="ring-track" />
+						<circle cx="40" cy="40" r="34" class="ring-fill" stroke-dasharray={`${(RING * stats.worldPercent) / 100} ${RING}`} />
+					</svg>
+					<div>
+						<dt class="text-xs uppercase tracking-wide text-gray-500">Of the world</dt>
+						<dd class="text-3xl font-brand text-primary">{stats.worldPercent}%</dd>
+						<dd class="text-xs text-gray-600">{stats.sovereign} of {stats.sovereignTotal} countries</dd>
+					</div>
+				</div>
+				<div class="stat-tile rounded-lg border border-gray-200 bg-gray-50 p-4">
+					<dt class="text-xs uppercase tracking-wide text-gray-500">Countries</dt>
+					<dd class="text-3xl font-brand text-primary">{countries}</dd>
+					<dd class="text-xs text-gray-600">England, Scotland and Wales counted apart</dd>
+				</div>
+				<div class="stat-tile rounded-lg border border-gray-200 bg-gray-50 p-4">
+					<dt class="text-xs uppercase tracking-wide text-gray-500">Continents</dt>
+					<dd class="text-3xl font-brand text-primary">{stats.continentsVisited}<span class="text-lg text-gray-500"> / {stats.continentsTotal}</span></dd>
+					<dd class="text-xs text-gray-600">{stats.continents.filter((c) => c.visited).map((c) => c.label).join(', ')}</dd>
+				</div>
+				<div class="stat-tile rounded-lg border border-gray-200 bg-gray-50 p-4">
+					<dt class="text-xs uppercase tracking-wide text-gray-500">Land area</dt>
+					<dd class="text-3xl font-brand text-primary">{stats.landPercent}%</dd>
+					<dd class="text-xs text-gray-600">{landM} million km² across the countries visited</dd>
+				</div>
+			</dl>
+		</section>
+
+		<div class="mb-6 inline-flex rounded-lg border border-gray-200 p-1 text-sm font-semibold" role="group" aria-label="Show places as" data-view-toggle hidden>
+			<button type="button" class="view-tab rounded-md px-4 py-1.5" data-view="map" aria-pressed="true">Map</button>
+			<button type="button" class="view-tab rounded-md px-4 py-1.5" data-view="list" aria-pressed="false">List</button>
+		</div>
+
+		<section class="mb-10" data-view-panel="map" aria-label="Map of places visited">
+			<TravelMap trips={trips} stats={stats} countries={countries} />
+		</section>
+
+		<div data-view-panel="list">
 		{regions.map((region) => (
 			<section class="mb-10">
 				<h2 class="text-2xl font-brand text-gray-900 mb-4">{region}</h2>
@@ -42,6 +98,39 @@ const regions = [...new Set(trips.map(regionName))].sort();
 				</ul>
 			</section>
 		))}
+		</div>
+
+		<script is:inline>
+			// Before the page is drawn: show the view the reader picked last time, the map by default.
+			// Without JavaScript both views show, one after the other.
+			(function () {
+				var view = localStorage.getItem('travel-view') === 'list' ? 'list' : 'map';
+				document.querySelectorAll('[data-view-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-view-panel') !== view; });
+				document.querySelectorAll('[data-view-toggle] [data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === view)); });
+				document.querySelector('[data-view-toggle]').hidden = false;
+			})();
+		</script>
+
+		<section aria-labelledby="records-title" class="mb-10">
+			<h2 id="records-title" class="text-2xl font-brand text-gray-900 mb-4">Records</h2>
+			<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{records.map((r) => (
+					<li>
+						<a href={r.place.href} class="block rounded-lg border border-gray-200 p-4 hover:border-primary">
+							<span class="block text-xs uppercase tracking-wide text-gray-500">{r.label}</span>
+							<span class="block text-lg font-semibold text-gray-900">{r.place.name}</span>
+							<span class="block text-sm text-gray-600">{r.detail}</span>
+						</a>
+					</li>
+				))}
+				<li class="rounded-lg border border-gray-200 p-4">
+					<span class="block text-xs uppercase tracking-wide text-gray-500">Photos</span>
+					<span class="block text-lg font-semibold text-gray-900">{fmt.format(stats.photos)}</span>
+					<span class="block text-sm text-gray-600">across {trips.filter((t) => t.data.images?.length).length} places</span>
+				</li>
+			</ul>
+			<p class="mt-3 text-xs text-gray-500">Records go by the pin for each place, usually its capital or the city I visited. Continent figures count sovereign countries, with the United Kingdom as one.</p>
+		</section>
 
 		{guides.length > 0 && (
 			<section>
@@ -51,3 +140,22 @@ const regions = [...new Set(trips.map(regionName))].sort();
 		)}
 	</div>
 </BaseLayout>
+
+<style>
+	.view-tab { color: var(--color-gray-600); }
+	.view-tab:hover { color: var(--color-primary); }
+	.view-tab[aria-pressed='true'] { background: var(--color-primary); color: #fff; }
+	.ring-track { fill: none; stroke: var(--color-gray-200); stroke-width: 8; }
+	.ring-fill { fill: none; stroke: var(--color-primary); stroke-width: 8; stroke-linecap: round; }
+	:global(html.dark) .view-tab[aria-pressed='true'] { color: #1a1d20; } /* the brand green is lighter in dark mode */
+</style>
+
+<script>
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-view-toggle] [data-view]');
+	buttons.forEach((b) => b.addEventListener('click', () => {
+		const view = b.dataset.view!;
+		document.querySelectorAll<HTMLElement>('[data-view-panel]').forEach((p) => { p.hidden = p.dataset.viewPanel !== view; });
+		buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+		localStorage.setItem('travel-view', view);
+	}));
+</script>

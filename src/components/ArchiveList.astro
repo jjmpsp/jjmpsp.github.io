@@ -42,30 +42,95 @@ archives.forEach(item => {
 const sortedYears = Array.from(archivesByYear.keys()).sort((a, b) => b - a);
 ---
 
-<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200">
-    <h2 class="font-brand text-lg mb-4 text-black font-normal">📂 Archives</h2>
-    
-    <div class="space-y-4">
-        {sortedYears.map(year => (
-            <details class="group">
-                <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-gray-700 hover:text-primary">
-                    <span>{year}</span>
-                    <span class="transition group-open:rotate-180">
-                        <svg fill="none" height="16" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="16"><path d="M6 9l6 6 6-6"></path></svg>
-                    </span>
-                </summary>
-                <div class="mt-2 ml-2 space-y-1 border-l-2 border-gray-100 pl-2">
+{/* Years as blocks that are easy to tap. Without JavaScript each block opens that year's page; with it,
+    a block opens that year's months as smaller blocks right below its row (one year at a time). The newest
+    year starts open. */}
+<div class="card bg-white p-6 shadow-sm rounded-lg mb-6 border border-gray-200" data-archive>
+    <h2 class="font-brand text-lg mb-4 text-black font-normal">📂 Post Archives</h2>
+
+    <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2" data-archive-years>
+        {sortedYears.map((year) => {
+            const total = archivesByYear.get(year).reduce((n, item) => n + item.count, 0);
+            return (
+                <a href={`/blog/${year}.html`} class="year-tile flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-1 py-2.5 text-center" data-year={year}>
+                    <span class="font-semibold text-gray-900 leading-tight" data-tile-year>{year}</span>
+                    <span class="text-xs text-gray-500" data-tile-count>{total} {total === 1 ? 'post' : 'posts'}</span>
+                </a>
+            );
+        })}
+        {sortedYears.map((year, i) => (
+            <div class="col-span-full rounded-lg border border-gray-200 p-2" id={`archive-${year}`} data-months={year} hidden={i !== 0}>
+                <div class="grid grid-cols-3 gap-1.5">
                     {archivesByYear.get(year).map((item) => {
-                         const monthName = new Date(item.year, item.month).toLocaleString('en-GB', { month: 'long' });
-                         const monthSlug = (item.month + 1).toString().padStart(2, '0');
-                         return (
-                            <a href={`/blog/${item.year}/${monthSlug}.html`} class="block text-sm text-gray-500 hover:text-primary py-1">
-                                {monthName} <span class="text-gray-300">({item.count})</span>
+                        const monthName = new Date(item.year, item.month).toLocaleString('en-GB', { month: 'long' });
+                        const monthShort = new Date(item.year, item.month).toLocaleString('en-GB', { month: 'short' });
+                        const monthSlug = (item.month + 1).toString().padStart(2, '0');
+                        return (
+                            <a href={`/blog/${item.year}/${monthSlug}.html`} class="month-tile flex flex-col items-center rounded-md bg-gray-50 px-1 py-2 text-center" aria-label={`${monthName} ${item.year}, ${item.count} ${item.count === 1 ? 'post' : 'posts'}`}>
+                                <span class="text-sm font-semibold text-gray-800">{monthShort}</span>
+                                <span class="text-xs text-gray-500">{item.count}</span>
                             </a>
-                         );
+                        );
                     })}
                 </div>
-            </details>
+                <a href={`/blog/${year}.html`} class="mt-2 block text-center text-sm font-semibold text-primary hover:underline">All of {year} →</a>
+            </div>
         ))}
     </div>
 </div>
+
+<style>
+    .year-tile, .month-tile { transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
+    .year-tile:hover { border-color: var(--color-primary); }
+    .year-tile[aria-expanded='true'] { background: var(--color-primary); border-color: var(--color-primary); }
+    .year-tile[aria-expanded='true'] span { color: #fff; }
+    :global(html.dark) .year-tile[aria-expanded='true'] span { color: #1a1d20; } /* the brand green is lighter in dark mode */
+    .month-tile:hover { background: var(--color-gray-100); }
+    .month-tile:hover span:first-child { color: var(--color-primary); }
+</style>
+
+<script>
+    for (const box of document.querySelectorAll<HTMLElement>('[data-archive]')) {
+        const grid = box.querySelector<HTMLElement>('[data-archive-years]')!;
+        const tiles = [...grid.querySelectorAll<HTMLAnchorElement>('[data-year]')];
+        const panels = [...grid.querySelectorAll<HTMLElement>('[data-months]')];
+        // The blocks now open their months instead of the year's page.
+        for (const tile of tiles) {
+            tile.setAttribute('role', 'button');
+            tile.setAttribute('aria-expanded', 'false');
+            tile.setAttribute('aria-controls', `archive-${tile.dataset.year}`);
+        }
+        const close = () => {
+            panels.forEach((p) => (p.hidden = true));
+            tiles.forEach((t) => t.setAttribute('aria-expanded', 'false'));
+        };
+        const open = (tile: HTMLAnchorElement) => {
+            const panel = panels.find((p) => p.dataset.months === tile.dataset.year)!;
+            close();
+            // Put the months straight after the row the block is in.
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+            const rowEnd = Math.min(tiles.length - 1, Math.floor(tiles.indexOf(tile) / columns) * columns + columns - 1);
+            tiles[rowEnd].after(panel);
+            panel.hidden = false;
+            tile.setAttribute('aria-expanded', 'true');
+        };
+        grid.addEventListener('click', (e) => {
+            const tile = (e.target as Element).closest<HTMLAnchorElement>('[data-year]');
+            if (!tile || e.metaKey || e.ctrlKey || e.shiftKey) return; // still opens the year's page in a new tab
+            e.preventDefault();
+            if (tile.getAttribute('aria-expanded') === 'true') close();
+            else open(tile);
+        });
+        // role="button" should also answer the space bar.
+        grid.addEventListener('keydown', (e) => {
+            const tile = (e.target as Element).closest<HTMLAnchorElement>('[data-year]');
+            if (tile && e.key === ' ') { e.preventDefault(); tile.click(); }
+        });
+        if (tiles[0]) open(tiles[0]); // the newest year starts open
+        // The number of columns changes with the screen width, so move an open list back into place.
+        addEventListener('resize', () => {
+            const tile = tiles.find((t) => t.getAttribute('aria-expanded') === 'true');
+            if (tile) open(tile);
+        });
+    }
+</script>

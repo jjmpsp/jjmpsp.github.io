@@ -1,0 +1,988 @@
+---
+// A globe of the places Joel has visited, from Natural Earth data (world-atlas, public domain):
+// no map tiles, no third-party requests. Visited countries are shaded and link to their page, and
+// each place has a pin. The build draws the first view (Europe), so the map and its links work
+// without JavaScript; the script then loads /travel-globe.json and lets the reader spin it.
+import { geoOrthographic, geoPath, geoGraticule10, geoDistance, geoArea, geoCentroid } from 'd3-geo';
+import { PLACES, COUNTRY_PAGE, WORLD_VIEW, HOME } from '../data/travel-map';
+import type { travelStats } from '../utils/travel-stats';
+import { placeName, regionName, mapThumbUrl, type Trip } from '../utils/travel';
+import { pageUrl } from '../utils/urls';
+import { worldCountries } from '../utils/world';
+
+interface Props { trips: Trip[]; stats: ReturnType<typeof travelStats>; countries: number }
+const { trips, stats, countries: countryCount } = Astro.props;
+
+const W = 1000;
+const H = 640;
+// Where each continent card spins the globe to (see CONTINENTS in src/data/travel-map.ts).
+const VIEWS = Object.fromEntries([...stats.continents.map((c) => [c.key, c.view]), ['world', WORLD_VIEW]]);
+const start = VIEWS.europe;
+
+const projection = geoOrthographic()
+	.translate([W / 2, H / 2])
+	.scale(start.radius)
+	.rotate([-start.centre[0], -start.centre[1]])
+	.clipExtent([[-10, -10], [W + 10, H + 10]]);
+const draw = geoPath(projection).digits(1);
+
+const slug = (t: Trip) => t.id.split('/').pop()!;
+const missing = trips.filter((t) => !PLACES[slug(t)]).map(slug);
+if (missing.length) throw new Error(`Add these travel pages to src/data/travel-map.ts: ${missing.join(', ')}`);
+
+const bySlug = new Map(trips.map((t) => [slug(t), t]));
+const visited = new Map<string, Trip>(); // country name -> the page a click opens
+for (const t of trips) {
+	const c = PLACES[slug(t)].country;
+	if (!visited.has(c)) visited.set(c, bySlug.get(COUNTRY_PAGE[c]) ?? t);
+}
+
+const countries = worldCountries().map((f) => {
+	const page = visited.get(f.properties.name);
+	return { d: draw(f as never) ?? '', page: page && { href: pageUrl(`/travel/${page.id}`), name: placeName(page), thumb: mapThumbUrl(page) } };
+});
+const pins = trips.flatMap((t) => {
+	const at = PLACES[slug(t)].at;
+	if (!at) return [];
+	const lonLat: [number, number] = [at[1], at[0]];
+	const [x, y] = projection(lonLat)!;
+	const front = geoDistance(lonLat, start.centre) < Math.PI / 2 - 0.05;
+	return [{ lon: at[1], lat: at[0], x: x.toFixed(1), y: y.toFixed(1), front, name: placeName(t), href: pageUrl(`/travel/${t.id}`), thumb: mapThumbUrl(t), photos: t.data.images?.length ?? 0 }];
+});
+// What the card shows when a place is clicked, and where the globe flies to for it: the place's pin
+// (or the middle of its country), zoomed so that the country roughly fills the view.
+const world = worldCountries();
+const places = Object.fromEntries(trips.map((t) => {
+	const { country, at } = PLACES[slug(t)];
+	const shape = world.find((f) => f.properties.name === country)!;
+	const size = Math.sqrt(geoArea(shape as never));
+	return [pageUrl(`/travel/${t.id}`), {
+		name: placeName(t),
+		region: regionName(t),
+		thumb: mapThumbUrl(t),
+		photos: t.data.images?.length ?? 0,
+		summary: t.data.wiki?.summary.split(/(?<=\.)\s/)[0] ?? '',
+		centre: at ? [at[1], at[0]] : geoCentroid(shape as never).map((n) => Math.round(n * 100) / 100),
+		radius: Math.round(Math.min(2000, Math.max(500, (0.42 * H) / size))),
+	}];
+}));
+const sphere = draw({ type: 'Sphere' }) ?? '';
+const graticule = draw(geoGraticule10()) ?? '';
+---
+
+<div class="mb-3 flex justify-end" data-experience-row hidden>
+	<button type="button" class="experience-button inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-md" data-experience>
+		<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+		Try the full-screen experience
+	</button>
+</div>
+
+<div class="travel-map relative overflow-hidden rounded-lg border border-gray-200" data-travel-map data-views={JSON.stringify(VIEWS)} data-places-info={JSON.stringify(places)} data-home={JSON.stringify([HOME.at[1], HOME.at[0]])}>
+	<canvas class="stars-canvas pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-stars hidden></canvas>
+	<div class="absolute right-2 top-2 z-10" data-globe-controls hidden>
+		<div class="flex flex-col rounded-md border border-gray-200 bg-white text-sm shadow-sm" role="group" aria-label="Zoom">
+			<button type="button" class="rounded-t-md px-2.5 py-1 text-base font-semibold" data-zoom="1.25" aria-label="Zoom in">+</button>
+			<button type="button" class="border-t border-gray-200 px-2.5 py-1 text-base font-semibold" data-zoom="0.8" aria-label="Zoom out">−</button>
+			<button type="button" class="grid place-items-center border-t border-gray-200 px-2.5 py-1.5" aria-label="Sound off" title="Sound" aria-pressed="true" data-sound hidden>
+				<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M11 5 6 9H3v6h3l5 4z" />
+					<path class="snd-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+					<path class="snd-off" d="m16 9 6 6m0-6-6 6" />
+				</svg>
+			</button>
+			<button type="button" class="grid place-items-center rounded-b-md border-t border-gray-200 px-2.5 py-1.5" aria-label="Full screen" title="Full screen" aria-pressed="false" data-fullscreen>
+				<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path class="fs-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+					<path class="fs-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+				</svg>
+			</button>
+		</div>
+	</div>
+	<svg
+		viewBox={`0 0 ${W} ${H}`}
+		class="block h-auto w-full select-none"
+		style="--pin: 7"
+		tabindex="0"
+		aria-label={`Globe showing the ${pins.length} places Joel has visited. Drag, or use the arrow keys, to spin it. Each place is also in the list view.`}
+		data-globe
+	>
+		<defs><clipPath id="thumb-clip"><circle r="1" /></clipPath></defs>
+		<path class="sphere" d={sphere} />
+		<path class="graticule" d={graticule} />
+		<g class="land">
+			{countries.map((c) => c.page ? (
+				<a href={c.page.href} data-label={c.page.name} data-thumb={c.page.thumb} aria-label={c.page.name} visibility={c.d ? undefined : 'hidden'}>
+					<path d={c.d} class="visited" />
+				</a>
+			) : (
+				<path d={c.d} />
+			))}
+		</g>
+		<g class="arcs" data-arcs></g>
+		<g class="pins">
+			{pins.map((p) => (
+				<a href={p.href} data-label={p.name} data-thumb={p.thumb} data-photos={p.photos} aria-label={p.name} data-lon={p.lon} data-lat={p.lat} visibility={p.front ? undefined : 'hidden'}>
+					<g transform={`translate(${p.x} ${p.y})`}>
+						<circle r="1" class="dot" />
+						{p.thumb && (
+							<g class="photo"><circle r="1.12" /><image x="-1" y="-1" width="2" height="2" clip-path="url(#thumb-clip)" preserveAspectRatio="xMidYMid slice" /></g>
+						)}
+					</g>
+				</a>
+			))}
+		</g>
+	</svg>
+	<section class="place-card relative z-20 border-b border-gray-200 bg-white sm:absolute sm:left-3 sm:top-3 sm:w-64 sm:overflow-hidden sm:rounded-lg sm:border sm:shadow-lg" aria-label="Selected place" data-place-card hidden>
+		<img alt="" width="256" height="256" class="block h-36 w-full object-cover" data-card-photo />
+		<button type="button" class="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-gray-900/70 text-lg leading-none text-white hover:bg-gray-900" aria-label="Close" data-card-close>×</button>
+		<div class="p-3">
+			<p class="text-xs uppercase tracking-wide text-gray-500" data-card-region></p>
+			<h3 class="text-lg font-semibold text-gray-900" tabindex="-1" data-card-name></h3>
+			<p class="mt-1 text-sm text-gray-600" data-card-summary></p>
+			<p class="mt-1 text-xs text-gray-500" data-card-photos></p>
+			<a href="#" class="mt-3 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90" data-card-link>See photos and notes <span aria-hidden="true">→</span></a>
+			<div class="mt-3 flex items-center justify-between border-t border-gray-200 pt-2 text-sm">
+				<button type="button" class="rounded px-2 py-1 hover:bg-gray-100" data-card-step="-1" aria-label="Previous place">← Prev</button>
+				<span class="text-xs text-gray-500" data-card-count></span>
+				<button type="button" class="rounded px-2 py-1 hover:bg-gray-100" data-card-step="1" aria-label="Next place">Next →</button>
+			</div>
+		</div>
+	</section>
+	{/* The opening screen of the full-screen experience, over the globe spinning slowly behind it. */}
+	<div class="intro absolute inset-0 z-30 flex flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center text-white" role="dialog" aria-modal="true" aria-labelledby="intro-title" data-intro hidden>
+		<svg class="intro-scene w-full max-w-md" viewBox="0 0 400 190" aria-hidden="true" data-intro-scene>
+			<g class="stars">
+				{[[30, 30], [90, 14], [150, 40], [250, 18], [330, 36], [380, 12], [60, 80], [360, 90]].map(([x, y], i) => (
+					<circle cx={x} cy={y} r={i % 3 === 0 ? 1.6 : 1} style={`animation-delay: ${(i * 0.37).toFixed(2)}s`} />
+				))}
+			</g>
+			<g class="mini-globe" transform="translate(200 120)">
+				<circle r="46" class="mg-sea" />
+				<ellipse rx="46" ry="16" class="mg-line" />
+				<path d="M-46 0H46" class="mg-line" />
+				<ellipse rx="18" ry="46" class="mg-line mg-spin" />
+				<ellipse rx="34" ry="46" class="mg-line mg-spin mg-spin-2" />
+			</g>
+			<path id="intro-flight" d="M40 150 Q200 -40 360 150" class="flight" />
+			<g class="pin pin-a" transform="translate(40 150)"><circle r="9" class="pin-ring" /><circle r="4.5" class="pin-dot" /></g>
+			<g class="pin pin-b" transform="translate(360 150)"><circle r="9" class="pin-ring" /><circle r="4.5" class="pin-dot" /></g>
+			<g class="plane">
+				<path d="M-9 0 9 0M3-1 0-8h-3l2 7M3 1 0 8h-3l2-7M-9 0l-3-4h-2l1.5 4-1.5 4h2z" />
+				<animateMotion dur="5s" repeatCount="indefinite" rotate="auto"><mpath href="#intro-flight" /></animateMotion>
+			</g>
+		</svg>
+		<p class="intro-up mt-2 text-xs font-semibold uppercase tracking-[0.25em] text-white/70" style="animation-delay: 0.1s">Travel</p>
+		<h2 id="intro-title" class="intro-up mt-2 font-brand text-3xl sm:text-5xl" style="animation-delay: 0.25s">Joel's travels around the world</h2>
+		<p class="intro-up mt-4 max-w-lg text-sm sm:text-base text-white/85" style="animation-delay: 0.45s">
+			{countryCount} countries across {stats.continentsVisited} continents, and {stats.photos} photos along the way. Spin the globe, zoom in, and tap a place to see where I've been.
+		</p>
+		<ul class="intro-up mt-6 flex flex-wrap justify-center gap-3 text-sm" style="animation-delay: 0.6s">
+			<li class="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><strong data-count={countryCount}>{countryCount}</strong> countries</li>
+			<li class="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><strong data-count={stats.worldPercent} data-suffix="%">{stats.worldPercent}%</strong> of the world</li>
+			<li class="rounded-full bg-white/15 px-3 py-1 backdrop-blur"><strong data-count={stats.records.furthest.km} data-suffix=" km">{stats.records.furthest.km.toLocaleString('en-GB')} km</strong> furthest from home</li>
+		</ul>
+		<button type="button" class="intro-up intro-start mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-gray-900 shadow-lg" style="animation-delay: 0.8s" data-intro-start>
+			Start exploring <span aria-hidden="true">→</span>
+		</button>
+		<p class="intro-up mt-3 text-xs text-white/60" style="animation-delay: 0.9s">Press Esc to leave full screen at any time</p>
+	</div>
+	<div class="pointer-events-none absolute z-10 overflow-hidden rounded-md bg-gray-900 text-xs font-semibold text-white shadow-lg" data-map-label hidden>
+		<img alt="" width="128" height="128" class="block h-24 w-32 object-cover" data-map-label-photo hidden />
+		<span class="block px-2 py-1" data-map-label-text></span>
+	</div>
+	<p class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-gray-200 px-3 py-2 text-xs text-gray-600">
+		<span class="inline-block h-3 w-3 rounded-sm legend-visited" aria-hidden="true"></span> Visited
+		<span class="ml-3 inline-block h-2.5 w-2.5 rounded-full legend-pin" aria-hidden="true"></span> Place with its own page
+		<span class="ml-auto hidden sm:inline" data-globe-hint hidden>Click a place · drag to spin · scroll or pinch to zoom ·</span>
+		<span class="hidden sm:inline">Map data: Natural Earth</span>
+	</p>
+</div>
+
+<div class="mt-4" data-continents>
+	<h3 class="sr-only">Continents</h3>
+	<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" role="group" aria-label="Spin the globe to a continent">
+		{stats.continents.map((c) => (
+			<button type="button" class="continent-card rounded-lg border border-gray-200 p-3 text-left" data-view={c.key} aria-pressed={String(c.key === 'europe')}>
+				<span class="flex items-baseline justify-between gap-2">
+					<span class="text-sm font-semibold text-gray-900 whitespace-nowrap">{c.label}</span>
+					<span class="text-xs text-gray-500">{c.percent}%</span>
+				</span>
+				<span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+					<span class="block h-full rounded-full bar" style={`width: ${Math.max(c.percent, c.visited ? 2 : 0)}%`}></span>
+				</span>
+				<span class="mt-1.5 block text-xs text-gray-600">{c.visited} of {c.total} countries</span>
+			</button>
+		))}
+		<button type="button" class="continent-card rounded-lg border border-gray-200 p-3 text-left" data-view="world" aria-pressed="false">
+			<span class="flex items-baseline justify-between gap-2">
+				<span class="text-sm font-semibold text-gray-900 whitespace-nowrap">Whole world</span>
+				<span class="text-xs text-gray-500">{stats.worldPercent}%</span>
+			</span>
+			<span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+				<span class="block h-full rounded-full bar" style={`width: ${stats.worldPercent}%`}></span>
+			</span>
+			<span class="mt-1.5 block text-xs text-gray-600">{stats.sovereign} of {stats.sovereignTotal} countries</span>
+		</button>
+	</div>
+	{stats.continents.map((c) => (
+		<div class="mt-4" data-places={c.key} hidden={c.key !== 'europe'}>
+			{c.places.length ? (
+				<>
+					<p class="mb-2 text-sm font-semibold text-gray-700">Places in {c.label} ({c.places.length})</p>
+					<ul class="flex flex-wrap gap-2">
+						{c.places.map((p) => (
+							<li><a href={p.href} class="inline-block rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-800 hover:border-primary hover:text-primary">{p.name}</a></li>
+						))}
+					</ul>
+				</>
+			) : (
+				<p class="text-sm text-gray-600">No trips to {c.label} yet.</p>
+			)}
+		</div>
+	))}
+</div>
+
+<style>
+	.travel-map { background: var(--color-gray-50); }
+	svg { touch-action: pan-y; } /* sideways drags spin the globe, up and down still scroll the page, and two fingers zoom it */
+	svg.ready { cursor: grab; }
+	svg.dragging { cursor: grabbing; }
+	svg:focus { outline: none; }
+	svg:focus-visible { outline: 3px solid #8ab6ff; outline-offset: -3px; }
+	.sphere { fill: #dbe9f4; stroke: #b5cbdc; stroke-width: 1; }
+	:global(html.dark) .sphere { fill: #1c2a36; stroke: #34485a; }
+	.graticule { fill: none; stroke: #c6d8e6; stroke-width: 0.5; }
+	:global(html.dark) .graticule { stroke: #26394a; }
+	.land path { fill: #e3e6e8; stroke: #ffffff; stroke-width: 0.5; stroke-linejoin: round; }
+	:global(html.dark) .land path { fill: #3a4147; stroke: #262b30; }
+	.land path.visited { fill: #9fce7f; }
+	:global(html.dark) .land path.visited { fill: #4a7a32; }
+	.land a:hover path.visited, .land a:focus-visible path.visited { fill: var(--color-primary); }
+	:global(html.dark) .land a:hover path.visited, :global(html.dark) .land a:focus-visible path.visited { fill: #6fa84f; }
+	.pins .dot { transform: scale(var(--pin)); fill: #2563c9; stroke: #ffffff; stroke-width: 0.3; transition: transform 0.15s; }
+	.pins a:hover .dot, .pins a:focus-visible .dot { transform: scale(calc(var(--pin) * 1.5)); fill: #1d4ea0; }
+	/* A place with room around it shows its photo instead of a dot (the script decides). */
+	.pins .photo { display: none; transform: scale(var(--thumb)); transition: transform 0.15s; }
+	.pins a.with-photo .photo { display: inline; }
+	.pins a.with-photo .dot { display: none; }
+	.pins a.with-photo:hover .photo, .pins a.with-photo:focus-visible .photo { transform: scale(calc(var(--thumb) * 1.35)); }
+	.pins .photo circle { fill: #fff; stroke: #2563c9; stroke-width: 0.12; }
+	.pins a.selected .dot { fill: #e8590c; transform: scale(calc(var(--pin) * 1.6)); }
+	.pins a.selected .photo { transform: scale(calc(var(--thumb) * 1.35)); }
+	.pins a.selected .photo circle { stroke: #e8590c; stroke-width: 0.16; }
+	.land a.selected path.visited { fill: var(--color-primary); }
+	:global(html.dark) .land a.selected path.visited { fill: #6fa84f; }
+	:global(html.dark) .place-card { background: var(--color-gray-50); }
+	.pins a:hover .photo circle, .pins a:focus-visible .photo circle { stroke: #111; }
+	:global(html.dark) .pins .photo circle { fill: #1a1d20; }
+	svg a { outline: none; }
+	svg a:focus-visible path, svg a:focus-visible circle { stroke: #111; stroke-width: 1.5; }
+	:global(html.dark) svg a:focus-visible path, :global(html.dark) svg a:focus-visible circle { stroke: #fff; }
+	.legend-visited { background: #9fce7f; }
+	:global(html.dark) .legend-visited { background: #4a7a32; }
+	.legend-pin { background: #2563c9; }
+	[data-zoom]:hover, [data-fullscreen]:hover { background: var(--color-gray-100); }
+	.fs-exit { display: none; }
+
+	/* The full-screen experience: deep space, a glowing globe and flight paths from home. */
+	.snd-off { display: none; }
+	[data-sound][aria-pressed='false'] .snd-on { display: none; }
+	[data-sound][aria-pressed='false'] .snd-off { display: inline; }
+	[data-sound]:hover { background: var(--color-gray-100); }
+	.travel-map.experience { background: #040a14; }
+	.travel-map.experience [data-globe-controls] { z-index: 40; }
+	.travel-map.experience svg { position: relative; }
+	.travel-map.experience .sphere { fill: #0f2a44; stroke: #3d7cc9; stroke-width: 1.5; filter: drop-shadow(0 0 28px rgb(80 150 255 / 0.45)); }
+	.travel-map.experience .graticule { stroke: rgb(120 170 230 / 0.18); }
+	.travel-map.experience .land path { fill: #24384a; stroke: #0f2a44; }
+	.travel-map.experience .land path.visited { fill: #7fc25a; }
+	.travel-map.experience .land a:hover path.visited { fill: #a8e07f; }
+	.travel-map.experience > p:last-child { background: rgb(4 10 20 / 0.85); color: #b6c6d6; border-color: #1c2c3d; }
+	.arcs :global(path) { fill: none; stroke: #ffd27a; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; filter: drop-shadow(0 0 3px rgb(255 200 100 / 0.8)); transition: stroke-dashoffset 1.6s ease-out; }
+	.arcs :global(path.drawn) { stroke-dashoffset: 0; }
+	.arcs :global(path.home-dot) { stroke-dasharray: none; stroke-dashoffset: 0; }
+	@media (prefers-reduced-motion: reduce) { .arcs :global(path) { transition: none; } }
+
+	/* The full-screen experience */
+	.experience-button { background: linear-gradient(135deg, #2563c9, #4a7a32); transition: transform 0.15s, box-shadow 0.15s; }
+	.experience-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgb(0 0 0 / 0.2); }
+	.intro { background: radial-gradient(ellipse at 50% 40%, rgb(16 38 64 / 0.78), rgb(8 18 32 / 0.94)); transition: opacity 0.5s; }
+	.intro.leaving { opacity: 0; }
+	.intro-up { opacity: 0; animation: intro-up 0.7s ease-out forwards; }
+	@keyframes intro-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+	.intro-start { transition: transform 0.15s; }
+	.intro-start:hover { transform: scale(1.04); }
+	.intro-scene .stars circle { fill: #fff; animation: twinkle 2.4s ease-in-out infinite; }
+	@keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+	.mg-sea { fill: rgb(159 206 127 / 0.15); stroke: rgb(255 255 255 / 0.5); stroke-width: 1.5; }
+	.mg-line { fill: none; stroke: rgb(255 255 255 / 0.35); stroke-width: 1; }
+	.mg-spin { animation: meridian 4s linear infinite; transform-box: fill-box; transform-origin: center; }
+	.mg-spin-2 { animation-delay: -2s; }
+	@keyframes meridian { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
+	.flight { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1.5; stroke-dasharray: 5 6; animation: dash 1.2s linear infinite; }
+	@keyframes dash { to { stroke-dashoffset: -11; } }
+	.pin-dot { fill: #9fce7f; }
+	.pin-ring { fill: none; stroke: #9fce7f; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out infinite; }
+	.pin-b .pin-ring { animation-delay: 1s; }
+	@keyframes pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+	.plane path { fill: #fff; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
+	@media (prefers-reduced-motion: reduce) {
+		.intro-up { animation: none; opacity: 1; }
+		.intro-scene *, .intro-scene { animation: none !important; }
+	}
+	/* Full screen: the map fills the screen (with the browser's full-screen mode where it has one, or
+	   fixed over the page where it doesn't, as on iPhones), and the globe grows to fill it. */
+	.travel-map.is-full { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; height: 100dvh; border-radius: 0; border: 0; }
+	.travel-map.is-full svg { flex: 1; min-height: 0; height: 100%; }
+	.travel-map.is-full .fs-enter { display: none; }
+	.travel-map.is-full .fs-exit { display: inline; }
+	@media (max-width: 639px) {
+		.travel-map.is-full .place-card { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 3rem; border-radius: 0.5rem; border: 1px solid var(--color-gray-200); overflow: hidden; max-height: calc(100% - 6rem); overflow-y: auto; }
+	}
+	.continent-card { transition: border-color 0.15s, box-shadow 0.15s; }
+	.continent-card:hover { border-color: var(--color-primary); }
+	.continent-card[aria-pressed='true'] { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); background: color-mix(in srgb, var(--color-primary) 7%, transparent); }
+	.continent-card .bar { background: var(--color-primary); }
+</style>
+
+<script>
+	import { geoOrthographic, geoPath, geoGraticule10, geoDistance } from 'd3-geo';
+	import { feature } from 'topojson-client';
+
+	type View = { centre: [number, number]; radius: number };
+	const W = 1000;
+	const H_NORMAL = 640;
+	const MIN_R = 250;
+	const MAX_R = 2400;
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	for (const map of document.querySelectorAll<HTMLElement>('[data-travel-map]')) {
+		let H = H_NORMAL; // taller or shorter in full screen, to fill it
+		const svg = map.querySelector<SVGSVGElement>('[data-globe]')!;
+		const views = JSON.parse(map.dataset.views!) as Record<string, View>;
+		const label = map.querySelector<HTMLElement>('[data-map-label]')!;
+		const labelText = label.querySelector<HTMLElement>('[data-map-label-text]')!;
+		const labelPhoto = label.querySelector<HTMLImageElement>('[data-map-label-photo]')!;
+		const panel = map.parentElement!;
+		const viewButtons = panel.querySelectorAll<HTMLButtonElement>('[data-continents] [data-view]');
+		const placeLists = panel.querySelectorAll<HTMLElement>('[data-places]');
+		const countryPaths = [...svg.querySelectorAll<SVGPathElement>('.land path')];
+		const pinGroup = svg.querySelector<SVGGElement>('.pins')!;
+		const pins = [...pinGroup.querySelectorAll<SVGAElement>('a')].map((a) => {
+			const g = a.firstElementChild as SVGGElement;
+			// A round photo, drawn instead of the dot where there's room. The picture loads the first time it shows.
+			const image = g.querySelector<SVGImageElement>('.photo image');
+			return {
+				a, g, image,
+				photos: Number(a.dataset.photos ?? 0),
+				at: [Number(a.dataset.lon), Number(a.dataset.lat)] as [number, number],
+				x: 0, y: 0, front: false, withPhoto: false,
+			};
+		});
+		// Places with more of Joel's photos get first claim on the room for a photo.
+		const byPriority = [...pins].sort((p, q) => q.photos - p.photos);
+		let drawnOrder = '';
+		const spherePath = svg.querySelector<SVGPathElement>('.sphere')!;
+		const graticulePath = svg.querySelector<SVGPathElement>('.graticule')!;
+
+		let centre: [number, number] = [...views.europe.centre];
+		let radius = views.europe.radius;
+		const projection = geoOrthographic().translate([W / 2, H / 2]).clipExtent([[-10, -10], [W + 10, H + 10]]);
+		const draw = geoPath(projection).digits(1);
+		const graticule = geoGraticule10();
+		let shapes: unknown[] | null = null;
+
+		const render = () => {
+			projection.scale(radius).rotate([-centre[0], -centre[1]]);
+			if (arcs.length) drawArcs();
+			spherePath.setAttribute('d', draw({ type: 'Sphere' }) ?? '');
+			graticulePath.setAttribute('d', draw(graticule) ?? '');
+			if (shapes) {
+				countryPaths.forEach((p, i) => {
+					const d = draw(shapes![i] as never) ?? '';
+					p.setAttribute('d', d);
+					// A country out of sight is taken out of the tab order too.
+					if (p.parentElement instanceof SVGAElement) p.parentElement.setAttribute('visibility', d ? 'visible' : 'hidden');
+				});
+			}
+			// Pins stay a similar size on screen at any zoom, and hide behind the globe.
+			svg.style.setProperty('--pin', String(Math.min(9, Math.max(4.5, radius / 120))));
+			for (const p of pins) {
+				p.front = geoDistance(p.at, centre) < Math.PI / 2 - 0.05;
+				[p.x, p.y] = projection(p.at)!;
+				p.a.setAttribute('visibility', p.front ? 'visible' : 'hidden');
+				p.g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+			}
+			// Photos about 34px across on screen. Each goes where it won't cover another; the rest stay dots.
+			const unitsPerPx = W / (svg.getBoundingClientRect().width || W);
+			const r = 17 * unitsPerPx;
+			svg.style.setProperty('--thumb', r.toFixed(2));
+			const placed: { x: number; y: number }[] = [];
+			for (const p of byPriority) {
+				const inView = p.front && p.x > -r && p.x < W + r && p.y > -r && p.y < H + r;
+				p.withPhoto = !!p.image && inView && placed.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 2.15 * r);
+				if (p.withPhoto) {
+					placed.push(p);
+					if (!p.image!.getAttribute('href')) p.image!.setAttribute('href', p.a.dataset.thumb!);
+				}
+				p.a.classList.toggle('with-photo', p.withPhoto);
+			}
+			// Photos sit on top of the dots: redraw in that order only when it changes.
+			const order = pins.map((p) => (p.withPhoto ? 1 : 0)).join('');
+			if (order !== drawnOrder) {
+				drawnOrder = order;
+				pinGroup.append(...pins.filter((p) => !p.withPhoto).map((p) => p.a), ...pins.filter((p) => p.withPhoto).map((p) => p.a));
+			}
+		};
+		addEventListener('resize', () => queue());
+		let queued = false;
+		const queue = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(() => { queued = false; render(); });
+		};
+		const setView = (name: string | null) => {
+			viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+			if (name) placeLists.forEach((l) => { l.hidden = l.dataset.places !== name; });
+		};
+
+		// Spin and zoom smoothly to a view, along the shortest way round.
+		let animation = 0;
+		const flyTo = (to: View) => {
+			cancelAnimationFrame(animation);
+			if (reduceMotion) { centre = [...to.centre]; radius = to.radius; render(); return; }
+			const from = { centre: [...centre] as [number, number], radius };
+			const dLon = ((((to.centre[0] - from.centre[0]) % 360) + 540) % 360) - 180;
+			const t0 = performance.now();
+			const step = (now: number) => {
+				const t = Math.min(1, (now - t0) / 900);
+				const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+				centre = [from.centre[0] + dLon * e, from.centre[1] + (to.centre[1] - from.centre[1]) * e];
+				radius = from.radius * (to.radius / from.radius) ** e;
+				render();
+				if (t < 1) animation = requestAnimationFrame(step);
+			};
+			animation = requestAnimationFrame(step);
+		};
+
+		viewButtons.forEach((b) => b.addEventListener('click', () => { setView(b.dataset.view!); flyTo(views[b.dataset.view!]); }));
+		map.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+			setView(null);
+			flyTo({ centre, radius: Math.min(MAX_R, Math.max(MIN_R, radius * Number(b.dataset.zoom))) });
+		}));
+
+		// Zoom by a factor, keeping the spot under (clientX, clientY) where it is. Says whether it zoomed.
+		const zoomAt = (factor: number, clientX: number, clientY: number) => {
+			const to = Math.min(MAX_R, Math.max(MIN_R, radius * factor));
+			if (Math.abs(to - radius) < 0.01) return false;
+			const box = svg.getBoundingClientRect();
+			const at: [number, number] = [((clientX - box.left) * W) / box.width, ((clientY - box.top) * H) / box.height];
+			projection.scale(radius).rotate([-centre[0], -centre[1]]);
+			const spot = projection.invert!(at);
+			radius = to;
+			projection.scale(radius);
+			const moved = spot && geoDistance(spot, centre) < Math.PI / 2 ? projection(spot) : null;
+			if (moved) {
+				const deg = 57.3 / radius;
+				centre = [centre[0] + (moved[0] - at[0]) * deg, Math.max(-80, Math.min(80, centre[1] - (moved[1] - at[1]) * deg))];
+			}
+			queue();
+			return true;
+		};
+
+		// Scroll, or pinch on a trackpad, to zoom. At the limits the page scrolls as usual.
+		svg.addEventListener('wheel', (e) => {
+			if (!shapes) return;
+			const lines = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
+			const factor = Math.exp(-e.deltaY * lines * (e.ctrlKey ? 0.01 : 0.0025));
+			cancelAnimationFrame(animation);
+			if (zoomAt(factor, e.clientX, e.clientY)) {
+				e.preventDefault();
+				setView(null);
+				label.hidden = true;
+			}
+		}, { passive: false });
+
+		// Two fingers pinch to zoom on a touch screen.
+		const touches = new Map<number, { x: number; y: number }>();
+		let pinch: { dist: number; radius: number } | null = null;
+		const spread = () => {
+			const [p, q] = [...touches.values()];
+			return { dist: Math.hypot(p.x - q.x, p.y - q.y), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+		};
+		svg.addEventListener('pointerdown', (e) => {
+			if (e.pointerType !== 'touch' || !shapes) return;
+			touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			if (touches.size === 2) {
+				pinch = { dist: spread().dist, radius };
+				drag = null;
+				svg.classList.remove('dragging');
+				cancelAnimationFrame(animation);
+				setView(null);
+				label.hidden = true;
+			}
+		});
+		svg.addEventListener('pointermove', (e) => {
+			if (!touches.has(e.pointerId)) return;
+			touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+			if (!pinch || touches.size < 2) return;
+			const now = spread();
+			zoomAt((pinch.radius * now.dist) / pinch.dist / radius, now.x, now.y);
+		});
+		const lift = (e: PointerEvent) => {
+			touches.delete(e.pointerId);
+			if (touches.size < 2) pinch = null;
+		};
+		svg.addEventListener('pointerup', lift);
+		svg.addEventListener('pointercancel', lift);
+
+		// Drag to spin. The pointer is only captured once it has moved, so a plain click still
+		// opens the country or pin under it; a drag never does.
+		let drag: { id: number; x: number; y: number; centre: [number, number]; moved: boolean } | null = null;
+		const toViewBox = () => W / svg.getBoundingClientRect().width;
+		svg.addEventListener('pointerdown', (e) => {
+			if (!shapes || e.button !== 0 || pinch) return;
+			cancelAnimationFrame(animation);
+			drag = { id: e.pointerId, x: e.clientX, y: e.clientY, centre: [...centre], moved: false };
+		});
+		svg.addEventListener('pointermove', (e) => {
+			if (!drag || e.pointerId !== drag.id || pinch) return;
+			const dx = (e.clientX - drag.x) * toViewBox();
+			const dy = (e.clientY - drag.y) * toViewBox();
+			if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+			if (!drag.moved) {
+				drag.moved = true;
+				svg.classList.add('dragging');
+				label.hidden = true;
+				setView(null);
+				try { svg.setPointerCapture(e.pointerId); } catch { /* the pointer already went; the drag still works */ }
+			}
+			const degreesPerUnit = 57.3 / radius;
+			centre = [drag.centre[0] - dx * degreesPerUnit, Math.max(-80, Math.min(80, drag.centre[1] + dy * degreesPerUnit))];
+			queue();
+		});
+		svg.addEventListener('pointerup', (e) => {
+			if (!drag || e.pointerId !== drag.id) return;
+			if (drag.moved) {
+				svg.classList.remove('dragging');
+				// Swallow the click that follows a drag, so letting go over a country doesn't open it.
+				const swallow = (c: Event) => { c.preventDefault(); c.stopPropagation(); };
+				svg.addEventListener('click', swallow, { capture: true, once: true });
+				setTimeout(() => svg.removeEventListener('click', swallow, { capture: true }), 0);
+			}
+			drag = null;
+		});
+		svg.addEventListener('pointercancel', (e) => {
+			if (drag?.id !== e.pointerId) return;
+			svg.classList.remove('dragging');
+			drag = null;
+		});
+
+		// Arrow keys spin the globe while it has focus.
+		svg.addEventListener('keydown', (e) => {
+			const step = 1500 / radius;
+			const keys: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+			const k = keys[e.key];
+			if (!k || e.target !== svg || !shapes) return;
+			e.preventDefault();
+			setView(null);
+			centre = [centre[0] + k[0], Math.max(-80, Math.min(80, centre[1] + k[1]))];
+			queue();
+		});
+
+		// A name label beside whatever the pointer or keyboard is on.
+		const show = (el: Element, x: number, y: number) => {
+			const data = (el as HTMLElement).dataset;
+			labelText.textContent = data.label ?? '';
+			labelPhoto.hidden = !data.thumb;
+			if (data.thumb && labelPhoto.getAttribute('src') !== data.thumb) labelPhoto.src = data.thumb;
+			label.hidden = false;
+			const box = map.getBoundingClientRect();
+			label.style.left = `${Math.min(Math.max(x - box.left + 12, 4), box.width - label.offsetWidth - 4)}px`;
+			label.style.top = `${Math.max(y - box.top - label.offsetHeight - 10, 4)}px`;
+		};
+		svg.querySelectorAll<SVGAElement>('a[data-label]').forEach((a) => {
+			a.addEventListener('pointermove', (e) => { if (!drag?.moved) show(a, e.clientX, e.clientY); });
+			a.addEventListener('pointerleave', () => { label.hidden = true; });
+			a.addEventListener('focus', () => { const r = a.getBoundingClientRect(); show(a, r.left + r.width / 2, r.top); });
+			a.addEventListener('blur', () => { label.hidden = true; });
+		});
+
+		// ---- Sound, made in the browser with the Web Audio API (no files to load). It only starts after a
+		// click on the experience button, as browsers require, and the choice to mute is remembered. ----
+		const soundButton = map.querySelector<HTMLButtonElement>('[data-sound]')!;
+		let muted = false;
+		try { muted = localStorage.getItem('travel-sound') === 'off'; } catch {}
+		let ac: AudioContext | null = null;
+		let master: GainNode | null = null;
+		let pad: { gain: GainNode; stop: () => void } | null = null;
+		const audio = () => {
+			if (!ac) {
+				const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+				if (!Ctx) return null;
+				ac = new Ctx();
+				master = ac.createGain();
+				master.gain.value = muted ? 0 : 0.7;
+				// A gentle compressor keeps layered sounds from ever getting harsh.
+				const comp = ac.createDynamicsCompressor();
+				master.connect(comp).connect(ac.destination);
+			}
+			if (ac.state === 'suspended') ac.resume();
+			return ac;
+		};
+		const showSound = () => {
+			soundButton.setAttribute('aria-pressed', String(!muted));
+			soundButton.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+			soundButton.title = muted ? 'Sound on' : 'Sound off';
+		};
+		showSound();
+		soundButton.addEventListener('click', () => {
+			muted = !muted;
+			try { localStorage.setItem('travel-sound', muted ? 'off' : 'on'); } catch {}
+			showSound();
+			const a = audio();
+			if (a && master) master.gain.setTargetAtTime(muted ? 0 : 0.7, a.currentTime, 0.1);
+		});
+		// A slow, warm chord that breathes, for the background.
+		const startPad = () => {
+			const a = audio();
+			if (!a || !master || pad) return;
+			const gain = a.createGain();
+			gain.gain.value = 0;
+			const filter = a.createBiquadFilter();
+			filter.type = 'lowpass';
+			filter.frequency.value = 700;
+			filter.Q.value = 0.7;
+			const lfo = a.createOscillator();
+			const lfoDepth = a.createGain();
+			lfo.frequency.value = 0.08;
+			lfoDepth.gain.value = 350;
+			lfo.connect(lfoDepth).connect(filter.frequency);
+			const voices = [110, 164.81, 220, 277.18, 329.63].flatMap((f, i) => [-4, 4].map((cents) => {
+				const o = a.createOscillator();
+				o.type = i % 2 ? 'triangle' : 'sine';
+				o.frequency.value = f;
+				o.detune.value = cents;
+				o.connect(filter);
+				return o;
+			}));
+			filter.connect(gain).connect(master);
+			const t = a.currentTime;
+			gain.gain.linearRampToValueAtTime(0.07, t + 3);
+			[...voices, lfo].forEach((o) => o.start(t));
+			pad = {
+				gain,
+				stop: () => {
+					const now = a.currentTime;
+					gain.gain.cancelScheduledValues(now);
+					gain.gain.setTargetAtTime(0, now, 0.5);
+					[...voices, lfo].forEach((o) => o.stop(now + 3));
+				},
+			};
+		};
+		const stopPad = () => { pad?.stop(); pad = null; };
+		// Air rushing past, for flying to a place.
+		const whoosh = (length = 1.1) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const buffer = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
+			const data = buffer.getChannelData(0);
+			for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+			const noise = a.createBufferSource();
+			noise.buffer = buffer;
+			const band = a.createBiquadFilter();
+			band.type = 'bandpass';
+			band.Q.value = 1.2;
+			const gain = a.createGain();
+			const t = a.currentTime;
+			band.frequency.setValueAtTime(250, t);
+			band.frequency.exponentialRampToValueAtTime(1800, t + length * 0.45);
+			band.frequency.exponentialRampToValueAtTime(300, t + length);
+			gain.gain.setValueAtTime(0, t);
+			gain.gain.linearRampToValueAtTime(0.22, t + length * 0.4);
+			gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+			noise.connect(band).connect(gain).connect(master);
+			noise.start(t);
+		};
+		// A soft bell, made of a few sine partials that fade at different speeds.
+		const bell = (freq: number, level = 0.12, delay = 0) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime + delay;
+			[[1, 1, 1.6], [2.01, 0.45, 0.9], [3.02, 0.2, 0.5]].forEach(([ratio, amp, decay]) => {
+				const o = a.createOscillator();
+				const g = a.createGain();
+				o.frequency.value = freq * ratio;
+				g.gain.setValueAtTime(0, t);
+				g.gain.linearRampToValueAtTime(level * amp, t + 0.01);
+				g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+				o.connect(g).connect(master!);
+				o.start(t);
+				o.stop(t + decay + 0.05);
+			});
+		};
+		const chime = () => { bell(880); bell(1318.5, 0.08, 0.09); };
+		const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+		// ---- A starfield behind the globe, drifting as it turns. ----
+		const starCanvas = map.querySelector<HTMLCanvasElement>('[data-stars]')!;
+		let stars: { x: number; y: number; r: number; depth: number; phase: number }[] = [];
+		let starClock = 0;
+		const drawStars = () => {
+			if (starCanvas.hidden) return;
+			const dpr = Math.min(2, devicePixelRatio || 1);
+			const w = starCanvas.clientWidth;
+			const h = starCanvas.clientHeight;
+			if (starCanvas.width !== Math.round(w * dpr) || starCanvas.height !== Math.round(h * dpr)) {
+				starCanvas.width = Math.round(w * dpr);
+				starCanvas.height = Math.round(h * dpr);
+				stars = Array.from({ length: Math.round((w * h) / 2600) }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + 0.3, depth: Math.random() * 0.8 + 0.2, phase: Math.random() * 6.3 }));
+			}
+			const c = starCanvas.getContext('2d')!;
+			c.setTransform(dpr, 0, 0, dpr, 0, 0);
+			c.clearRect(0, 0, w, h);
+			for (const st of stars) {
+				const x = (((st.x * w - centre[0] * 3 * st.depth) % w) + w) % w;
+				const y = (((st.y * h + centre[1] * 2 * st.depth) % h) + h) % h;
+				const twinkle = reduceMotion ? 0.8 : 0.55 + 0.45 * Math.sin(starClock / 700 + st.phase);
+				c.globalAlpha = twinkle * st.depth;
+				c.fillStyle = '#fff';
+				c.beginPath();
+				c.arc(x, y, st.r, 0, 6.283);
+				c.fill();
+			}
+		};
+		let starLoop = 0;
+		const twinkle = (now: number) => {
+			starClock = now;
+			drawStars();
+			starLoop = requestAnimationFrame(twinkle);
+		};
+
+		// ---- Flight paths from home (Cardiff) to every place, drawn one after another. ----
+		const home = JSON.parse(map.dataset.home!) as [number, number];
+		const arcGroup = svg.querySelector<SVGGElement>('[data-arcs]')!;
+		let arcs: { path: SVGPathElement; to: [number, number] }[] = [];
+		const drawArcs = () => {
+			for (const arc of arcs) arc.path.setAttribute('d', draw({ type: 'LineString', coordinates: [home, arc.to] } as never) ?? '');
+		};
+		const clearArcs = () => { arcGroup.replaceChildren(); arcs = []; };
+		const launchArcs = () => {
+			clearArcs();
+			const targets = pins.filter((p) => geoDistance(p.at, home) > 0.01).sort((p, q) => geoDistance(p.at, home) - geoDistance(q.at, home));
+			arcs = targets.map((p) => {
+				const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+				path.setAttribute('pathLength', '1');
+				arcGroup.append(path);
+				return { path, to: p.at };
+			});
+			drawArcs();
+			arcs.forEach((arc, i) => setTimeout(() => {
+				arc.path.classList.add('drawn');
+				if (i % 3 === 0) bell(PENTATONIC[(i / 3) % PENTATONIC.length], 0.05);
+			}, reduceMotion ? 0 : 400 + i * 90));
+		};
+
+		// Numbers on the intro count up from zero.
+		const countUp = () => {
+			intro.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+				const end = Number(el.dataset.count);
+				const suffix = el.dataset.suffix ?? '';
+				if (reduceMotion) { el.textContent = end.toLocaleString('en-GB') + suffix; return; }
+				const t0 = performance.now() + 600;
+				const step = (now: number) => {
+					const t = Math.max(0, Math.min(1, (now - t0) / 1400));
+					el.textContent = Math.round(end * (1 - (1 - t) ** 3)).toLocaleString('en-GB') + suffix;
+					if (t < 1) requestAnimationFrame(step);
+				};
+				requestAnimationFrame(step);
+			});
+		};
+
+		// Full screen. The globe keeps its width of 1000 units and its height changes to match the
+		// screen's shape, so it fills the screen rather than sitting in a letterbox.
+		const fsButton = map.querySelector<HTMLButtonElement>('[data-fullscreen]')!;
+		const native = typeof map.requestFullscreen === 'function' && document.fullscreenEnabled;
+		const fit = () => {
+			const full = map.classList.contains('is-full');
+			const box = svg.getBoundingClientRect();
+			H = full && box.width ? Math.round((W * box.height) / box.width) : H_NORMAL;
+			svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+			projection.translate([W / 2, H / 2]).clipExtent([[-10, -10], [W + 10, H + 10]]);
+			render();
+		};
+		const setFull = (on: boolean) => {
+			map.classList.toggle('is-full', on);
+			document.documentElement.style.overflow = on ? 'hidden' : ''; // the page behind doesn't scroll
+			fsButton.setAttribute('aria-pressed', String(on));
+			fsButton.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+			fsButton.title = on ? 'Exit full screen (Esc)' : 'Full screen';
+			label.hidden = true;
+			if (!on) { hideIntro(false); endExperience(); }
+			fit();
+		};
+		const enterFull = () => {
+			if (!native) return setFull(true);
+			// Fill the window instead if the browser refuses, or doesn't answer (some embedded browsers).
+			const fallback = setTimeout(() => { if (!document.fullscreenElement) setFull(true); }, 1000);
+			map.requestFullscreen().then(() => clearTimeout(fallback), () => { clearTimeout(fallback); setFull(true); });
+		};
+		const leaveFull = () => {
+			if (document.fullscreenElement) document.exitFullscreen();
+			else setFull(false);
+		};
+		fsButton.addEventListener('click', () => (map.classList.contains('is-full') ? leaveFull() : enterFull()));
+
+		// The full-screen experience: the globe fills the screen and spins slowly behind an opening
+		// screen; "Start exploring" clears it away and flies to Europe, where most of the places are.
+		const intro = map.querySelector<HTMLElement>('[data-intro]')!;
+		const introScene = map.querySelector<SVGSVGElement>('[data-intro-scene]')!;
+		const experienceRow = map.parentElement!.querySelector<HTMLElement>('[data-experience-row]')!;
+		let spinning = 0;
+		const spin = () => {
+			centre = [centre[0] + 0.12, centre[1]];
+			render();
+			spinning = requestAnimationFrame(spin);
+		};
+		const stopSpin = () => { cancelAnimationFrame(spinning); spinning = 0; };
+		const hideIntro = (fly: boolean) => {
+			if (intro.hidden) return;
+			stopSpin();
+			intro.classList.add('leaving');
+			setTimeout(() => { intro.hidden = true; intro.classList.remove('leaving'); }, reduceMotion ? 0 : 500);
+			if (fly) {
+				setView('europe');
+				flyTo(views.europe);
+				whoosh();
+				if (pad && ac) pad.gain.gain.setTargetAtTime(0.035, ac.currentTime, 1); // quieter while exploring
+				launchArcs();
+				svg.focus({ preventScroll: true });
+			}
+		};
+		let experience = false;
+		const endExperience = () => {
+			if (!experience) return;
+			experience = false;
+			map.classList.remove('experience');
+			starCanvas.hidden = true;
+			cancelAnimationFrame(starLoop);
+			soundButton.hidden = true;
+			clearArcs();
+			stopPad();
+		};
+		experienceRow.querySelector('[data-experience]')!.addEventListener('click', () => {
+			closeCard();
+			enterFull();
+			experience = true;
+			map.classList.add('experience');
+			starCanvas.hidden = false;
+			soundButton.hidden = false;
+			cancelAnimationFrame(starLoop);
+			starLoop = requestAnimationFrame(twinkle);
+			startPad();
+			whoosh(1.6);
+			countUp();
+			intro.hidden = false;
+			if (reduceMotion) introScene.pauseAnimations();
+			else introScene.unpauseAnimations();
+			setView(null);
+			flyTo(views.world);
+			if (!reduceMotion) setTimeout(() => { if (!intro.hidden && !spinning) spin(); }, 950);
+			intro.querySelector<HTMLButtonElement>('[data-intro-start]')!.focus({ preventScroll: true });
+		});
+		intro.querySelector('[data-intro-start]')!.addEventListener('click', () => hideIntro(true));
+		// Leaving the browser's full screen (with Esc, say) puts the map back too.
+		document.addEventListener('fullscreenchange', () => setFull(document.fullscreenElement === map));
+		addEventListener('resize', () => { if (map.classList.contains('is-full')) fit(); });
+
+				// Clicking a place (once the globe can spin) flies to it and opens a card about it, with a link
+		// to its page, rather than going straight there. Without the script, links work as usual.
+		type Place = { name: string; region: string; thumb?: string; photos: number; summary: string; centre: [number, number]; radius: number };
+		const info = JSON.parse(map.dataset.placesInfo!) as Record<string, Place>;
+		const order = Object.keys(info);
+		const card = map.querySelector<HTMLElement>('[data-place-card]')!;
+		const part = <T extends HTMLElement>(name: string) => card.querySelector<T>(`[data-card-${name}]`)!;
+		const wide = matchMedia('(min-width: 640px)');
+		let current: string | null = null;
+		let returnFocus: HTMLElement | SVGElement | null = null;
+
+		const openPlace = (href: string, byKeyboard: boolean) => {
+			const p = info[href];
+			if (!p) return;
+			current = href;
+			if (experience) { whoosh(0.9); chime(); }
+			const photo = part<HTMLImageElement>('photo');
+			photo.hidden = !p.thumb;
+			if (p.thumb) { photo.src = p.thumb; photo.alt = `Photo from ${p.name}`; }
+			part('region').textContent = p.region;
+			part('name').textContent = p.name;
+			part('summary').textContent = p.summary;
+			part('photos').textContent = p.photos ? `${p.photos} photo${p.photos === 1 ? '' : 's'} from my trip` : '';
+			part<HTMLAnchorElement>('link').href = href;
+			part('count').textContent = `${order.indexOf(href) + 1} of ${order.length}`;
+			card.hidden = false;
+			label.hidden = true;
+			svg.querySelectorAll('a.selected').forEach((a) => a.classList.remove('selected'));
+			svg.querySelectorAll(`a[href="${CSS.escape(href)}"]`).forEach((a) => a.classList.add('selected'));
+			setView(null);
+			// Put the place in the middle of the part of the globe the card doesn't cover.
+			let lon = p.centre[0];
+			if (wide.matches) {
+				const unitsPerPx = W / svg.getBoundingClientRect().width;
+				const cardRight = (card.offsetLeft + card.offsetWidth) * unitsPerPx;
+				const shift = (cardRight + W) / 2 - W / 2;
+				lon -= (shift / (p.radius * Math.cos((p.centre[1] * Math.PI) / 180))) * 57.3;
+			}
+			let lat = p.centre[1];
+			if (!wide.matches && map.classList.contains('is-full')) {
+				// On a phone in full screen the card sits over the bottom of the map: use the space above it.
+				const box = svg.getBoundingClientRect();
+				const cardTop = ((card.getBoundingClientRect().top - box.top) * W) / box.width;
+				lat -= ((H / 2 - Math.max(cardTop, 120) / 2) / p.radius) * 57.3;
+			}
+			flyTo({ centre: [lon, Math.max(-80, Math.min(80, lat))], radius: p.radius });
+			if (byKeyboard) part('name').focus({ preventScroll: true });
+		};
+		const closeCard = () => {
+			if (card.hidden) return;
+			card.hidden = true;
+			current = null;
+			svg.querySelectorAll('a.selected').forEach((a) => a.classList.remove('selected'));
+			if (card.contains(document.activeElement)) (returnFocus ?? svg).focus();
+		};
+		svg.addEventListener('click', (e) => {
+			if (!shapes || e.defaultPrevented) return; // not ready, or the click that ends a drag
+			const a = (e.target as Element).closest('a[href]');
+			if (!a) { closeCard(); return; } // a click on the sea or an unvisited country
+			e.preventDefault();
+			returnFocus = a as SVGElement;
+			openPlace(a.getAttribute('href')!, e.detail === 0);
+		});
+		part('close').addEventListener('click', closeCard);
+		card.querySelectorAll<HTMLButtonElement>('[data-card-step]').forEach((b) => b.addEventListener('click', () => {
+			if (!current) return;
+			const i = (order.indexOf(current) + Number(b.dataset.cardStep) + order.length) % order.length;
+			openPlace(order[i], false);
+		}));
+		map.addEventListener('keydown', (e) => {
+			if (e.key !== 'Escape') return;
+			if (!card.hidden) { e.preventDefault(); closeCard(); }
+			else if (map.classList.contains('is-full') && !document.fullscreenElement) { e.preventDefault(); setFull(false); }
+		});
+
+		// The globe the build drew works as it is; the outlines to spin it arrive separately.
+		fetch('/travel-globe.json')
+			.then((r) => r.json())
+			.then((topo) => {
+				const all = (feature(topo, topo.objects.countries) as unknown as { features: unknown[] }).features;
+				if (all.length !== countryPaths.length) return;
+				shapes = all;
+				svg.classList.add('ready');
+				render(); // puts the photos on
+				map.querySelectorAll<HTMLElement>('[data-globe-controls]').forEach((c) => (c.hidden = false));
+				experienceRow.hidden = false;
+				map.querySelector<HTMLElement>('[data-globe-hint]')!.hidden = false;
+			})
+			.catch(() => {});
+	}
+</script>
