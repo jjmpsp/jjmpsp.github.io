@@ -38,6 +38,8 @@ interface Props {
 	pageType?: string;
 	/** Page-specific schema.org nodes. Without one, the page is described by `pageType`. */
 	schema?: JsonLd | JsonLd[];
+	/** Just the page itself: no header, sidebar or footer (the travel story fills the window). */
+	bare?: boolean;
 }
 
 const {
@@ -55,6 +57,7 @@ const {
 	ads = true,
 	pageType = 'WebPage',
 	schema,
+	bare = false,
 } = Astro.props;
 
 // Astro 7 reports the homepage as /index.html; its canonical address is /.
@@ -154,6 +157,9 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
 		<link rel="alternate" type="application/rss+xml" title="Joel Murphy: Writing" href="/rss.xml" />
 	</head>
 	<body class="bg-gray-50 text-gray-900 antialiased text-base flex flex-col min-h-full">
+        {bare ? (
+            <main id="content" class="flex-grow"><slot /></main>
+        ) : (<>
         <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white focus:shadow-lg">Skip to content</a>
         <Navigation />
         <main class="flex-grow container mx-auto px-4 py-6 lg:py-8" id="site-container">
@@ -178,6 +184,7 @@ const graph = JSON.stringify({ '@context': 'https://schema.org', '@graph': [webs
         </main>
         <Footer />
         <ScrollToTop />
+        </>)}
         <ReaderPreferences />
 	</body>
 </html>

@@ -1,0 +1,292 @@
+---
+// /travel/create-your-own.html: the "Create your own travel story" link on the story's last slide leads here.
+// It explains the idea and takes a register-interest form, sent through the same Worker as the contact form.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { pageUrl } from '../../utils/urls';
+import { CONTACT_ENDPOINT, CONTACT_TEST_MODE, TURNSTILE_SITE_KEY } from '../../config/contact';
+import { getTrips, countCountries } from '../../utils/travel';
+import { travelStats } from '../../utils/travel-stats';
+
+const trips = await getTrips();
+const countries = await countCountries();
+const stats = travelStats(trips);
+
+const features = [
+	{ emoji: '🌍', title: 'Your own spinning globe', text: 'Every country you have been to, lit up and pinned, ready to spin and zoom.' },
+	{ emoji: '🎬', title: 'An animated story', text: 'Slides that count up your countries, continents and miles, with sound and music.' },
+	{ emoji: '📸', title: 'Your photos', text: 'A mosaic of your pictures, and a page of photos and notes for each place.' },
+	{ emoji: '💡', title: 'Facts about your travels', text: 'Languages you have heard, currencies you have spent, and how far it is to the Moon.' },
+	{ emoji: '🚀', title: 'Made to share', text: 'One link for Facebook, LinkedIn, X or a group chat, so friends can watch it too.' },
+	{ emoji: '✍️', title: 'Easy to keep up to date', text: 'Add a trip and the globe, stats and story all update themselves.' },
+];
+
+const field = 'block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-gray-900 shadow-sm placeholder:text-gray-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30';
+const label = 'block text-sm font-semibold text-gray-900 mb-1';
+---
+
+<BaseLayout
+	ads={false}
+	image="/travel/story-card.png"
+	imageSize={{ width: 1200, height: 630 }}
+	imageAlt={`A globe with the ${countries} countries Joel has visited lit up, and a button to watch the animated story of his travels`}
+	title="Create your own travel story | Joel Murphy"
+	description="Want an animated travel story like Joel's, with a spinning globe, your photos and your travel stats? Register your interest and be first to hear when it's ready."
+>
+	<div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+		<section class="cyo-hero relative px-6 pb-12 pt-6 text-center text-white sm:px-10 sm:pb-16">
+			<div class="cyo-crumbs relative z-10 text-left">
+				<Breadcrumbs currentTitle="Create your own" />
+			</div>
+			<div class="cyo-planes" aria-hidden="true">
+				<span style="--y: 18%; --d: 0s; --t: 9s">✈️</span>
+				<span style="--y: 62%; --d: 3.5s; --t: 12s">✈️</span>
+				<span style="--y: 38%; --d: 6s; --t: 10s">✈️</span>
+			</div>
+			<div class="cyo-globe mx-auto mt-4" aria-hidden="true">🌍</div>
+			<p class="relative mt-6 text-xs font-bold uppercase tracking-[0.25em] text-white/75">Coming soon</p>
+			<h1 class="relative mt-2 font-brand text-4xl sm:text-5xl">Create your own <span class="cyo-shine">travel story</span></h1>
+			<p class="relative mx-auto mt-4 max-w-xl text-lg text-white/85">
+				My {countries} countries, {stats.continentsVisited} continents and {stats.photos} photos became an animated story you can watch and share. I'd love to make the same thing possible for you.
+			</p>
+			<div class="relative mt-8 flex flex-wrap justify-center gap-3">
+				<a href="#register" class="cyo-cta inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold">✨ Register your interest</a>
+				<a href={pageUrl('/travel/story')} class="inline-flex items-center gap-2 rounded-full border-2 border-white/50 px-6 py-2.5 font-semibold text-white hover:bg-white/10">▶ Watch mine first</a>
+			</div>
+		</section>
+
+		<div class="p-6 sm:p-10">
+			<h2 class="font-brand text-2xl text-gray-900 sm:text-3xl">What you'd get</h2>
+			<ul class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{features.map((f, k) => (
+					<li class="cyo-card rounded-xl border border-gray-200 p-5" style={`--k: ${k}`}>
+						<span class="text-3xl" aria-hidden="true">{f.emoji}</span>
+						<h3 class="mt-2 font-semibold text-gray-900">{f.title}</h3>
+						<p class="mt-1 text-sm text-gray-600">{f.text}</p>
+					</li>
+				))}
+			</ul>
+
+			<section id="register" class="cyo-form-wrap mt-12 scroll-mt-6 rounded-2xl border border-gray-200 p-6 sm:p-8">
+				<h2 class="font-brand text-2xl text-gray-900 sm:text-3xl">Register your interest</h2>
+				<p class="mt-2 max-w-prose text-gray-700">Leave your details and I'll email you when you can make your own. That's the only thing your email is used for.</p>
+
+				{CONTACT_TEST_MODE && (
+					<p class="mt-4 rounded-md border-2 border-dashed border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+						<strong>Test mode:</strong> no form endpoint is configured, so this form only pretends to send. It is delivered in the live build.
+					</p>
+				)}
+
+				<form id="interest-form" class="mt-6 max-w-2xl space-y-5" method="post" action={CONTACT_ENDPOINT || undefined} data-endpoint={CONTACT_ENDPOINT} novalidate>
+					<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+						<div>
+							<label for="ri-name" class={label}>Name</label>
+							<input id="ri-name" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="e.g. Alex Jones" class={field} />
+						</div>
+						<div>
+							<label for="ri-email" class={label}>Email</label>
+							<input id="ri-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" class={field} />
+						</div>
+					</div>
+					<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+						<div>
+							<label for="ri-countries" class={label}>Countries you've been to <span class="font-normal text-gray-500">(roughly)</span></label>
+							<select id="ri-countries" name="countries" class={field}>
+								<option value="">Choose…</option>
+								<option>1 to 10</option>
+								<option>11 to 25</option>
+								<option>26 to 50</option>
+								<option>More than 50</option>
+							</select>
+						</div>
+						<div>
+							<label for="ri-share" class={label}>Where you'd share it <span class="font-normal text-gray-500">(optional)</span></label>
+							<select id="ri-share" name="share" class={field}>
+								<option value="">Choose…</option>
+								<option>Facebook</option>
+								<option>LinkedIn</option>
+								<option>Instagram</option>
+								<option>X</option>
+								<option>Group chats with friends and family</option>
+								<option>Just for me</option>
+							</select>
+						</div>
+					</div>
+					<div>
+						<label for="ri-wish" class={label}>Anything you'd love it to do? <span class="font-normal text-gray-500">(optional)</span></label>
+						<textarea id="ri-wish" name="wish" rows="3" maxlength="2000" placeholder="e.g. show the trips I've planned, or one story per year…" class={field}></textarea>
+					</div>
+					<label class="flex items-start gap-3 text-sm text-gray-700">
+						<input type="checkbox" name="consent" required class="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]" />
+						<span>Email me when I can create my own travel story. I can ask for my details to be deleted at any time.</span>
+					</label>
+
+					<!-- Spam traps: people never see or fill these in. -->
+					<div class="hidden" aria-hidden="true">
+						<label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+					</div>
+					<input type="hidden" name="started" value="" />
+
+					{TURNSTILE_SITE_KEY && <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>}
+
+					<div class="flex flex-wrap items-center gap-4">
+						<button type="submit" class="cyo-submit inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">
+							<Icon name="send" />Count me in
+						</button>
+						<p id="ri-status" class="text-sm" role="status" aria-live="polite"></p>
+					</div>
+				</form>
+
+				<div id="ri-done" class="cyo-done hidden text-center" tabindex="-1">
+					<div class="cyo-done-plane" aria-hidden="true">✈️</div>
+					<p class="mt-2 font-brand text-3xl text-gray-900">You're on the list!</p>
+					<p class="mx-auto mt-2 max-w-md text-gray-700" data-done-text>Thanks for registering. I'll email you as soon as you can create your own travel story.</p>
+					<a href={pageUrl('/travel/story')} class="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-hover">▶ Watch my story again</a>
+				</div>
+			</section>
+
+			<section class="mt-12 border-t border-gray-200 pt-8">
+				<h2 class="font-brand text-2xl text-gray-900">While you're here</h2>
+				<p class="mt-2 max-w-prose text-gray-700">I'm Joel Murphy, an IT leader and software developer from Cardiff. Have a look around the rest of my site.</p>
+				<div class="mt-5 flex flex-wrap gap-3">
+					<a href={pageUrl('/travel')} class="inline-flex items-center gap-2 rounded-full border-2 border-primary px-5 py-2 font-semibold text-primary hover:bg-primary hover:text-white">🌍 My travel pages</a>
+					<a href={pageUrl('/blog')} class="inline-flex items-center gap-2 rounded-full border-2 border-gray-300 px-5 py-2 font-semibold text-gray-700 hover:border-primary hover:text-primary"><Icon name="pen" />My writing</a>
+					<a href={pageUrl('/about')} class="inline-flex items-center gap-2 rounded-full border-2 border-gray-300 px-5 py-2 font-semibold text-gray-700 hover:border-primary hover:text-primary"><Icon name="user" />About me</a>
+					<a href={pageUrl('/')} class="inline-flex items-center gap-2 rounded-full border-2 border-gray-300 px-5 py-2 font-semibold text-gray-700 hover:border-primary hover:text-primary">joel-murphy.co.uk</a>
+				</div>
+			</section>
+		</div>
+	</div>
+	{TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+</BaseLayout>
+
+<style>
+	.cyo-crumbs :global(*) { color: rgb(255 255 255 / 0.85) !important; border-color: rgb(255 255 255 / 0.2) !important; }
+	.cyo-hero { background: radial-gradient(ellipse at 50% 20%, #1f4f8a, #0b1a33 70%); }
+	.cyo-hero::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 32% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 12%, #fff, transparent), radial-gradient(1px 1px at 78% 58%, #fff, transparent), radial-gradient(2px 2px at 90% 28%, #fff, transparent), radial-gradient(1px 1px at 22% 88%, #fff, transparent); background-size: 240px 240px; opacity: 0.6; animation: cyo-twinkle 2.4s ease-in-out infinite alternate; }
+	@keyframes cyo-twinkle { from { opacity: 0.3; } to { opacity: 0.8; } }
+	.cyo-globe { position: relative; width: 6.5rem; height: 6.5rem; display: grid; place-items: center; font-size: 5rem; line-height: 1; filter: drop-shadow(0 0 30px rgb(127 208 255 / 0.6)); animation: cyo-bob 4s ease-in-out infinite; }
+	@keyframes cyo-bob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-10px) rotate(6deg); } }
+	.cyo-planes span { position: absolute; left: -3rem; top: var(--y); font-size: 1.6rem; animation: cyo-fly var(--t) linear var(--d) infinite; opacity: 0; }
+	@keyframes cyo-fly { 0% { opacity: 0; transform: translateX(0) translateY(0); } 5% { opacity: 0.9; } 50% { transform: translateX(55vw) translateY(-20px); } 95% { opacity: 0.9; } 100% { opacity: 0; transform: translateX(110vw) translateY(10px); } }
+	.cyo-shine { background: linear-gradient(90deg, #ffd27a, #ff8fd8, #7fd0ff, #ffd27a); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cyo-shift 4s linear infinite; }
+	@keyframes cyo-shift { to { background-position: 300% 0; } }
+	.cyo-cta { position: relative; overflow: hidden; background: linear-gradient(135deg, #ffe29a, #ffb347 55%, #ff7e5f); color: #3a1d00; box-shadow: 0 8px 26px rgb(255 160 70 / 0.45); transition: transform 0.15s; }
+	.cyo-cta:hover { transform: translateY(-2px) scale(1.04); }
+	.cyo-cta::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.75) 50%, transparent 70%); translate: -120% 0; animation: cyo-sheen 2.8s ease-in-out 1s infinite; }
+	@keyframes cyo-sheen { 0% { translate: -120% 0; } 45%, 100% { translate: 120% 0; } }
+	.cyo-card { animation: cyo-rise 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) calc(0.1s + var(--k) * 0.08s) both; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+	.cyo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgb(0 0 0 / 0.08); border-color: var(--color-primary); }
+	@keyframes cyo-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+	.cyo-form-wrap { background: linear-gradient(160deg, #fff8ec, #f2f7ff); }
+	.cyo-done { padding: 1.5rem 0 0.5rem; }
+	.cyo-done:focus { outline: none; }
+	.cyo-done:not(.hidden) { animation: cyo-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+	@keyframes cyo-pop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+	.cyo-done-plane { display: inline-block; font-size: 3.5rem; animation: cyo-loop 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+	@keyframes cyo-loop { 0% { transform: translate(-40vw, 30px) rotate(10deg); opacity: 0; } 60% { transform: translate(10px, -20px) rotate(-12deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+	@media (prefers-reduced-motion: reduce) {
+		.cyo-hero::before, .cyo-globe, .cyo-shine, .cyo-cta::after, .cyo-card, .cyo-done, .cyo-done-plane { animation: none; }
+		.cyo-planes { display: none; }
+	}
+</style>
+
+<script>
+	const form = document.getElementById('interest-form') as HTMLFormElement | null;
+	const status = document.getElementById('ri-status');
+	const done = document.getElementById('ri-done');
+	const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+	const GENERIC_ERROR = 'Sorry, that could not be sent. Please try again later.';
+	const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// A shower of confetti and travel emoji when someone signs up.
+	const celebrate = () => {
+		if (reduceMotion || !done) return;
+		const bits = ['🎉', '✈️', '🌍', '✨', '📸', '🧳', '🗺️'];
+		const box = done.getBoundingClientRect();
+		for (let k = 0; k < 40; k++) {
+			const e = document.createElement('span');
+			e.setAttribute('aria-hidden', 'true');
+			const confetti = k % 3 !== 0;
+			if (confetti) e.style.cssText = `position:fixed;width:8px;height:12px;border-radius:2px;background:hsl(${(k * 47) % 360} 90% 60%);`;
+			else { e.textContent = bits[k % bits.length]; e.style.cssText = 'position:fixed;font-size:26px;'; }
+			e.style.left = `${box.left + box.width / 2}px`;
+			e.style.top = `${Math.max(80, box.top + 40)}px`;
+			e.style.pointerEvents = 'none';
+			e.style.zIndex = '60';
+			document.body.append(e);
+			const dx = (Math.random() - 0.5) * Math.min(900, innerWidth);
+			const up = -150 - Math.random() * 250;
+			e.animate(
+				[
+					{ transform: 'translate(0, 0) rotate(0)', opacity: 1 },
+					{ transform: `translate(${dx * 0.6}px, ${up}px) rotate(${dx}deg)`, opacity: 1, offset: 0.4 },
+					{ transform: `translate(${dx}px, ${innerHeight * 0.6}px) rotate(${dx * 2}deg)`, opacity: 0 },
+				],
+				{ duration: 1800 + Math.random() * 1200, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
+			).onfinish = () => e.remove();
+		}
+	};
+
+	if (form && status && button && done) {
+		const started = form.elements.namedItem('started') as HTMLInputElement;
+		started.value = String(Date.now());
+
+		const show = (text: string, ok: boolean) => {
+			status.textContent = text;
+			status.className = `text-sm font-semibold ${ok ? 'text-primary' : 'text-red-700'}`;
+		};
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				return;
+			}
+
+			const f = new FormData(form);
+			const get = (k: string) => String(f.get(k) ?? '').trim();
+			// The Worker takes name, email, subject and message, so the other answers go in the message.
+			const data = {
+				name: get('name'),
+				email: get('email'),
+				subject: 'Create your own travel story: registered interest',
+				message: [
+					`${get('name')} would like to create their own travel story and asked to be emailed when it's ready.`,
+					'',
+					`Countries visited: ${get('countries') || 'not given'}`,
+					`Would share it on: ${get('share') || 'not given'}`,
+					`Wishes: ${get('wish') || 'none given'}`,
+				].join('\n'),
+				website: get('website'),
+				started: get('started'),
+				'cf-turnstile-response': get('cf-turnstile-response'),
+			};
+
+			const endpoint = form.dataset.endpoint;
+			button.disabled = true;
+			show('Sending…', true);
+			try {
+				if (!endpoint) {
+					console.info('Register interest (test mode) would send:', data);
+					await new Promise((r) => setTimeout(r, 600));
+				} else {
+					const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+					const result = await res.json().catch(() => ({ ok: false }));
+					if (!res.ok || !result.ok) throw new Error(result.error || GENERIC_ERROR);
+				}
+				if (!endpoint) done.querySelector('[data-done-text]')!.textContent = 'Test mode: nothing was really sent, but this is what people will see.';
+				form.hidden = true;
+				form.classList.add('hidden');
+				done.classList.remove('hidden');
+				done.focus();
+				celebrate();
+			} catch (err) {
+				show(err instanceof Error && !(err instanceof TypeError) ? err.message : GENERIC_ERROR, false);
+			} finally {
+				button.disabled = false;
+			}
+		});
+	}
+</script>

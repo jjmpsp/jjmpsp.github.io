@@ -10,8 +10,13 @@ import { placeName, regionName, mapThumbUrl, type Trip } from '../utils/travel';
 import { pageUrl } from '../utils/urls';
 import { worldCountries } from '../utils/world';
 
-interface Props { trips: Trip[]; stats: ReturnType<typeof travelStats>; countries: number }
-const { trips, stats, countries: countryCount } = Astro.props;
+interface Props {
+	trips: Trip[];
+	stats: ReturnType<typeof travelStats>;
+	/** The story page (/travel/story.html): the map fills the window and plays the story in its "story" slot. */
+	story?: boolean;
+}
+const { trips, stats, story = false } = Astro.props;
 
 const W = 1000;
 const H = 640;
@@ -66,36 +71,20 @@ const places = Object.fromEntries(trips.map((t) => {
 		radius: Math.round(Math.min(2000, Math.max(500, (0.42 * H) / size))),
 	}];
 }));
-// For the story slides at the start of the full-screen experience.
-const storySlides = Array.from({ length: 9 });
-const landMillions = Math.round(stats.landKm2 / 100_000) / 10;
-const timesUk = Math.round(stats.landKm2 / 243_610);
-const aroundWorld = Math.round((stats.records.furthest.km / 40_075) * 100);
-const withPhotos = trips.filter((t) => (t.data.images?.length ?? 0) > 0);
-const photoPlaces = withPhotos.length;
-// Every travel photo, as a tiny thumbnail, taking each place in turn so one trip doesn't fill a corner.
-const mosaic: string[] = [];
-for (let n = 0; mosaic.length < stats.photos; n++) {
-	for (const t of withPhotos) if (n < t.data.images!.length) mosaic.push(`/static/img/thumbs/travel-photos/${t.id}/${n + 1}.webp`);
-}
-const compass = [
-	{ dir: 'n', label: 'North', word: 'northern', name: stats.records.north.name },
-	{ dir: 'e', label: 'East', word: 'eastern', name: stats.records.east.name },
-	{ dir: 's', label: 'South', word: 'southern', name: stats.records.south.name },
-	{ dir: 'w', label: 'West', word: 'western', name: stats.records.west.name },
-];
 const sphere = draw({ type: 'Sphere' }) ?? '';
 const graticule = draw(geoGraticule10()) ?? '';
 ---
 
-<div class="mb-3 flex justify-end" data-experience-row hidden>
-	<button type="button" class="experience-button inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-md" data-experience>
-		<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
-		Try the full-screen experience
-	</button>
-</div>
+{!story && (
+	<div class="mb-3 flex justify-end">
+		<a href={pageUrl('/travel/story')} class="experience-button inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-md">
+			<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+			Try the full-screen experience
+		</a>
+	</div>
+)}
 
-<div class="travel-map relative overflow-hidden rounded-lg border border-gray-200" data-travel-map data-views={JSON.stringify(VIEWS)} data-places-info={JSON.stringify(places)} data-home={JSON.stringify([HOME.at[1], HOME.at[0]])}>
+<div class:list={['travel-map relative overflow-hidden rounded-lg border border-gray-200', story && 'is-full experience story-mode']} data-mode={story ? 'story' : 'page'} data-travel-map data-views={JSON.stringify(VIEWS)} data-places-info={JSON.stringify(places)} data-home={JSON.stringify([HOME.at[1], HOME.at[0]])}>
 	<canvas class="stars-canvas pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-stars hidden></canvas>
 	<div class="absolute right-2 top-2 z-10" data-globe-controls hidden>
 		<div class="flex flex-col rounded-md border border-gray-200 bg-white text-sm shadow-sm" role="group" aria-label="Zoom">
@@ -108,7 +97,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 					<path class="snd-off" d="m16 9 6 6m0-6-6 6" />
 				</svg>
 			</button>
-			<button type="button" class="grid place-items-center rounded-b-md border-t border-gray-200 px-2.5 py-1.5" aria-label="Full screen" title="Full screen" aria-pressed="false" data-fullscreen>
+			<button type="button" class="grid place-items-center rounded-b-md border-t border-gray-200 px-2.5 py-1.5" aria-label="Full screen" title="Full screen" aria-pressed="false" data-fullscreen hidden={story}>
 				<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path class="fs-enter" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
 					<path class="fs-exit" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
@@ -189,140 +178,19 @@ const graticule = draw(geoGraticule10()) ?? '';
 			</div>
 			<p class="px-4 py-3 text-center text-sm text-white/85" data-viewer-caption></p>
 		</div>
+		{/* In the story, "Full page" checks before leaving the experience for the main site. */}
+		<div class="absolute inset-0 z-20 grid place-items-center bg-gray-900/50 p-4" role="alertdialog" aria-modal="true" aria-labelledby="leave-title" aria-describedby="leave-text" data-leave hidden>
+			<div class="leave-box w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-2xl">
+				<p id="leave-title" class="text-lg font-semibold text-gray-900">Leave the interactive experience?</p>
+				<p id="leave-text" class="mt-2 text-sm text-gray-600" data-leave-text></p>
+				<div class="mt-5 flex flex-col gap-2 sm:flex-row-reverse sm:justify-center">
+					<a class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90" href="#" data-leave-go>Go to the travel page</a>
+					<button type="button" class="rounded-full px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100" data-leave-stay>Stay in the experience</button>
+				</div>
+			</div>
+		</div>
 	</section>
-	{/* The full-screen experience opens with a story of the travels so far, slide by slide over the
-	    globe spinning behind: tap (or wait) to move on, hold to pause. The last slide opens the globe. */}
-	<div class="intro absolute inset-0 z-30 overflow-hidden text-white" role="dialog" aria-modal="true" aria-label="Joel's travels around the world" tabindex="-1" data-intro hidden>
-		<div class="absolute inset-x-0 top-0 z-10 flex gap-1 px-3 pt-3" aria-hidden="true">
-			{storySlides.map(() => <span class="story-bar"><i /></span>)}
-		</div>
-		<div class="absolute left-3 top-7 z-10 flex gap-2 text-xs">
-			<button type="button" class="story-chip" aria-label="Pause the story" data-story-pause>
-				<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-pause" d="M7 5h3v14H7zM14 5h3v14h-3z" /><path class="p-play" d="M8 5v14l11-7z" /></svg>
-			</button>
-			<button type="button" class="story-chip" data-intro-start>Skip to the globe <span aria-hidden="true">→</span></button>
-		</div>
-		<p class="sr-only" aria-live="polite" data-story-status></p>
-
-		<section class="slide s-hello" data-slide>
-			<div class="a hello-photo" style="--d: 0.1s">
-				<span class="hello-glow" aria-hidden="true"></span>
-				<img src="/theme/img/avatar.jpg" alt="Joel, smiling" width="705" height="705" />
-				<span class="wave" aria-hidden="true">👋</span>
-			</div>
-			<h2 class="a big-title font-brand" style="--d: 0.55s">Hi, I'm Joel</h2>
-			<p class="a lead" style="--d: 0.8s">I'm from {stats.home}, in Wales.</p>
-			<p class="a tap-hint" style="--d: 1.4s">Tap to continue <span aria-hidden="true">→</span></p>
-		</section>
-
-		<section class="slide s-travel" data-slide>
-			<svg class="takeoff a" viewBox="0 0 400 240" style="--d: 0s" aria-hidden="true">
-				<g class="clouds">
-					<path d="M60 70a14 14 0 0 1 26-8 18 18 0 0 1 34 6 12 12 0 0 1 2 24H66a12 12 0 0 1-6-22z" />
-					<path class="c2" d="M270 45a12 12 0 0 1 22-6 15 15 0 0 1 28 5 10 10 0 0 1 2 20h-46a10 10 0 0 1-6-19z" />
-					<path class="c3" d="M300 120a10 10 0 0 1 18-5 13 13 0 0 1 24 4 9 9 0 0 1 1 17h-38a9 9 0 0 1-5-16z" />
-				</g>
-				<circle class="sun" cx="330" cy="70" r="20" />
-				<rect class="runway" x="0" y="200" width="400" height="22" />
-				<clipPath id="runway-clip"><rect x="0" y="200" width="400" height="22" /></clipPath>
-				<g clip-path="url(#runway-clip)"><g class="runway-lines">{Array.from({ length: 12 }, (_, i) => <rect x={i * 40} y="209.5" width="22" height="3" />)}</g></g>
-				<g class="takeoff-plane">
-					<g class="contrail"><path d="M-110 2h96" /></g>
-					<path class="body" d="M-30 -4h46c8 0 14 2 14 4s-6 4-14 4h-46l-8-10h6z" />
-					<path class="wing" d="M-2 0 -14 16h8l16-14z" />
-					<path class="tail" d="M-30 -4l-10-14h7l13 14z" />
-					<g class="windows">{[-18, -11, -4, 3, 10].map((x) => <circle cx={x} cy="-1" r="1.4" />)}</g>
-				</g>
-			</svg>
-			<p class="a kicker travel-kicker" style="--d: 0.2s">Joel's travels around the world</p>
-			<h2 class="a big-title font-brand" style="--d: 0.3s">I like to travel</h2>
-			<p class="a lead" style="--d: 0.6s">Here's where it has taken me so far.</p>
-		</section>
-
-		<section class="slide s-countries" data-slide>
-			<p class="a kicker" style="--d: 0s">So far I've been to</p>
-			<p class="a huge font-brand" style="--d: 0.15s"><span data-count={countryCount}>{countryCount}</span></p>
-			<p class="a lead -mt-2" style="--d: 0.3s">countries</p>
-			<div class="a ring-wrap" style="--d: 0.6s">
-				<svg viewBox="0 0 120 120" class="h-32 w-32 -rotate-90" aria-hidden="true">
-					<circle cx="60" cy="60" r="52" class="story-ring-track" />
-					<circle cx="60" cy="60" r="52" class="story-ring" style={`--to: ${(326.73 * (1 - stats.worldPercent / 100)).toFixed(1)}`} />
-				</svg>
-				<span class="ring-label font-brand"><span data-count={stats.worldPercent} data-suffix="%">{stats.worldPercent}%</span></span>
-			</div>
-			<p class="a lead" style="--d: 0.8s">of the world's {stats.sovereignTotal} countries</p>
-			<p class="a note" style="--d: 1s">({stats.sovereign} countries, counting the UK once)</p>
-		</section>
-
-		<section class="slide s-continents" data-slide>
-			<p class="a kicker" style="--d: 0s">Continents</p>
-			<p class="a huge font-brand" style="--d: 0.15s">{stats.continentsVisited}<span class="text-white/50"> / {stats.continentsTotal}</span></p>
-			<ul class="mt-6 grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-3">
-				{stats.continents.map((c, i) => (
-					<li class:list={['a continent', c.visited > 0 && 'lit']} style={`--d: ${(0.5 + i * 0.22).toFixed(2)}s`}>
-						<span class="block font-semibold">{c.label}</span>
-						<span class="text-xs opacity-80">{c.visited > 0 ? `${c.visited} of ${c.total} countries` : 'Not yet'}</span>
-					</li>
-				))}
-			</ul>
-		</section>
-
-		<section class="slide s-land" data-slide>
-			<p class="a kicker" style="--d: 0s">Land explored</p>
-			<p class="a huge font-brand" style="--d: 0.15s"><span data-count={landMillions} data-decimals="1">{landMillions}</span><span class="unit">m km²</span></p>
-			<div class="a land-grid" style="--d: 0.4s" aria-hidden="true">
-				{Array.from({ length: 100 }, (_, i) => <i class:list={[i < stats.landPercent && 'on']} style={`--i: ${i}`} />)}
-			</div>
-			<p class="a lead" style="--d: 0.9s">That's {stats.landPercent}% of the world's land: about {timesUk} times the size of the UK.</p>
-		</section>
-
-		<section class="slide s-photos" data-slide>
-			<div class="mosaic" aria-hidden="true">
-				{mosaic.map((src, i) => <img data-src={src} alt="" width="72" height="72" decoding="async" style={`--d: ${(0.15 + ((i * 53) % mosaic.length) * (2.2 / mosaic.length)).toFixed(2)}s; --r: ${((i * 37) % 13) - 6}deg`} />)}
-			</div>
-			<p class="a kicker" style="--d: 0s">Along the way I took</p>
-			<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.photos}>{stats.photos}</span></p>
-			<p class="a lead" style="--d: 0.3s">photos, from {photoPlaces} places</p>
-		</section>
-
-		<section class="slide s-furthest" data-slide>
-			<p class="a kicker" style="--d: 0s">The furthest from home</p>
-			<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.records.furthest.km}>{stats.records.furthest.km.toLocaleString('en-GB')}</span><span class="unit">km</span></p>
-			<svg class="a flight-scene" viewBox="0 0 320 120" style="--d: 0.3s" aria-hidden="true">
-				<path class="route" d="M30 100 Q160 -55 290 100" pathLength="1" />
-				<circle class="end" cx="30" cy="100" r="5" /><circle class="end far" cx="290" cy="100" r="5" />
-				<circle class="end-ring far" cx="290" cy="100" r="5" />
-				<path class="jet" d="M-9 0 9 0M3-1 0-8h-3l2 7M3 1 0 8h-3l2-7M-9 0l-3-4h-2l1.5 4-1.5 4h2z" />
-				<text x="30" y="120" text-anchor="middle">{stats.home}</text>
-				<text x="290" y="120" text-anchor="middle">{stats.records.furthest.name}</text>
-			</svg>
-			<p class="a lead" style="--d: 0.9s">From {stats.home} to {stats.records.furthest.name}: {aroundWorld}% of the way around the world.</p>
-		</section>
-
-		<section class="slide s-compass" data-slide>
-			<p class="a kicker" style="--d: 0s">From edge to edge</p>
-			<div class="compass" aria-hidden="true">
-				<span class="rose"><svg viewBox="-60 -60 120 120"><circle r="56" /><path d="M0-50 8 0 0 50-8 0z" /><path class="tip" d="M0-50 8 0H-8z" /><path d="M-50 0 0-6 50 0 0 6z" /></svg></span>
-				{compass.map((c, i) => (
-					<span class={`a point p-${c.dir}`} style={`--d: ${(0.5 + i * 0.25).toFixed(2)}s`}><b>{c.label}</b>{c.name}</span>
-				))}
-			</div>
-			<ul class="sr-only">
-				{compass.map((c) => <li>Most {c.word}: {c.name}</li>)}
-			</ul>
-		</section>
-
-		<section class="slide s-final" data-slide>
-			<p class="a kicker" style="--d: 0s">That's the story so far</p>
-			<h2 class="a big-title font-brand" style="--d: 0.15s">Now see it for yourself</h2>
-			<p class="a lead" style="--d: 0.35s">Spin the globe, zoom in, and tap a place for its photos and notes.</p>
-			<div class="a mt-8 flex flex-wrap justify-center gap-3" style="--d: 0.55s">
-				<button type="button" class="intro-start inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-gray-900 shadow-lg" data-intro-start>Start exploring <span aria-hidden="true">→</span></button>
-				<button type="button" class="rounded-full border border-white/40 px-5 py-3 font-semibold hover:bg-white/10" data-story-replay>Watch again</button>
-			</div>
-			<p class="a note mt-4" style="--d: 0.7s">Press Esc to leave full screen at any time</p>
-		</section>
-	</div>
+	<slot name="story" />
 	<div class="pointer-events-none absolute z-10 overflow-hidden rounded-md bg-gray-900 text-xs font-semibold text-white shadow-lg" data-map-label hidden>
 		<img alt="" width="128" height="128" class="block h-24 w-32 object-cover" data-map-label-photo hidden />
 		<span class="block px-2 py-1" data-map-label-text></span>
@@ -330,7 +198,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 	<p class="map-credit pointer-events-none absolute bottom-1 right-2 z-10 text-[10px] text-gray-500">Map data: Natural Earth</p>
 </div>
 
-<div class="mt-4" data-continents>
+<div class="mt-4" data-continents hidden={story}>
 	<h3 class="sr-only">Continents</h3>
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" role="group" aria-label="Spin the globe to a continent">
 		{stats.continents.map((c) => (
@@ -447,166 +315,6 @@ const graticule = draw(geoGraticule10()) ?? '';
 	/* The full-screen experience */
 	.experience-button { background: linear-gradient(135deg, #2563c9, #4a7a32); transition: transform 0.15s, box-shadow 0.15s; }
 	.experience-button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgb(0 0 0 / 0.2); }
-	.intro { transition: opacity 0.5s; user-select: none; -webkit-tap-highlight-color: transparent; }
-	.intro:focus { outline: none; }
-	/* Story slides: each has its own colours, crossfading over the spinning globe. */
-	.slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4.5rem 1.5rem 2.5rem; text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; overflow: hidden; }
-	.slide.is-on { opacity: 1; visibility: visible; transition: opacity 0.6s; }
-	.s-title { background: radial-gradient(ellipse at 50% 40%, rgb(16 38 64 / 0.75), rgb(6 14 26 / 0.95)); }
-	.s-countries { background: radial-gradient(circle at 30% 20%, rgb(74 122 50 / 0.92), rgb(16 52 28 / 0.97)); }
-	.s-continents { background: radial-gradient(circle at 70% 25%, rgb(37 99 201 / 0.9), rgb(14 28 78 / 0.97)); }
-	.s-land { background: radial-gradient(circle at 25% 75%, rgb(196 120 30 / 0.92), rgb(90 40 12 / 0.97)); }
-	.s-photos { background: radial-gradient(circle at 50% 50%, rgb(190 50 110 / 0.9), rgb(70 16 52 / 0.97)); }
-	.s-furthest { background: radial-gradient(circle at 70% 70%, rgb(110 60 200 / 0.9), rgb(30 16 70 / 0.97)); }
-	.s-compass { background: radial-gradient(circle at 50% 30%, rgb(14 140 140 / 0.9), rgb(8 50 60 / 0.97)); }
-	.s-final { background: radial-gradient(ellipse at 50% 60%, rgb(16 38 64 / 0.55), rgb(6 14 26 / 0.85)); }
-	.slide .a { opacity: 0; }
-	.slide.is-on .a { animation: story-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
-	@keyframes story-up { from { opacity: 0; transform: translateY(22px) scale(0.97); } to { opacity: 1; transform: none; } }
-	.kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: rgb(255 255 255 / 0.75); }
-	.big-title { margin-top: 0.75rem; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.1; }
-	.huge { font-size: clamp(5rem, 20vw, 10rem); line-height: 1; margin-top: 0.5rem; font-variant-numeric: tabular-nums; text-shadow: 0 6px 40px rgb(0 0 0 / 0.25); }
-	.huge .unit { font-size: 0.32em; margin-left: 0.15em; opacity: 0.85; }
-	.lead { margin-top: 0.75rem; max-width: 32rem; font-size: clamp(1rem, 2.6vw, 1.25rem); color: rgb(255 255 255 / 0.9); }
-	.note { margin-top: 0.5rem; font-size: 0.75rem; color: rgb(255 255 255 / 0.6); }
-	.tap-hint { margin-top: 2.5rem; font-size: 0.85rem; font-weight: 600; color: rgb(255 255 255 / 0.8); }
-	.slide.is-on .tap-hint { animation: story-up 0.8s var(--d) both, nudge 1.6s ease-in-out 2s infinite; }
-	@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-	.story-bar { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
-	.story-bar i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
-	.story-bar.done i { transform: scaleX(1); }
-	.story-bar.now i { animation: bar-fill var(--dur, 6s) linear forwards; }
-	.intro.paused .story-bar.now i, .intro.paused .slide * { animation-play-state: paused !important; }
-	@keyframes bar-fill { to { transform: scaleX(1); } }
-	.story-chip { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 9999px; background: rgb(0 0 0 / 0.3); padding: 0.4rem 0.8rem; font-weight: 600; backdrop-filter: blur(6px); }
-	.story-chip:hover { background: rgb(0 0 0 / 0.5); }
-	.p-play { display: none; }
-	.intro.paused .p-play { display: inline; }
-	.intro.paused .p-pause { display: none; }
-	/* Hello: Joel's photo popping in with a glow and a wave. */
-	.s-hello { background: radial-gradient(circle at 50% 35%, rgb(232 89 12 / 0.85), rgb(90 26 20 / 0.97)); }
-	.hello-photo { position: relative; width: clamp(9rem, 32vw, 13rem); aspect-ratio: 1; }
-	.hello-photo img { position: relative; width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; border: 5px solid #fff; box-shadow: 0 12px 40px rgb(0 0 0 / 0.35); }
-	.slide.is-on .hello-photo { animation: hello-pop 1s cubic-bezier(0.2, 1.5, 0.4, 1) 0.1s both; }
-	@keyframes hello-pop { from { opacity: 0; transform: scale(0.3) rotate(-12deg); } to { opacity: 1; transform: none; } }
-	.hello-glow { position: absolute; inset: -18%; border-radius: 9999px; background: radial-gradient(circle, rgb(255 210 122 / 0.75), transparent 65%); }
-	.slide.is-on .hello-glow { animation: glow 3s ease-in-out infinite; }
-	@keyframes glow { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.08); opacity: 1; } }
-	.wave { position: absolute; right: -0.4rem; bottom: 0.2rem; font-size: clamp(2rem, 7vw, 2.75rem); transform-origin: 70% 80%; opacity: 0; }
-	.slide.is-on .wave { animation: wave-in 0.4s 0.9s forwards, wave 1.2s ease-in-out 1.2s 3; }
-	@keyframes wave-in { to { opacity: 1; } }
-	@keyframes wave { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(18deg); } 40%, 80% { transform: rotate(-10deg); } }
-	/* Travel: a plane rolls down the runway and climbs away into the sky. */
-	.s-travel { background: linear-gradient(to bottom, rgb(56 140 220 / 0.95), rgb(150 205 245 / 0.95) 70%, rgb(240 200 150 / 0.95)); }
-	.s-travel .big-title, .s-travel .lead { color: #0d2a4a; }
-	.s-travel .travel-kicker { margin-top: 0.5rem; color: rgb(13 42 74 / 0.75); }
-	.takeoff { width: min(30rem, 92vw); overflow: visible; }
-	.takeoff .sun { fill: #ffd66b; filter: drop-shadow(0 0 12px #ffd66b); }
-	.takeoff .clouds path { fill: #fff; opacity: 0.9; }
-	.slide.is-on .clouds path { animation: drift 7s linear infinite; }
-	.slide.is-on .clouds .c2 { animation-duration: 10s; }
-	.slide.is-on .clouds .c3 { animation-duration: 8.5s; }
-	@keyframes drift { from { transform: translateX(30px); } to { transform: translateX(-60px); } }
-	.takeoff .runway { fill: #3b4552; }
-	.takeoff .runway-lines rect { fill: #f4f4f4; }
-	.slide.is-on .runway-lines { animation: rush 0.6s linear 6; }
-	@keyframes rush { from { transform: translateX(0); } to { transform: translateX(-40px); } }
-	.takeoff-plane { transform: translate(60px, 196px); }
-	.takeoff-plane .body { fill: #fff; stroke: #0d2a4a; stroke-width: 1.2; }
-	.takeoff-plane .wing, .takeoff-plane .tail { fill: #e8590c; }
-	.takeoff-plane .windows circle { fill: #2563c9; }
-	.takeoff-plane .contrail path { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; }
-	.slide.is-on .takeoff-plane { animation: take-off 3.4s cubic-bezier(0.55, 0, 0.6, 1) 0.4s forwards; }
-	@keyframes take-off {
-		0% { transform: translate(40px, 196px) rotate(0); }
-		45% { transform: translate(190px, 196px) rotate(0); }
-		60% { transform: translate(250px, 178px) rotate(-14deg); }
-		100% { transform: translate(470px, 40px) rotate(-22deg); }
-	}
-	.slide.is-on .contrail path { animation: trail 2s ease-out 1.9s forwards; }
-	@keyframes trail { 0% { opacity: 0; } 30% { opacity: 0.8; } 100% { opacity: 0.25; } }
-	.takeoff-plane .windows circle { transform-box: fill-box; }
-	/* Countries: a ring filling to the share of the world. */
-	.ring-wrap { position: relative; margin-top: 1.5rem; }
-	.ring-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.75rem; }
-	.story-ring-track { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 10; }
-	.story-ring { fill: none; stroke: #c6f29f; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; }
-	.slide.is-on .story-ring { animation: ring-fill 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.8s forwards; }
-	@keyframes ring-fill { to { stroke-dashoffset: var(--to); } }
-	/* Continents light up one by one. */
-	.continent { border-radius: 0.9rem; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.06); padding: 0.85rem 0.5rem; color: rgb(255 255 255 / 0.55); }
-	.slide.is-on .continent.lit { animation: story-up 0.8s var(--d) both, light 0.6s calc(var(--d) + 0.3s) forwards; }
-	@keyframes light { to { background: rgb(198 242 159 / 0.95); color: #10341c; border-color: transparent; box-shadow: 0 0 28px rgb(198 242 159 / 0.55); } }
-	/* Land: 100 squares for the world's land, the share explored filling in. */
-	.land-grid { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; width: min(22rem, 85vw); }
-	.land-grid i { aspect-ratio: 1; border-radius: 3px; background: rgb(255 255 255 / 0.18); }
-	.slide.is-on .land-grid i.on { animation: tile-on 0.35s calc(0.7s + var(--i) * 0.035s) forwards; }
-	@keyframes tile-on { 50% { transform: scale(1.35); } to { background: #ffd27a; box-shadow: 0 0 8px rgb(255 210 122 / 0.8); } }
-	/* Photos: a mosaic of places tumbling in behind the number. */
-	.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(40px, 6.5vw, 76px), 1fr)); gap: 6px; padding: 3.25rem 6px 6px; opacity: 0.42; align-content: center; overflow: hidden; }
-	.mosaic img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; opacity: 0; transform: scale(0.4) rotate(var(--r)); }
-	.slide.is-on .mosaic img { animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) forwards; }
-	@keyframes pop { to { opacity: 1; transform: scale(1) rotate(var(--r)); } }
-	.s-photos > :not(.mosaic) { position: relative; }
-	/* Furthest: a flight drawn from home. */
-	.flight-scene { margin-top: 2.5rem; width: min(32rem, 90vw); overflow: visible; }
-	.flight-scene .route { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; }
-	.slide.is-on .flight-scene .route { animation: draw-route 2s ease-in-out 0.6s forwards; }
-	@keyframes draw-route { to { stroke-dashoffset: 0; } }
-	.flight-scene .end { fill: #c6f29f; }
-	.flight-scene .end-ring { fill: none; stroke: #c6f29f; stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; }
-	.slide.is-on .flight-scene .end-ring { animation: pulse 1.6s ease-out 2.6s infinite; }
-	.flight-scene .jet { fill: #fff; stroke: #fff; stroke-width: 1; offset-path: path('M30 100 Q160 -55 290 100'); offset-rotate: auto; offset-distance: 0%; opacity: 0; }
-	.slide.is-on .flight-scene .jet { animation: fly 2s ease-in-out 0.6s forwards; }
-	@keyframes fly { 0% { opacity: 1; offset-distance: 0%; } 92% { opacity: 1; } 100% { opacity: 0; offset-distance: 100%; } }
-	.flight-scene text { fill: rgb(255 255 255 / 0.85); font-size: 11px; font-weight: 600; }
-	/* Compass: the four furthest places in each direction around a turning rose. */
-	.compass { position: relative; margin-top: 1rem; width: min(22rem, 86vw); aspect-ratio: 1; }
-	.rose { position: absolute; inset: 22%; }
-	.rose svg { display: block; width: 100%; height: 100%; }
-	.rose circle { fill: rgb(255 255 255 / 0.08); stroke: rgb(255 255 255 / 0.4); stroke-dasharray: 2 4; }
-	.rose path { fill: rgb(255 255 255 / 0.55); }
-	.rose .tip { fill: #ffd27a; }
-	.slide.is-on .rose { animation: spin-in 1.6s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
-	@keyframes spin-in { from { transform: rotate(-200deg) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
-	.point { position: absolute; display: flex; flex-direction: column; align-items: center; font-size: 0.95rem; font-weight: 600; line-height: 1.2; width: 9rem; }
-	.point b { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #ffd27a; }
-	.p-n { top: 0; left: 50%; margin-left: -4.5rem; }
-	.p-s { bottom: 0; left: 50%; margin-left: -4.5rem; }
-	.p-e { right: -2.5rem; top: 50%; margin-top: -1.2rem; }
-	.p-w { left: -2.5rem; top: 50%; margin-top: -1.2rem; }
-	@media (max-width: 420px) { .p-e { right: -1.25rem; width: 6rem; } .p-w { left: -1.25rem; width: 6rem; } }
-	.intro.leaving { opacity: 0; }
-	.intro-up { opacity: 0; animation: intro-up 0.7s ease-out forwards; }
-	@keyframes intro-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-	.intro-start { transition: transform 0.15s; }
-	.intro-start:hover { transform: scale(1.04); }
-	.intro-scene .stars circle { fill: #fff; animation: twinkle 2.4s ease-in-out infinite; }
-	@keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
-	.mg-sea { fill: rgb(159 206 127 / 0.15); stroke: rgb(255 255 255 / 0.5); stroke-width: 1.5; }
-	.mg-line { fill: none; stroke: rgb(255 255 255 / 0.35); stroke-width: 1; }
-	.mg-spin { animation: meridian 4s linear infinite; transform-box: fill-box; transform-origin: center; }
-	.mg-spin-2 { animation-delay: -2s; }
-	@keyframes meridian { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.05); } 100% { transform: scaleX(1); } }
-	.flight { fill: none; stroke: rgb(255 255 255 / 0.55); stroke-width: 1.5; stroke-dasharray: 5 6; animation: dash 1.2s linear infinite; }
-	@keyframes dash { to { stroke-dashoffset: -11; } }
-	.pin-dot { fill: #9fce7f; }
-	.pin-ring { fill: none; stroke: #9fce7f; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out infinite; }
-	.pin-b .pin-ring { animation-delay: 1s; }
-	@keyframes pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
-	.plane path { fill: #fff; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; }
-	@media (prefers-reduced-motion: reduce) {
-		.intro-up { animation: none; opacity: 1; }
-		.slide .a, .slide.is-on .a { animation: none !important; opacity: 1; }
-		.story-bar.now i { animation: none; transform: scaleX(1); }
-		.story-ring { stroke-dashoffset: var(--to); }
-		.land-grid i.on { background: #ffd27a; }
-		.mosaic img { opacity: 1; transform: rotate(var(--r)); }
-		.flight-scene .route { stroke-dashoffset: 0; }
-		.slide.is-on * { animation: none !important; }
-		.continent.lit { background: rgb(198 242 159 / 0.95); color: #10341c; }
-		.intro-scene *, .intro-scene { animation: none !important; }
-	}
 	/* Full screen: the map fills the screen (with the browser's full-screen mode where it has one, or
 	   fixed over the page where it doesn't, as on iPhones), and the globe grows to fill it. */
 	.travel-map.is-full { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; height: 100dvh; border-radius: 0; border: 0; }
@@ -920,70 +628,26 @@ const graticule = draw(geoGraticule10()) ?? '';
 			const a = audio();
 			if (a && master) master.gain.setTargetAtTime(muted ? 0 : 0.7, a.currentTime, 0.1);
 		});
-		// Calm background music: a low, soft chord drifting slowly between two shapes, through a gentle
-		// filter and a long reverb, so it sits quietly behind everything else.
-		const PAD_LEVEL = 0.06;
-		const reverb = (a: AudioContext) => {
-			const seconds = 3.5;
-			const ir = a.createBuffer(2, Math.floor(a.sampleRate * seconds), a.sampleRate);
-			for (let ch = 0; ch < 2; ch++) {
-				const d = ir.getChannelData(ch);
-				for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
-			}
-			const conv = a.createConvolver();
-			conv.buffer = ir;
-			return conv;
-		};
+		// Background music: "First Light Particles" by Yoiyami (CC0, from OpenGameArt), looping softly.
+		// It starts from the story's first tap, as browsers require, and goes through the same mute.
+		const PAD_LEVEL = 0.55;
 		const startPad = () => {
 			const a = audio();
 			if (!a || !master || pad) return;
+			const track = new Audio('/static/audio/first-light-particles.m4a');
+			track.loop = true;
 			const gain = a.createGain();
 			gain.gain.value = 0;
-			const filter = a.createBiquadFilter();
-			filter.type = 'lowpass';
-			filter.frequency.value = 420;
-			filter.Q.value = 0.4;
-			const lfo = a.createOscillator();
-			const lfoDepth = a.createGain();
-			lfo.frequency.value = 0.04;
-			lfoDepth.gain.value = 140;
-			lfo.connect(lfoDepth).connect(filter.frequency);
-			const dry = a.createGain();
-			dry.gain.value = 0.6;
-			const wet = a.createGain();
-			wet.gain.value = 0.7;
-			const space = reverb(a);
-			filter.connect(dry).connect(gain);
-			filter.connect(space).connect(wet).connect(gain);
-			gain.connect(master);
-			// A major 9 and D major 9, low down; the voices glide between them every 12 seconds.
-			const CHORDS = [[55, 110, 164.81, 207.65, 246.94], [73.42, 110, 146.83, 185, 220]];
-			const voices = CHORDS[0].flatMap((f) => [-3, 3].map((cents) => {
-				const o = a.createOscillator();
-				o.type = 'sine';
-				o.frequency.value = f;
-				o.detune.value = cents;
-				const v = a.createGain();
-				v.gain.value = f < 80 ? 0.9 : 0.55;
-				o.connect(v).connect(filter);
-				return o;
-			}));
-			let which = 0;
-			const drift = setInterval(() => {
-				which = 1 - which;
-				voices.forEach((o, i) => o.frequency.setTargetAtTime(CHORDS[which][i >> 1], a.currentTime, 2.5));
-			}, 12000);
-			const t = a.currentTime;
-			gain.gain.linearRampToValueAtTime(PAD_LEVEL, t + 5);
-			[...voices, lfo].forEach((o) => o.start(t));
+			a.createMediaElementSource(track).connect(gain).connect(master);
+			track.play().catch(() => {});
+			gain.gain.linearRampToValueAtTime(PAD_LEVEL, a.currentTime + 3);
 			pad = {
 				gain,
 				stop: () => {
-					clearInterval(drift);
 					const now = a.currentTime;
 					gain.gain.cancelScheduledValues(now);
-					gain.gain.setTargetAtTime(0, now, 0.6);
-					[...voices, lfo].forEach((o) => o.stop(now + 4));
+					gain.gain.setTargetAtTime(0, now, 0.5);
+					setTimeout(() => track.pause(), 2500);
 				},
 			};
 		};
@@ -1028,7 +692,461 @@ const graticule = draw(geoGraticule10()) ?? '';
 				o.stop(t + decay + 0.05);
 			});
 		};
-		const chime = () => { bell(880); bell(1318.5, 0.08, 0.09); };
+		// A jet taking off, in time with the plane on the "I like to travel" slide: the engines spool up
+		// as it rolls down the runway, roar as it lifts off, then fade as it climbs away.
+		const takeOff = () => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime + 0.3; // the plane starts moving 0.4s into the slide
+			const length = 5;
+			const buffer = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
+			const data = buffer.getChannelData(0);
+			// Brown noise: a deep rumble rather than a hiss.
+			let last = 0;
+			for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
+			const roar = a.createBufferSource();
+			roar.buffer = buffer;
+			const roarFilter = a.createBiquadFilter();
+			roarFilter.type = 'lowpass';
+			roarFilter.frequency.setValueAtTime(180, t);
+			roarFilter.frequency.exponentialRampToValueAtTime(1400, t + 2.1);
+			roarFilter.frequency.exponentialRampToValueAtTime(500, t + length);
+			const roarGain = a.createGain();
+			roarGain.gain.setValueAtTime(0.0001, t);
+			roarGain.gain.exponentialRampToValueAtTime(0.32, t + 2);
+			roarGain.gain.setValueAtTime(0.32, t + 2.4);
+			roarGain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			roar.connect(roarFilter).connect(roarGain).connect(master);
+			// The turbine whine, rising with the engines.
+			const whine = a.createOscillator();
+			whine.type = 'sawtooth';
+			whine.frequency.setValueAtTime(260, t);
+			whine.frequency.exponentialRampToValueAtTime(1100, t + 2.2);
+			whine.frequency.exponentialRampToValueAtTime(900, t + length);
+			const whineFilter = a.createBiquadFilter();
+			whineFilter.type = 'bandpass';
+			whineFilter.frequency.value = 1200;
+			whineFilter.Q.value = 3;
+			const whineGain = a.createGain();
+			whineGain.gain.setValueAtTime(0.0001, t);
+			whineGain.gain.exponentialRampToValueAtTime(0.025, t + 2);
+			whineGain.gain.exponentialRampToValueAtTime(0.0001, t + length - 0.5);
+			whine.connect(whineFilter).connect(whineGain).connect(master);
+			roar.start(t);
+			whine.start(t);
+			roar.stop(t + length);
+			whine.stop(t + length);
+		};
+		// A heavy thump: a passport stamp landing, or the wheels locking away.
+		const thud = (level = 0.3, freq = 150, delay = 0) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime + delay;
+			const o = a.createOscillator();
+			o.frequency.setValueAtTime(freq, t);
+			o.frequency.exponentialRampToValueAtTime(freq * 0.35, t + 0.18);
+			const g = a.createGain();
+			g.gain.setValueAtTime(level, t);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.3);
+			// The slap of rubber and ink on paper on top.
+			const n = a.createBuffer(1, Math.floor(a.sampleRate * 0.06), a.sampleRate);
+			const d = n.getChannelData(0);
+			for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+			const src = a.createBufferSource();
+			src.buffer = n;
+			const hp = a.createBiquadFilter();
+			hp.type = 'highpass';
+			hp.frequency.value = 1800;
+			const ng = a.createGain();
+			ng.gain.value = level * 0.7;
+			src.connect(hp).connect(ng).connect(master);
+			src.start(t);
+		};
+		// A quick bird chirp: a sweep up and back down, high and short.
+		const chirp = (delay = 0, base = 2600) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime + delay;
+			const o = a.createOscillator();
+			o.frequency.setValueAtTime(base, t);
+			o.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.05);
+			o.frequency.exponentialRampToValueAtTime(base * 1.1, t + 0.1);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.035, t + 0.015);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.12);
+		};
+		// A burst of white noise, for building other sounds.
+		const noise = (a: AudioContext, seconds: number, shape = (_t: number) => 1) => {
+			const b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * seconds)), a.sampleRate);
+			const d = b.getChannelData(0);
+			for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * shape(i / d.length);
+			const src = a.createBufferSource();
+			src.buffer = b;
+			return src;
+		};
+		// A deep cinematic boom: a falling sub tone under a thump.
+		const boom = (level = 0.45, delay = 0) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime + delay;
+			const o = a.createOscillator();
+			o.frequency.setValueAtTime(130, t);
+			o.frequency.exponentialRampToValueAtTime(30, t + 0.7);
+			const g = a.createGain();
+			g.gain.setValueAtTime(level, t);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 1);
+			const n = noise(a, 0.25, (x) => (1 - x) ** 4);
+			const lp = a.createBiquadFilter();
+			lp.type = 'lowpass';
+			lp.frequency.value = 500;
+			const ng = a.createGain();
+			ng.gain.value = level * 0.9;
+			n.connect(lp).connect(ng).connect(master);
+			n.start(t);
+		};
+		// A coin-like blip, climbing a little each time.
+		const coin = (step: number) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const base = 880 * 2 ** (step / 18);
+			const o = a.createOscillator();
+			o.type = 'triangle';
+			o.frequency.setValueAtTime(base, t);
+			o.frequency.setValueAtTime(base * 1.5, t + 0.05);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.05, t + 0.01);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.2);
+		};
+		// A game-like power-up: a quick rising arpeggio.
+		const powerUp = (step: number) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const root = 261.63 * 2 ** ((step * 2) / 12);
+			[1, 1.25, 1.5, 2].forEach((m, k) => {
+				const t = a.currentTime + k * 0.055;
+				const o = a.createOscillator();
+				o.type = 'square';
+				o.frequency.value = root * m;
+				const lp = a.createBiquadFilter();
+				lp.type = 'lowpass';
+				lp.frequency.value = 2400;
+				const g = a.createGain();
+				g.gain.setValueAtTime(0.0001, t);
+				g.gain.exponentialRampToValueAtTime(0.03, t + 0.01);
+				g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+				o.connect(lp).connect(g).connect(master!);
+				o.start(t);
+				o.stop(t + 0.18);
+			});
+			bell(root * 4, 0.05, 0.22);
+		};
+		// A camera shutter: two crisp clicks.
+		const shutter = () => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			[0, 0.075].forEach((d, k) => {
+				const n = noise(a, 0.02, (x) => (1 - x) ** 2);
+				const hp = a.createBiquadFilter();
+				hp.type = 'highpass';
+				hp.frequency.value = k ? 2500 : 1500;
+				const g = a.createGain();
+				g.gain.value = 0.35;
+				n.connect(hp).connect(g).connect(master!);
+				n.start(a.currentTime + d);
+			});
+			thud(0.06, 320, 0.01);
+		};
+		// A flash recharging: a thin whine climbing out of hearing.
+		const flashCharge = (delay = 0) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime + delay;
+			const o = a.createOscillator();
+			o.frequency.setValueAtTime(1800, t);
+			o.frequency.exponentialRampToValueAtTime(6500, t + 0.45);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.012, t + 0.05);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.5);
+		};
+		// An instant camera's motor pushing out a print, with the film winding on.
+		const printOut = () => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const o = a.createOscillator();
+			o.type = 'sawtooth';
+			o.frequency.setValueAtTime(95, t);
+			o.frequency.linearRampToValueAtTime(120, t + 0.4);
+			const lp = a.createBiquadFilter();
+			lp.type = 'lowpass';
+			lp.frequency.value = 700;
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.07, t + 0.04);
+			g.gain.setValueAtTime(0.07, t + 0.36);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+			o.connect(lp).connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.5);
+			// The ratchet of the film winding: quick soft clicks.
+			for (let k = 0; k < 6; k++) {
+				const n = noise(a, 0.012, (x) => 1 - x);
+				const bp = a.createBiquadFilter();
+				bp.type = 'bandpass';
+				bp.frequency.value = 3200;
+				const ng = a.createGain();
+				ng.gain.value = 0.12;
+				n.connect(bp).connect(ng).connect(master);
+				n.start(t + 0.05 + k * 0.06);
+			}
+		};
+		// A typewriter-ish key: a tiny click of filtered noise with a hint of tone; the space bar is deeper.
+		const keyClick = (space: boolean) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const n = noise(a, 0.035, (x) => (1 - x) ** 3);
+			const bp = a.createBiquadFilter();
+			bp.type = 'bandpass';
+			bp.frequency.value = space ? 900 : 2600 + Math.random() * 1400;
+			bp.Q.value = 1.4;
+			const g = a.createGain();
+			g.gain.value = space ? 0.32 : 0.22;
+			n.connect(bp).connect(g).connect(master);
+			n.start(t);
+			thud(space ? 0.08 : 0.04, space ? 160 : 260 + Math.random() * 60);
+		};
+		// A chirpy "hello" syllable: a buzzy voice through a vowel-like filter, gliding up and back down.
+		const voice = (n: number) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const base = 170 + ((n * 37) % 170);
+			const o = a.createOscillator();
+			o.type = 'sawtooth';
+			o.frequency.setValueAtTime(base, t);
+			o.frequency.linearRampToValueAtTime(base * 1.55, t + 0.07);
+			o.frequency.linearRampToValueAtTime(base * 1.15, t + 0.17);
+			const f1 = a.createBiquadFilter();
+			f1.type = 'bandpass';
+			f1.Q.value = 6;
+			f1.frequency.setValueAtTime(600 + ((n * 131) % 700), t);
+			f1.frequency.linearRampToValueAtTime(900 + ((n * 97) % 900), t + 0.15);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+			o.connect(f1).connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.2);
+		};
+		// A coin landing: bright, slightly clashing metal partials ringing out.
+		const clink = (n: number) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const base = 2100 + ((n * 83) % 700);
+			[1, 2.76, 5.4].forEach((m, k) => {
+				const o = a.createOscillator();
+				o.frequency.value = base * m * (k ? 0.5 : 1);
+				const g = a.createGain();
+				g.gain.setValueAtTime(0.045 / (k + 1), t);
+				g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35 - k * 0.08);
+				o.connect(g).connect(master!);
+				o.start(t);
+				o.stop(t + 0.4);
+			});
+		};
+		// A playing card flicked down onto a table.
+		const cardFlick = () => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const n = noise(a, 0.1, (x) => Math.sin(Math.PI * x));
+			const bp = a.createBiquadFilter();
+			bp.type = 'bandpass';
+			bp.frequency.value = 1900;
+			bp.Q.value = 0.9;
+			const g = a.createGain();
+			g.gain.value = 0.3;
+			n.connect(bp).connect(g).connect(master);
+			n.start(a.currentTime);
+			thud(0.07, 420, 0.09);
+		};
+		// A whirr of air, like something spinning up and settling.
+		const whirr = (length = 1.4) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const n = noise(a, length);
+			const bp = a.createBiquadFilter();
+			bp.type = 'bandpass';
+			bp.Q.value = 3;
+			bp.frequency.setValueAtTime(200, t);
+			bp.frequency.exponentialRampToValueAtTime(2600, t + length * 0.35);
+			bp.frequency.exponentialRampToValueAtTime(300, t + length);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.3, t + length * 0.3);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			n.connect(bp).connect(g).connect(master);
+			n.start(t);
+		};
+		// A rising sweep, for a bar filling up.
+		const sweepUp = (length = 1.8) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const o = a.createOscillator();
+			o.type = 'triangle';
+			o.frequency.setValueAtTime(220, t);
+			o.frequency.exponentialRampToValueAtTime(1320, t + length);
+			const lfo = a.createOscillator();
+			lfo.frequency.value = 9;
+			const depth = a.createGain();
+			depth.gain.value = 18;
+			lfo.connect(depth).connect(o.frequency);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.045, t + 0.2);
+			g.gain.setValueAtTime(0.045, t + length - 0.15);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			o.connect(g).connect(master);
+			[o, lfo].forEach((x) => { x.start(t); x.stop(t + length); });
+		};
+		// A firework: a whistle going up, a bang, and crackle.
+		const fireworkSound = () => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const o = a.createOscillator();
+			o.frequency.setValueAtTime(500 + Math.random() * 200, t);
+			o.frequency.exponentialRampToValueAtTime(1700 + Math.random() * 400, t + 0.5);
+			const g = a.createGain();
+			g.gain.setValueAtTime(0.0001, t);
+			g.gain.exponentialRampToValueAtTime(0.03, t + 0.1);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.55);
+			boom(0.28, 0.55);
+			const c = noise(a, 0.9, () => (Math.random() < 0.012 ? 1 : 0));
+			const hp = a.createBiquadFilter();
+			hp.type = 'highpass';
+			hp.frequency.value = 3000;
+			const cg = a.createGain();
+			cg.gain.setValueAtTime(0.5, t + 0.6);
+			cg.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+			c.connect(hp).connect(cg).connect(master);
+			c.start(t + 0.6);
+		};
+		// A plane flying over to a place you pick: the jet rushes in from one side and away to the other,
+		// its pitch dropping as it passes, and a chime as the globe arrives.
+		const flyBy = (arrive = true, length = 1.6, loud = 1, dir = 1) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const buffer = a.createBuffer(1, Math.floor(a.sampleRate * length), a.sampleRate);
+			const data = buffer.getChannelData(0);
+			let last = 0;
+			for (let i = 0; i < data.length; i++) { last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03; data[i] = last * 3; }
+			const rush = a.createBufferSource();
+			rush.buffer = buffer;
+			const band = a.createBiquadFilter();
+			band.type = 'bandpass';
+			band.Q.value = 0.8;
+			band.frequency.setValueAtTime(500, t);
+			band.frequency.exponentialRampToValueAtTime(1600, t + length * 0.45);
+			band.frequency.exponentialRampToValueAtTime(350, t + length);
+			const gain = a.createGain();
+			gain.gain.setValueAtTime(0.0001, t);
+			gain.gain.exponentialRampToValueAtTime(0.3 * loud, t + length * 0.45);
+			gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			// The engine note falling as it goes by.
+			const whine = a.createOscillator();
+			whine.type = 'sawtooth';
+			whine.frequency.setValueAtTime(1150, t);
+			whine.frequency.exponentialRampToValueAtTime(1050, t + length * 0.4);
+			whine.frequency.exponentialRampToValueAtTime(700, t + length);
+			const whineFilter = a.createBiquadFilter();
+			whineFilter.type = 'bandpass';
+			whineFilter.frequency.value = 1000;
+			whineFilter.Q.value = 4;
+			const whineGain = a.createGain();
+			whineGain.gain.setValueAtTime(0.0001, t);
+			whineGain.gain.exponentialRampToValueAtTime(0.02 * loud, t + length * 0.45);
+			whineGain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			const out = a.createGain();
+			if (a.createStereoPanner) {
+				const pan = a.createStereoPanner();
+				pan.pan.setValueAtTime(-0.8 * dir, t);
+				pan.pan.linearRampToValueAtTime(0.8 * dir, t + length);
+				out.connect(pan).connect(master);
+			} else out.connect(master);
+			rush.connect(band).connect(gain).connect(out);
+			whine.connect(whineFilter).connect(whineGain).connect(out);
+			rush.start(t);
+			whine.start(t);
+			rush.stop(t + length);
+			whine.stop(t + length);
+			if (!arrive) return;
+			bell(880, 0.1, 1.05);
+			bell(1318.5, 0.07, 1.14);
+		};
+		// Interface sounds for the story page: a quiet tick when the pointer moves onto a button or link,
+		// and a fuller click when one is pressed. They only start once the story's first tap has let the
+		// browser play sound, and follow the mute button.
+		const uiBlip = (freq: number, level: number, length: number, type: OscillatorType = 'sine') => {
+			// Sound can only start after the visitor has tapped or clicked the page; until then, stay quiet.
+			if (!ac && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) audio();
+			if (!ac || !master || muted || ac.state === 'closed') return;
+			const t = ac.currentTime;
+			const o = ac.createOscillator();
+			const g = ac.createGain();
+			o.type = type;
+			o.frequency.setValueAtTime(freq, t);
+			o.frequency.exponentialRampToValueAtTime(freq * 0.7, t + length);
+			g.gain.setValueAtTime(level, t);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + length + 0.02);
+		};
+		if (map.dataset.mode === 'story') {
+			const control = (e: Event) => (e.target as Element).closest<HTMLElement>('button, a[href], [role="button"]');
+			let hovered: Element | null = null;
+			map.addEventListener('pointerover', (e) => {
+				if ((e as PointerEvent).pointerType !== 'mouse') return; // no hover on touch screens
+				const c = control(e);
+				if (c && c !== hovered && !c.closest('.pins')) uiBlip(1500, 0.025, 0.04);
+				hovered = c;
+			});
+			map.addEventListener('click', (e) => {
+				const c = control(e);
+				if (!c || c.closest('.pins')) return;
+				audio(); // a click is a tap, so sound may start here (the start button's own click included)
+				uiBlip(620, 0.07, 0.09, 'triangle');
+				uiBlip(1240, 0.03, 0.05);
+			}, true);
+		}
 		// A soft tick for a number counting up, rising a little in pitch as it nears the total.
 		const tick = (progress: number) => {
 			const a = audio();
@@ -1106,7 +1224,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 		};
 
 		// Numbers on a story slide count up from zero.
-		const countUp = (root: Element) => {
+		const countUp = (root: Element, onLand?: (el: HTMLElement) => void) => {
 			root.querySelectorAll<HTMLElement>('[data-count]').forEach((el, index) => {
 				const audible = index === 0 && experience; // one counter per slide makes the sound
 				const end = Number(el.dataset.count);
@@ -1115,16 +1233,18 @@ const graticule = draw(geoGraticule10()) ?? '';
 				const show = (n: number) => n.toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
 				if (reduceMotion) { el.textContent = show(end); return; }
 				el.textContent = show(0);
-				const t0 = performance.now() + 300;
+				const t0 = performance.now() + 300 + Number(el.dataset.delay ?? 0);
 				let shown = '';
 				let lastTick = 0;
 				const step = (now: number) => {
+					// Stop if the story has moved on from this slide, so its sounds and effects don't spill over.
+					if (root.classList.contains('slide') && !root.classList.contains('is-on')) { el.textContent = show(end); return; }
 					const t = Math.max(0, Math.min(1, (now - t0) / 1500));
 					const f = 10 ** decimals;
 					const text = show(Math.round(end * (1 - (1 - t) ** 3) * f) / f);
 					// Ticks follow the digits, so they slow down as the number settles.
 					if (audible && text !== shown && t > 0 && t < 1 && now - lastTick > 45) { tick(t); lastTick = now; }
-					if (audible && t >= 1) bell(1046.5, 0.08); // lands on the total
+					if (audible && t >= 1) { bell(1046.5, 0.08); onLand?.(el); } // lands on the total
 					shown = text;
 					el.textContent = text;
 					if (t < 1) requestAnimationFrame(step);
@@ -1167,135 +1287,512 @@ const graticule = draw(geoGraticule10()) ?? '';
 		};
 		fsButton.addEventListener('click', () => (map.classList.contains('is-full') ? leaveFull() : enterFull()));
 
-		// The full-screen experience: the globe fills the screen and spins slowly behind an opening
-		// screen; "Start exploring" clears it away and flies to Europe, where most of the places are.
-		const intro = map.querySelector<HTMLElement>('[data-intro]')!;
-		const slides = [...intro.querySelectorAll<HTMLElement>('[data-slide]')];
-		const bars = [...intro.querySelectorAll<HTMLElement>('.story-bar')];
-		const storyStatus = intro.querySelector<HTMLElement>('[data-story-status]')!;
-		const pauseButton = intro.querySelector<HTMLButtonElement>('[data-story-pause]')!;
-		const SLIDE_MS = [4500, 5000, 6500, 6500, 6500, 6000, 6500, 6500, 0];
-		let slideAt = 0;
-		const setPaused = (on: boolean) => {
-			intro.classList.toggle('paused', on);
-			pauseButton.setAttribute('aria-label', on ? 'Play the story' : 'Pause the story');
-		};
-		const goSlide = (i: number) => {
-			if (i < 0 || i >= slides.length) return;
-			const forward = i > slideAt;
-			slideAt = i;
-			slides.forEach((sl, k) => {
-				sl.classList.remove('is-on');
-				sl.setAttribute('aria-hidden', String(k !== i));
-			});
-			void slides[i].offsetWidth; // restart its animations
-			slides[i].classList.add('is-on');
-			bars.forEach((b, k) => {
-				b.classList.remove('now');
-				b.classList.toggle('done', k < i);
-				b.style.setProperty('--dur', `${SLIDE_MS[k] || 1}ms`);
-			});
-			void bars[i].offsetWidth;
-			if (SLIDE_MS[i]) bars[i].classList.add('now');
-			else bars[i].classList.add('done');
-			countUp(slides[i]);
-			storyStatus.textContent = `${i + 1} of ${slides.length}: ${slides[i].innerText.replace(/\s+/g, ' ').trim()}`;
-			// A note for each slide, rising through the scale, and a rush of air moving on.
-			if (i > 0) {
-				bell(PENTATONIC[(i - 1) % PENTATONIC.length], 0.09);
-				if (forward) whoosh(0.6);
-			}
-			if (i === slides.length - 1) {
-				bell(PENTATONIC[2], 0.07, 0.15);
-				bell(PENTATONIC[4], 0.07, 0.3);
-				slides[i].querySelector<HTMLButtonElement>('[data-intro-start]')!.focus({ preventScroll: true });
-			}
-		};
-		// The bar filling up moves the story on, so pausing the bar pauses the story.
-		bars.forEach((b, k) => b.addEventListener('animationend', () => { if (k === slideAt && !intro.hidden) goSlide(k + 1); }));
-		// Tap the right of the screen to go on, the left to go back; hold anywhere to pause.
-		let downAt = 0;
-		intro.addEventListener('pointerdown', (e) => {
-			if ((e.target as Element).closest('button, a')) return;
-			downAt = performance.now();
-			setPaused(true);
-		});
-		const release = () => { if (downAt) setPaused(false); };
-		intro.addEventListener('pointerup', release);
-		intro.addEventListener('pointercancel', () => { release(); downAt = 0; });
-		intro.addEventListener('click', (e) => {
-			if ((e.target as Element).closest('button, a')) return;
-			const held = downAt > 0 && performance.now() - downAt > 350;
-			downAt = 0;
-			if (held) return;
-			const box = intro.getBoundingClientRect();
-			goSlide(slideAt + (e.clientX - box.left < box.width / 3 ? -1 : 1));
-		});
-		intro.addEventListener('keydown', (e) => {
-			if (e.key === 'ArrowRight' || (e.key === ' ' && !(e.target as Element).closest('button'))) { e.preventDefault(); goSlide(slideAt + 1); }
-			else if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(slideAt - 1); }
-		});
-		pauseButton.addEventListener('click', () => { downAt = 0; setPaused(!intro.classList.contains('paused')); });
-		intro.querySelector('[data-story-replay]')!.addEventListener('click', () => { setPaused(false); goSlide(0); intro.focus({ preventScroll: true }); });
-		const experienceRow = map.parentElement!.querySelector<HTMLElement>('[data-experience-row]')!;
-		let spinning = 0;
-		const spin = () => {
-			centre = [centre[0] + 0.12, centre[1]];
-			render();
-			spinning = requestAnimationFrame(spin);
-		};
-		const stopSpin = () => { cancelAnimationFrame(spinning); spinning = 0; };
-		const hideIntro = (fly: boolean) => {
-			if (intro.hidden) return;
-			stopSpin();
-			bars.forEach((b) => b.classList.remove('now'));
-			intro.classList.add('leaving');
-			setTimeout(() => { intro.hidden = true; intro.classList.remove('leaving'); }, reduceMotion ? 0 : 500);
-			if (fly) {
-				setView('europe');
-				flyTo(views.europe);
-				whoosh();
-				if (pad && ac) pad.gain.gain.setTargetAtTime(PAD_LEVEL * 0.55, ac.currentTime, 1.5); // quieter while exploring
-				launchArcs();
-				svg.focus({ preventScroll: true });
-			}
-		};
+		// The story (on /travel/story.html only): the map fills the window, and the globe spins slowly
+		// behind a tap-to-start screen and then the story's slides; "Start exploring" clears them away and
+		// flies to Europe, where most of the places are.
+		const storyMode = map.dataset.mode === 'story';
 		let experience = false;
-		const endExperience = () => {
-			if (!experience) return;
-			experience = false;
-			map.classList.remove('experience');
-			starCanvas.hidden = true;
-			cancelAnimationFrame(starLoop);
-			soundButton.hidden = true;
-			clearArcs();
-			stopPad();
-		};
-		experienceRow.querySelector('[data-experience]')!.addEventListener('click', () => {
-			closeCard();
-			enterFull();
-			experience = true;
-			map.classList.add('experience');
-			starCanvas.hidden = false;
-			soundButton.hidden = false;
-			cancelAnimationFrame(starLoop);
-			starLoop = requestAnimationFrame(twinkle);
-			startPad();
-			whoosh(1.6);
-			// The photo mosaic's 158 thumbnails load now, while the first slides play.
-			intro.querySelectorAll<HTMLImageElement>('.mosaic img[data-src]').forEach((img) => { img.src = img.dataset.src!; img.removeAttribute('data-src'); });
-			intro.hidden = false;
-			setPaused(false);
-			slideAt = 0;
-			goSlide(0);
+		let hideIntro = (_fly: boolean) => {};
+		let endExperience = () => {};
+		if (storyMode) {
+			// The full-screen experience: the globe fills the screen and spins slowly behind an opening
+			// screen; "Start exploring" clears it away and flies to Europe, where most of the places are.
+			const intro = map.querySelector<HTMLElement>('[data-intro]')!;
+			const slides = [...intro.querySelectorAll<HTMLElement>('[data-slide]')];
+			const bars = [...intro.querySelectorAll<HTMLElement>('.story-bar')];
+			const storyStatus = intro.querySelector<HTMLElement>('[data-story-status]')!;
+			const pauseButton = intro.querySelector<HTMLButtonElement>('[data-story-pause]')!;
+			const stepButtons = [...intro.querySelectorAll<HTMLButtonElement>('[data-story-step]')];
+			// The time left on each slide, to a tenth of a second, read from its progress bar so it pauses too.
+			// The first slide says it in its own line ("…or wait 8.4 seconds"); the others share one at the bottom.
+			const nextLine = intro.querySelector<HTMLElement>('[data-story-next]')!;
+			let countdownLoop = 0;
+			const runCountdown = (i: number) => {
+				cancelAnimationFrame(countdownLoop);
+				const own = slides[i].querySelector<HTMLElement>('[data-countdown-line]');
+				// No moving bar for reduced motion, or on the last slide: the story waits for a tap.
+				const timed = SLIDE_MS[i] > 0 && !reduceMotion;
+				nextLine.hidden = !timed || !!own;
+				if (own) own.hidden = !timed;
+				if (!timed) return;
+				const number = (own ?? nextLine).querySelector<HTMLElement>('[data-countdown]')!;
+				const fill = bars[i].querySelector('i')!;
+				number.textContent = (SLIDE_MS[i] / 1000).toFixed(1);
+				const tickDown = () => {
+					if (slideAt !== i || intro.hidden) return;
+					const anim = fill.getAnimations()[0];
+					if (anim) number.textContent = (Math.max(0, SLIDE_MS[i] - Number(anim.currentTime ?? 0)) / 1000).toFixed(1);
+					countdownLoop = requestAnimationFrame(tickDown);
+				};
+				countdownLoop = requestAnimationFrame(tickDown);
+			};
+			const SLIDE_MS = slides.map((sl) => Number(sl.dataset.ms ?? 6500)); // 0: the last slide waits for a tap
+			let slideAt = 0;
+			const setPaused = (on: boolean) => {
+				intro.classList.toggle('paused', on);
+				pauseButton.setAttribute('aria-label', on ? 'Play the story' : 'Pause the story');
+			};
+			let clearFx = () => {}; // set up with the effects below
+			const goSlide = (i: number) => {
+				if (i < 0 || i >= slides.length) return;
+				const forward = i > slideAt;
+				slideAt = i;
+				intro.querySelectorAll('.huge.landed').forEach((h) => h.classList.remove('landed'));
+				clearFx();
+				// Facts: deal three at random, new ones each time the slide comes round.
+				const deck = slides[i].querySelector<HTMLElement>('[data-facts]');
+				if (deck) {
+					const pool = JSON.parse(deck.dataset.facts!) as { place: string; text: string }[];
+					for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+					deck.querySelectorAll('.fact-card').forEach((card, k) => {
+						card.querySelector('.fact-place')!.textContent = pool[k].place;
+						card.querySelector('.fact-text')!.textContent = pool[k].text;
+					});
+				}
+				slides.forEach((sl, k) => {
+					sl.classList.remove('is-on');
+					sl.setAttribute('aria-hidden', String(k !== i));
+				});
+				void slides[i].offsetWidth; // restart its animations
+				slides[i].classList.add('is-on');
+				bars.forEach((b, k) => {
+					b.classList.remove('now');
+					b.classList.toggle('done', k < i);
+					b.style.setProperty('--dur', `${SLIDE_MS[k] || 1}ms`);
+				});
+				void bars[i].offsetWidth;
+				if (SLIDE_MS[i]) bars[i].classList.add('now');
+				else bars[i].classList.add('done');
+				stepButtons.forEach((b) => (b.disabled = Number(b.dataset.storyStep) < 0 ? i === 0 : i === slides.length - 1));
+			runCountdown(i);
+			countUp(slides[i], i >= 3 ? landNumber : undefined);
+				const spoken = slides[i].cloneNode(true) as HTMLElement;
+				spoken.querySelectorAll('[aria-hidden="true"], [data-countdown-line]').forEach((el) => el.remove());
+				storyStatus.textContent = `${i + 1} of ${slides.length}: ${(spoken.textContent ?? '').replace(/\s+/g, ' ').trim()}`;
+				// A note for each slide, rising through the scale, and a rush of air moving on.
+				if (i > 0) {
+					bell(PENTATONIC[(i - 1) % PENTATONIC.length], 0.09);
+					if (slides[i].classList.contains('s-travel')) takeOff();
+					else if (forward) whoosh(0.6);
+				}
+				if (i === slides.length - 1) {
+					bell(PENTATONIC[2], 0.07, 0.15);
+					bell(PENTATONIC[4], 0.07, 0.3);
+					slides[i].querySelector<HTMLButtonElement>('[data-intro-start]')!.focus({ preventScroll: true });
+				}
+			};
+			// "I like to travel" sounds, driven by its own animations so they pause and stop with them:
+			// a rising note as each letter lands, the plane zooming through, and a sparkling burst.
+			const LETTER_STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
+			let letterNote = 0;
+			intro.addEventListener('animationstart', (e) => {
+				const el = e.target as HTMLElement;
+				if (el.dataset.sfx === 'plane' && e.animationName.includes('plane-x')) { letterNote = 0; flyBy(false, 1.9, 0.75); }
+				// The take-off slide: the cabin chime at dawn, birds, the wheels tucking up, a distant jet,
+				// and passport stamps thumping down one after another.
+				if (el.dataset.sfx === 'dawn' && e.animationName.includes('sun-rise')) { bell(784, 0.1); bell(659.25, 0.1, 0.55); }
+				if (el.dataset.sfx === 'birds' && e.animationName.includes('birds-go')) [0, 0.16, 0.5, 0.66, 1.4].forEach((d, k) => chirp(d, 2400 + k * 180));
+				if (el.matches('.gear circle:first-child') && e.animationName.includes('gear-up')) thud(0.18, 110);
+				if (el.dataset.sfx === 'jet2' && e.animationName.includes('jet2')) flyBy(false, 3.6, 0.22, -1);
+				if (el.dataset.sfx === 'stamp' && e.animationName.includes('stamp-slam')) {
+					const n = Number(el.dataset.n);
+					thud(0.32, 170 - n * 8, 0.2);
+					bell(PENTATONIC[n % PENTATONIC.length] * 2, 0.04, 0.22);
+				}
+				if (el.dataset.sfx === 'burst' && e.animationName.includes('spark')) {
+					whoosh(0.5);
+					[1046.5, 1318.5, 1568, 2093, 2637, 3136].forEach((f, k) => bell(f, 0.06, k * 0.045));
+					bell(523.25, 0.1, 0.02);
+				}
+			});
+			intro.addEventListener('animationend', (e) => {
+				const el = e.target as HTMLElement;
+				if (!el.classList.contains('ch') || !e.animationName.includes('letter-in')) return;
+				bell(523.25 * 2 ** (LETTER_STEPS[letterNote++ % LETTER_STEPS.length] / 12), 0.035);
+			});
+			// ===== Effects for slides 4 onwards: confetti, sparks, shockwaves and fireworks on a canvas. =====
+			type Bit = { x: number; y: number; vx: number; vy: number; g: number; drag: number; life: number; max: number; size: number; color: string; kind: 'bit' | 'dot' | 'star' | 'ring'; rot: number; vr: number };
+			const fx = document.createElement('canvas');
+			fx.setAttribute('aria-hidden', 'true');
+			Object.assign(fx.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none', zIndex: '9' });
+			intro.append(fx);
+			const fxc = fx.getContext('2d')!;
+			let bits: Bit[] = [];
+			let fxLoop = 0;
+			let fxSized = false; // a new canvas is 300 by 150, so size it to the screen before first use
+			const fxSize = () => {
+				fxSized = true;
+				const r = intro.getBoundingClientRect();
+				const d = Math.min(2, devicePixelRatio || 1);
+				fx.width = Math.round(r.width * d);
+				fx.height = Math.round(r.height * d);
+				fxc.setTransform(d, 0, 0, d, 0, 0);
+			};
+			addEventListener('resize', () => { if (fxSized) fxSize(); });
+			const fxFrame = () => {
+				const still = intro.classList.contains('paused');
+				fxc.clearRect(0, 0, fx.width, fx.height);
+				bits = bits.filter((b) => b.life < b.max);
+				for (const b of bits) {
+					if (!still) { b.vx *= b.drag; b.vy = b.vy * b.drag + b.g; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life++; }
+					const fade = 1 - b.life / b.max;
+					fxc.globalAlpha = Math.max(0, Math.min(1, fade * 1.6));
+					fxc.fillStyle = fxc.strokeStyle = b.color;
+					if (b.kind === 'ring') {
+						fxc.lineWidth = 4 * fade;
+						fxc.beginPath(); fxc.arc(b.x, b.y, b.size * b.life, 0, Math.PI * 2); fxc.stroke();
+					} else if (b.kind === 'dot') {
+						fxc.beginPath(); fxc.arc(b.x, b.y, b.size * (0.4 + fade * 0.6), 0, Math.PI * 2); fxc.fill();
+					} else if (b.kind === 'star') {
+						const r = b.size * (0.5 + fade * 0.5);
+						fxc.save(); fxc.translate(b.x, b.y); fxc.rotate(b.rot);
+						fxc.beginPath();
+						for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.3 : r; fxc.lineTo(Math.cos((k * Math.PI) / 4) * rr, Math.sin((k * Math.PI) / 4) * rr); }
+						fxc.fill(); fxc.restore();
+					} else {
+						fxc.save(); fxc.translate(b.x, b.y); fxc.rotate(b.rot);
+						fxc.fillRect(-b.size / 2, -b.size / 4, b.size * Math.abs(Math.cos(b.rot * 1.7)) + 1, b.size / 2);
+						fxc.restore();
+					}
+				}
+				fxc.globalAlpha = 1;
+				fxLoop = bits.length ? requestAnimationFrame(fxFrame) : 0;
+			};
+			const spawn = (more: Bit[]) => {
+				if (reduceMotion || intro.hidden) return;
+				if (!fxSized) fxSize();
+				bits.push(...more);
+				if (bits.length > 900) bits = bits.slice(-900);
+				if (!fxLoop) fxLoop = requestAnimationFrame(fxFrame);
+			};
+			clearFx = () => { bits = []; trailing = false; fxc.clearRect(0, 0, fx.width, fx.height); };
+			const CONFETTI = ['#ffd27a', '#ffffff', '#7fd0ff', '#ff9ec4', '#c6f29f', '#b98bff'];
+			const midOf = (el: Element) => {
+				const r = el.getBoundingClientRect();
+				const b = intro.getBoundingClientRect();
+				return [r.left - b.left + r.width / 2, r.top - b.top + r.height / 2] as const;
+			};
+			const burst = (x: number, y: number, o: Partial<{ n: number; colors: string[]; speed: number; g: number; kind: Bit['kind']; max: number; size: number }> = {}) => {
+				const { n = 50, colors = CONFETTI, speed = 7, g = 0.18, kind = 'bit', max = 70, size = 8 } = o;
+				spawn(Array.from({ length: n }, (_, k) => {
+					const ang = Math.random() * Math.PI * 2;
+					const v = speed * (0.3 + Math.random() * 0.8);
+					return { x, y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - speed * 0.3, g, drag: 0.965, life: 0, max: max * (0.7 + Math.random() * 0.5), size: size * (0.6 + Math.random() * 0.8), color: colors[k % colors.length], kind, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 };
+				}));
+			};
+			const ring = (x: number, y: number, color = '#ffffff', max = 36, grow = 7) =>
+				spawn([{ x, y, vx: 0, vy: 0, g: 0, drag: 1, life: 0, max, size: grow, color, kind: 'ring', rot: 0, vr: 0 }]);
+			const quake = (slide: HTMLElement) => {
+				slide.classList.remove('quake');
+				void slide.offsetWidth;
+				slide.classList.add('quake');
+			};
+			intro.addEventListener('animationend', (e) => { if (e.animationName.includes('quake')) (e.target as HTMLElement).classList.remove('quake'); });
+			// The big number landing on its total: a punch, a boom, a shockwave and a shower of confetti.
+			const landNumber = (el: HTMLElement) => {
+				const huge = el.closest<HTMLElement>('.huge') ?? el;
+				huge.classList.add('landed');
+				boom(0.5);
+				quake(slides[slideAt]);
+				const [x, y] = midOf(huge);
+				ring(x, y, '#ffffff', 40, 9);
+				ring(x, y, '#ffd27a', 50, 6);
+				burst(x, y, { n: 110, speed: 12, max: 90 });
+				burst(x, y, { n: 30, kind: 'star', speed: 6, g: 0.02, max: 60, size: 10, colors: ['#ffffff', '#ffd27a'] });
+			};
+			// Sparks streaming from the jet as it flies the longest journey.
+			let trailing = false;
+			const jetTrail = (jet: Element) => {
+				trailing = true;
+				const at = slideAt;
+				const step = () => {
+					if (!trailing || slideAt !== at || intro.hidden) return;
+					if (!intro.classList.contains('paused')) {
+						const [x, y] = midOf(jet);
+						spawn(Array.from({ length: 3 }, (_, k) => ({ x, y, vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.5) * 1.6, g: 0.03, drag: 0.96, life: 0, max: 40 + Math.random() * 25, size: 4 + Math.random() * 5, color: ['#ffd27a', '#ffffff', '#7fd0ff'][k], kind: 'star' as const, rot: Math.random() * 6, vr: 0.2 })));
+					}
+					requestAnimationFrame(step);
+				};
+				requestAnimationFrame(step);
+			};
+			const fireworkAt = () => {
+				const b = intro.getBoundingClientRect();
+				const x = b.width * (0.15 + Math.random() * 0.7);
+				const y = b.height * (0.12 + Math.random() * 0.3);
+				const hue = Math.floor(Math.random() * 360);
+				const colors = [`hsl(${hue} 100% 70%)`, `hsl(${(hue + 40) % 360} 100% 75%)`, '#ffffff'];
+				fireworkSound();
+				setTimeout(() => {
+					if (slideAt !== slides.length - 1 || intro.hidden) return;
+					burst(x, y, { n: 90, colors, speed: 7, g: 0.07, kind: 'dot', max: 85, size: 3.2 });
+					burst(x, y, { n: 18, colors: ['#ffffff'], speed: 4, g: 0.04, kind: 'star', max: 60, size: 7 });
+					ring(x, y, colors[0], 30, 6);
+				}, 550);
+			};
+			const slideFx = (e: AnimationEvent, phase: 'start' | 'end' | 'repeat') => {
+				const el = e.target as HTMLElement;
+				const sfx = el.dataset?.sfx;
+				if (!sfx || intro.hidden) return;
+				const name = e.animationName;
+				const n = Number(el.dataset.n ?? 0);
+				if (sfx === 'tile' && name.includes('light') && phase === 'start') {
+					powerUp(n);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 40, colors: ['#c6f29f', '#ffffff', '#7fd0ff', '#ffd27a'], speed: 7, max: 60 });
+					ring(x, y, '#c6f29f', 26, 6);
+				}
+				if (sfx === 'nope' && name.includes('nope-shake') && phase === 'start') thud(0.14, 230);
+				if (sfx === 'coin' && name.includes('tile-on') && phase === 'start') {
+					coin(n);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 5, kind: 'star', colors: ['#fff6d8', '#ffd27a'], speed: 3, g: 0.05, max: 30, size: 7 });
+				}
+				if (sfx === 'slam' && name.includes('badge-slam') && phase === 'end') {
+					boom(0.45);
+					quake(slides[slideAt]);
+					const [x, y] = midOf(el);
+					ring(x, y, '#ffd27a', 40, 8);
+					burst(x, y, { n: 80, colors: ['#ffd27a', '#ffffff', '#ff7b47', '#fff0a8'], speed: 10, max: 80 });
+				}
+				if (sfx === 'shutter' && name.includes('flash') && phase === 'start') { shutter(); flashCharge(0.12); }
+				if (sfx === 'burst' && name.includes('flash-mini') && (phase === 'start' || phase === 'repeat')) shutter();
+				if (sfx === 'eject' && name.includes('eject') && phase === 'start') {
+					printOut();
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 10, kind: 'star', speed: 3, g: 0.02, max: 35, size: 7, colors: ['#ffffff', '#ffe9a3'] });
+				}
+				if (sfx === 'jet' && name.includes('fly')) {
+					if (phase === 'start') { jetTrail(el); flyBy(false, 2.1, 0.5); } else trailing = false;
+				}
+				if (sfx === 'arrive' && name.includes('pulse') && phase === 'start') {
+					bell(784, 0.1); bell(659.25, 0.1, 0.5);
+					boom(0.3);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 70, speed: 8, g: 0.1, kind: 'dot', max: 70, size: 3.5, colors: ['#c6f29f', '#ffffff', '#ffd27a'] });
+					ring(x, y, '#c6f29f', 34, 5);
+				}
+				if (sfx === 'sweep' && name.includes('orbit-fill')) {
+					if (phase === 'start') sweepUp(1.8);
+					else {
+						bell(1318.5, 0.08); bell(1760, 0.06, 0.08);
+						const r = el.getBoundingClientRect();
+						const b = intro.getBoundingClientRect();
+						burst(r.right - b.left, r.top - b.top + r.height / 2, { n: 50, kind: 'star', speed: 6, g: 0.06, max: 55, size: 8, colors: ['#ffffff', '#4fd1ff', '#ffd27a'] });
+					}
+				}
+				if (sfx === 'whirr' && name.includes('spin-in') && phase === 'start') whirr(1.5);
+				// The fact slides.
+				if (sfx === 'hello' && name.includes('bubble-pop') && phase === 'start') {
+					voice(n);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 8, kind: 'dot', speed: 3, g: 0.04, max: 30, size: 3, colors: [getComputedStyle(el).backgroundColor, '#ffffff'] });
+				}
+				if (sfx === 'clink' && name.includes('coin-in') && phase === 'end') {
+					clink(n);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 6, kind: 'star', speed: 3, g: 0.05, max: 28, size: 6, colors: ['#fff3b0', '#ffffff'] });
+				}
+				if (sfx === 'draw' && name.includes('shape-draw')) {
+					if (phase === 'start') sweepUp(1.6);
+					else { bell(1046.5, 0.08); const [x, y] = midOf(el); ring(x, y, '#ffd27a', 30, 6); }
+				}
+				if (sfx === 'tiny' && name.includes('magnify') && phase === 'end') {
+					bell(2637, 0.07); bell(3136, 0.05, 0.1); chirp(0.2, 3200);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 14, kind: 'star', speed: 3, g: 0.01, max: 40, size: 6, colors: ['#ffd27a', '#ffffff'] });
+				}
+				if (sfx === 'hemi' && name.includes('hemi-on') && phase === 'start') {
+					powerUp(n + 1);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 30, speed: 6, max: 50, colors: [getComputedStyle(el).fill, '#ffffff'] });
+				}
+				if (sfx === 'rocket' && name.includes('rocket-go')) {
+					if (phase === 'start') takeOff();
+					else {
+						boom(0.35); bell(1046.5, 0.08); bell(1568, 0.06, 0.12);
+						const [x, y] = midOf(el);
+						burst(x, y, { n: 60, speed: 7, g: 0.04, kind: 'star', max: 60, size: 8, colors: ['#ffffff', '#ffd27a', '#ffb36b'] });
+						ring(x, y, '#ffffff', 30, 6);
+					}
+				}
+				if (sfx === 'deal' && name === 'deal' && phase === 'start') cardFlick();
+				if (sfx === 'key' && name === 'type-key' && phase === 'start') keyClick(n < 0);
+				// The last slide: the like pops, the share buttons bounce in.
+				if (sfx === 'like' && name.includes('like-pop') && phase === 'start') {
+					bell(784, 0.08); bell(1175, 0.07, 0.08); bell(1568, 0.06, 0.16);
+					const [x, y] = midOf(el);
+					setTimeout(() => { burst(x, y, { n: 40, speed: 6, kind: 'star', max: 55, size: 8, colors: ['#3f9bff', '#ffffff', '#ffd27a'] }); ring(x, y, '#3f9bff', 30, 6); }, 350);
+				}
+				if (sfx === 'like' && name.includes('like-beat') && (phase === 'start' || phase === 'repeat')) uiBlip(988, 0.035, 0.08, 'triangle');
+				if (sfx === 'sharepop' && name.includes('share-in') && phase === 'start') coin(n);
+				if (sfx === 'point' && name.includes('point-in') && phase === 'end') {
+					thud(0.3, 170 - n * 12);
+					bell(PENTATONIC[(n * 2) % PENTATONIC.length] * 2, 0.07);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 35, speed: 6, max: 55, colors: ['#3ff5d0', '#ffd27a', '#ffffff'] });
+					ring(x, y, '#ffd27a', 24, 5);
+				}
+				if (sfx === 'firework' && name === 'fw' && (phase === 'start' || phase === 'repeat')) fireworkAt();
+			};
+			intro.addEventListener('animationstart', (e) => slideFx(e, 'start'));
+			intro.addEventListener('animationend', (e) => slideFx(e, 'end'));
+			intro.addEventListener('animationiteration', (e) => slideFx(e, 'repeat'));
+			// The bar filling up moves the story on, so pausing the bar pauses the story.
+			bars.forEach((b, k) => b.addEventListener('animationend', () => { if (k === slideAt && !intro.hidden) goSlide(k + 1); }));
+			// Tap the right of the screen to go on, the left to go back; hold anywhere to pause.
+			let downAt = 0;
+			intro.addEventListener('pointerdown', (e) => {
+				if ((e.target as Element).closest('button, a')) return;
+				downAt = performance.now();
+				setPaused(true);
+			});
+			const release = () => { if (downAt) setPaused(false); };
+			intro.addEventListener('pointerup', release);
+			intro.addEventListener('pointercancel', () => { release(); downAt = 0; });
+			intro.addEventListener('click', (e) => {
+				if ((e.target as Element).closest('button, a')) return;
+				const held = downAt > 0 && performance.now() - downAt > 350;
+				downAt = 0;
+				if (held) return;
+				const box = intro.getBoundingClientRect();
+				goSlide(slideAt + (e.clientX - box.left < box.width / 3 ? -1 : 1));
+			});
+			intro.addEventListener('keydown', (e) => {
+				if (e.key === 'ArrowRight' || (e.key === ' ' && !(e.target as Element).closest('button'))) { e.preventDefault(); goSlide(slideAt + 1); }
+				else if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(slideAt - 1); }
+			});
+			stepButtons.forEach((b) => b.addEventListener('click', () => goSlide(slideAt + Number(b.dataset.storyStep))));
+			pauseButton.addEventListener('click', () => { downAt = 0; setPaused(!intro.classList.contains('paused')); });
+			// Sharing: every button gives a burst of likes and reactions before it opens its share window.
+			const shareStatus = intro.querySelector<HTMLElement>('[data-share-status]');
+			const nativeItem = intro.querySelector<HTMLElement>('[data-native-share-item]');
+			if (nativeItem && typeof navigator.share === 'function') nativeItem.hidden = false;
+			const shower = (btn: HTMLElement) => {
+				const b = btn.getBoundingClientRect();
+				const host = intro.getBoundingClientRect();
+				const faces = ['👍', '❤️', '😍', '🎉', '👏', '🌍', '✈️'];
+				for (let k = 0; k < (reduceMotion ? 0 : 14); k++) {
+					const e = document.createElement('span');
+					e.textContent = faces[k % faces.length];
+					e.setAttribute('aria-hidden', 'true');
+					e.style.cssText = `position:absolute;left:${b.left - host.left + b.width / 2}px;top:${b.top - host.top}px;font-size:${18 + Math.random() * 18}px;pointer-events:none;z-index:12;`;
+					intro.append(e);
+					const dx = (Math.random() - 0.5) * 220;
+					const dy = -120 - Math.random() * 220;
+					e.animate(
+						[
+							{ transform: 'translate(-50%, 0) scale(0.3)', opacity: 0 },
+							{ transform: `translate(calc(-50% + ${dx * 0.4}px), ${dy * 0.4}px) scale(1.2)`, opacity: 1, offset: 0.25 },
+							{ transform: `translate(calc(-50% + ${dx}px), ${dy}px) scale(0.9) rotate(${dx / 6}deg)`, opacity: 0 },
+						],
+						{ duration: 1100 + Math.random() * 700, delay: k * 35, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+					).onfinish = () => e.remove();
+				}
+				const [x, y] = midOf(btn);
+				burst(x, y, { n: 30, speed: 6, max: 45, colors: [getComputedStyle(btn).backgroundColor, '#ffffff', '#ffd27a'] });
+				ring(x, y, '#ffffff', 26, 6);
+				btn.classList.remove('shared');
+				void btn.offsetWidth;
+				btn.classList.add('shared');
+				bell(1046.5, 0.09); bell(1318.5, 0.08, 0.07); bell(1568, 0.08, 0.14); bell(2093, 0.06, 0.21);
+			};
+			const say = (text: string) => { if (shareStatus) shareStatus.textContent = text; };
+			intro.querySelectorAll<HTMLElement>('[data-share]').forEach((btn) =>
+				btn.addEventListener('click', async (e) => {
+					const kind = btn.dataset.share!;
+					shower(btn);
+					if (kind === 'copy') {
+						try {
+							await navigator.clipboard.writeText(btn.dataset.url!);
+							btn.querySelector('[data-copy-label]')!.textContent = 'Copied!';
+							say('Link copied. Paste it anywhere to share.');
+						} catch {
+							say(`Copy this link: ${btn.dataset.url}`);
+						}
+						return;
+					}
+					if (kind === 'native') {
+						try { await navigator.share({ title: document.title, text: btn.dataset.text, url: btn.dataset.url }); say('Thanks for sharing!'); } catch { /* closed without sharing */ }
+						return;
+					}
+					if (kind === 'email') { say('Opening your email…'); return; }
+					// Open the network's share box in a small window, after the burst has had a moment.
+					e.preventDefault();
+					const href = (btn as HTMLAnchorElement).href;
+					const label = btn.getAttribute('aria-label')?.replace('Share on ', '') ?? '';
+					say(`Opening ${label}… thanks for sharing!`);
+					setTimeout(() => {
+						const w = 600, h = 640;
+						const win = window.open(href, 'share', `popup,width=${w},height=${h},left=${Math.round(screenX + (outerWidth - w) / 2)},top=${Math.round(screenY + (outerHeight - h) / 2)}`);
+						if (win) win.opener = null;
+						else location.href = href;
+					}, 450);
+				}),
+			);
+			intro.querySelector('[data-story-replay]')!.addEventListener('click', () => { setPaused(false); goSlide(0); intro.focus({ preventScroll: true }); });
+			let spinning = 0;
+			const spin = () => {
+				centre = [centre[0] + 0.12, centre[1]];
+				render();
+				spinning = requestAnimationFrame(spin);
+			};
+			const stopSpin = () => { cancelAnimationFrame(spinning); spinning = 0; };
+			hideIntro = (fly: boolean) => {
+				if (intro.hidden) return;
+				stopSpin();
+				bars.forEach((b) => b.classList.remove('now'));
+				intro.classList.add('leaving');
+				setTimeout(() => { intro.hidden = true; intro.classList.remove('leaving'); }, reduceMotion ? 0 : 500);
+				if (fly) {
+					setView('europe');
+					flyTo(views.europe);
+					whoosh();
+					if (pad && ac) pad.gain.gain.setTargetAtTime(PAD_LEVEL * 0.55, ac.currentTime, 1.5); // quieter while exploring
+					launchArcs();
+					svg.focus({ preventScroll: true });
+				}
+			};
+			endExperience = () => {
+				if (!experience) return;
+				experience = false;
+				map.classList.remove('experience');
+				starCanvas.hidden = true;
+				cancelAnimationFrame(starLoop);
+				soundButton.hidden = true;
+				clearArcs();
+				stopPad();
+			};
+			const gate = map.querySelector<HTMLElement>('[data-story-gate]');
+			map.querySelector('[data-experience]')!.addEventListener('click', () => {
+				closeCard();
+				if (gate) gate.hidden = true;
+				experience = true;
+				map.classList.add('experience');
+				starCanvas.hidden = false;
+				soundButton.hidden = false;
+				cancelAnimationFrame(starLoop);
+				starLoop = requestAnimationFrame(twinkle);
+				startPad();
+				whoosh(1.6);
+				// The photo mosaic's 158 thumbnails load now, while the first slides play.
+				intro.querySelectorAll<HTMLImageElement>('.mosaic img[data-src], .polaroid img[data-src]').forEach((img) => { img.src = img.dataset.src!; img.removeAttribute('data-src'); });
+				intro.hidden = false;
+				setPaused(false);
+				slideAt = 0;
+				goSlide(0);
+				setView(null);
+				flyTo(views.world);
+				if (!reduceMotion) setTimeout(() => { if (!intro.hidden && !spinning) spin(); }, 950);
+				intro.focus({ preventScroll: true });
+			});
+			intro.querySelectorAll('[data-intro-start]').forEach((b) => b.addEventListener('click', () => hideIntro(true)));
+			setFull(true);
 			setView(null);
 			flyTo(views.world);
-			if (!reduceMotion) setTimeout(() => { if (!intro.hidden && !spinning) spin(); }, 950);
-			intro.focus({ preventScroll: true });
-		});
-		intro.querySelectorAll('[data-intro-start]').forEach((b) => b.addEventListener('click', () => hideIntro(true)));
+			if (!reduceMotion) setTimeout(() => { if (!spinning && !experience) spin(); }, 950);
+		}
 		// Leaving the browser's full screen (with Esc, say) puts the map back too.
-		document.addEventListener('fullscreenchange', () => setFull(document.fullscreenElement === map));
+		document.addEventListener('fullscreenchange', () => { if (!storyMode) setFull(document.fullscreenElement === map); });
 		addEventListener('resize', () => { if (map.classList.contains('is-full')) fit(); });
 
 				// Clicking a place (once the globe can spin) flies to it and opens a card about it, with a link
@@ -1313,7 +1810,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 			const p = info[href];
 			if (!p) return;
 			current = href;
-			if (experience) { whoosh(0.9); chime(); }
+			if (experience) flyBy();
 			const photo = part<HTMLImageElement>('photo');
 			photo.hidden = !p.thumb;
 			if (p.thumb) { photo.src = p.thumb; photo.alt = `Photo from ${p.name}`; }
@@ -1375,6 +1872,32 @@ const graticule = draw(geoGraticule10()) ?? '';
 		const panelBody = placePanel.querySelector<HTMLElement>('[data-panel-body]')!;
 		const panelTitle = placePanel.querySelector<HTMLElement>('[data-panel-title]')!;
 		const panelPage = placePanel.querySelector<HTMLAnchorElement>('[data-panel-page]')!;
+		if (storyMode) {
+			const leave = placePanel.querySelector<HTMLElement>('[data-leave]')!;
+			const leaveGo = leave.querySelector<HTMLAnchorElement>('[data-leave-go]')!;
+			const leaveStay = leave.querySelector<HTMLButtonElement>('[data-leave-stay]')!;
+			const closeLeave = () => { leave.hidden = true; panelPage.focus(); };
+			panelPage.addEventListener('click', (e) => {
+				if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // a new tab keeps the story open
+				e.preventDefault();
+				leaveGo.href = panelPage.href;
+				leaveGo.textContent = `Go to the ${panelTitle.textContent} page`;
+				leave.querySelector('[data-leave-text]')!.textContent =
+					`You'll go to the ${panelTitle.textContent} page on the main website, with the rest of Joel's travels.`;
+				leave.hidden = false;
+				leaveStay.focus();
+			});
+			leaveStay.addEventListener('click', closeLeave);
+			leave.addEventListener('click', (e) => { if (e.target === leave) closeLeave(); });
+			leave.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLeave(); }
+				if (e.key === 'Tab') { // keep focus inside the question
+					const [first, last] = [leaveGo, leaveStay].sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+					if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+					else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+				}
+			});
+		}
 		const viewer = placePanel.querySelector<HTMLElement>('[data-viewer]')!;
 		const viewerImg = viewer.querySelector<HTMLImageElement>('[data-viewer-img]')!;
 		const pages = new Map<string, Promise<DocumentFragment>>();
@@ -1510,7 +2033,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 			if (!viewer.hidden) { e.preventDefault(); closeViewer(); }
 			else if (!placePanel.hidden) { e.preventDefault(); closePanel(); }
 			else if (!card.hidden) { e.preventDefault(); closeCard(); }
-			else if (map.classList.contains('is-full') && !document.fullscreenElement) { e.preventDefault(); setFull(false); }
+			else if (!storyMode && map.classList.contains('is-full') && !document.fullscreenElement) { e.preventDefault(); setFull(false); }
 		});
 
 		// The globe the build drew works as it is; the outlines to spin it arrive separately.
@@ -1523,7 +2046,6 @@ const graticule = draw(geoGraticule10()) ?? '';
 				svg.classList.add('ready');
 				render(); // puts the photos on
 				map.querySelectorAll<HTMLElement>('[data-globe-controls]').forEach((c) => (c.hidden = false));
-				experienceRow.hidden = false;
 			})
 			.catch(() => {});
 	}

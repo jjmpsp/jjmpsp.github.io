@@ -1,0 +1,27 @@
+---
+// /travel/story.html: a short animated story of Joel's travels, ending on the globe to explore.
+// The travel page's "Try the full-screen experience" button links here.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TravelMap from '../../components/TravelMap.astro';
+import TravelStory from '../../components/TravelStory.astro';
+import { getTrips, countCountries } from '../../utils/travel';
+import { travelStats } from '../../utils/travel-stats';
+
+const trips = await getTrips();
+const countries = await countCountries();
+const stats = travelStats(trips);
+---
+
+<BaseLayout
+	title="Joel's travels around the world: the story | Joel Murphy"
+	description={`A short animated story of Joel's travels: ${countries} countries across ${stats.continentsVisited} continents and ${stats.photos} photos, then a globe to explore them on.`}
+	ads={false}
+	bare
+	image="/travel/story-card.png"
+	imageSize={{ width: 1200, height: 630 }}
+	imageAlt={`A globe with the ${countries} countries Joel has visited lit up, and a button to watch the animated story of his travels`}
+>
+	<TravelMap trips={trips} stats={stats} story>
+		<TravelStory slot="story" trips={trips} stats={stats} countries={countries} />
+	</TravelMap>
+</BaseLayout>

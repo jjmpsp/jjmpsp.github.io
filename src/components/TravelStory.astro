@@ -1,0 +1,1150 @@
+---
+// The story at the start of the travel experience (/travel/story.html): slides introducing Joel and his
+// travels, then animated statistics, over the globe spinning behind. TravelMap runs it (its script finds
+// these elements by their data- attributes); it lives in its own component so the travel page, which
+// doesn't show it, doesn't load its styles.
+import type { Trip } from '../utils/travel';
+import type { travelStats } from '../utils/travel-stats';
+import { pageUrl } from '../utils/urls';
+import { placeName, regionName } from '../utils/travel';
+import { PLACES, HOME } from '../data/travel-map';
+import { SITE } from '../config/site';
+import { socials } from '../data/socials';
+import { worldCountries } from '../utils/world';
+import { geoArea, geoDistance, geoPath, geoAzimuthalEqualArea, geoCentroid } from 'd3-geo';
+
+interface Props { trips: Trip[]; stats: ReturnType<typeof travelStats>; countries: number }
+const { trips, stats, countries: countryCount } = Astro.props;
+
+// For the story slides at the start of the full-screen experience.
+const storySlides = Array.from({ length: 15 }); // one progress bar per slide below
+const landMillions = Math.round(stats.landKm2 / 100_000) / 10;
+const timesUk = Math.round(stats.landKm2 / 243_610);
+const aroundWorld = Math.round((stats.records.furthest.km / 40_075) * 100);
+const withPhotos = trips.filter((t) => (t.data.images?.length ?? 0) > 0);
+const photoPlaces = withPhotos.length;
+// Every travel photo, as a tiny thumbnail, taking each place in turn so one trip doesn't fill a corner.
+const mosaic: string[] = [];
+for (let n = 0; mosaic.length < stats.photos; n++) {
+	for (const t of withPhotos) if (n < t.data.images!.length) mosaic.push(`/static/img/thumbs/travel-photos/${t.id}/${n + 1}.webp`);
+}
+// Passport stamps that slam down on the take-off slide: six places spread through the list.
+const STAMP_SPOTS = [
+	{ side: 'left', x: '5%', y: '16%', r: -12, c: '#b4232a' },
+	{ side: 'right', x: '5%', y: '19%', r: 9, c: '#1d4ed8', round: true },
+	{ side: 'left', x: '4%', y: '79%', r: 8, c: '#047857', round: true },
+	{ side: 'right', x: '4%', y: '77%', r: -10, c: '#7e22ce' },
+	{ side: 'left', x: '27%', y: '87%', r: -5, c: '#c2410c' },
+	{ side: 'right', x: '25%', y: '88%', r: 13, c: '#0f766e', round: true },
+];
+const stamps = STAMP_SPOTS.map((spot, k) => {
+	const trip = trips[Math.floor(((k + 0.5) * trips.length) / STAMP_SPOTS.length)];
+	return { ...spot, name: placeName(trip), region: regionName(trip) };
+});
+const CONTINENT_ICON: Record<string, string> = {
+	Europe: '🏰', Asia: '🏯', Africa: '🦁', 'North America': '🗽', 'South America': '🦜', Oceania: '🦘',
+};
+// ----- Facts for the fact slides, worked out from the place pages' fact boxes and map pins. -----
+const slugOf = (t: Trip) => t.id.split('/').pop()!;
+const factOf = (t: Trip, label: RegExp) => t.data.wiki?.facts.find((f) => label.test(f.label))?.value ?? '';
+
+// Languages named in the places' fact boxes, each with how to say hello in it.
+const HELLO: [string, string][] = [
+	['Arabic', 'مرحبا'], ['Basque', 'Kaixo'], ['Bosnian', 'Zdravo'], ['Bulgarian', 'Здравей'], ['Catalan', 'Bon dia'],
+	['Croatian', 'Bok'], ['Czech', 'Ahoj'], ['Danish', 'Goddag'], ['Dutch', 'Hoi'], ['English', 'Hello'],
+	['Estonian', 'Tere'], ['Finnish', 'Moi'], ['French', 'Bonjour'], ['Galician', 'Ola'], ['German', 'Guten Tag'],
+	['Greek', 'Γειά σου'], ['Hebrew', 'שלום'], ['Hungarian', 'Szia'], ['Icelandic', 'Halló'], ['Irish', 'Dia duit'],
+	['Italian', 'Ciao'], ['Latin', 'Salve'], ['Latvian', 'Sveiki'], ['Lithuanian', 'Labas'], ['Maltese', 'Bonġu'],
+	['Norwegian', 'Hei'], ['Polish', 'Cześć'], ['Portuguese', 'Olá'], ['Romanian', 'Salut'], ['Romansh', 'Allegra'],
+	['Scots', 'Awrite'], ['Scottish Gaelic', 'Halò'], ['Serbian', 'Здраво'], ['Slovak', 'Dobrý deň'], ['Slovene', 'Živjo'],
+	['Spanish', '¡Hola!'], ['Swedish', 'Hej'], ['Turkish', 'Merhaba'], ['Welsh', 'Shwmae'],
+];
+const languageText = trips.map((t) => factOf(t, /^Languages?$/)).join(' | ');
+const heard = HELLO.filter(([name]) => new RegExp(`\\b${name}\\b`).test(languageText));
+// Speech bubbles on a grid around the words in the middle, a little jittered, popping up in a scattered order.
+const COLS = 7;
+const ROWS = 8;
+const cells: { x: number; y: number }[] = [];
+for (let r = 0; r < ROWS; r++)
+	for (let c = 0; c < COLS; c++) {
+		if (c >= 1 && c <= COLS - 2 && r >= 3 && r <= 5) continue; // keep the middle clear for the number
+		const wobble = (n: number) => (((n * 9301 + 49297) % 233280) / 233280 - 0.5) * 4;
+		cells.push({ x: ((c + 0.5) / COLS) * 100 + wobble(r * 7 + c), y: 12 + ((r + 0.5) / ROWS) * 80 + wobble(c * 11 + r) });
+	}
+const order = cells.map((_, k) => k).sort((a, b) => ((a * 37) % 41) - ((b * 37) % 41));
+const bubbles = heard.map(([lang, hi], k) => ({ lang, hi, ...cells[order[k % cells.length]], hue: (k * 47) % 360 }));
+
+// Currencies, from the places' fact boxes, with their symbols.
+const CURRENCIES: [string, string, RegExp][] = [
+	['Euro', '€', /^Euro\b/], ['Pound sterling', '£', /Pound sterling/], ['Swiss franc', 'CHF', /Swiss franc/],
+	['Swedish krona', 'kr', /Swedish krona/], ['Norwegian krone', 'kr', /Norwegian krone/], ['Danish krone', 'kr', /Danish krone/],
+	['Icelandic króna', 'kr', /Icelandic króna/], ['Czech koruna', 'Kč', /Czech koruna/], ['Polish złoty', 'zł', /Polish złoty/],
+	['Hungarian forint', 'Ft', /Hungarian forint/], ['Romanian leu', 'lei', /Romanian leu/], ['Serbian dinar', 'дин', /Serbian dinar/],
+	['Jordanian dinar', 'JD', /Jordanian dinar/], ['Convertible mark', 'KM', /Convertible mark/], ['Turkish lira', '₺', /Turkish lira/],
+	['Israeli new shekel', '₪', /Israeli new shekel/], ['South African rand', 'R', /South African rand/],
+	['Canadian dollar', 'C$', /Canadian dollar/], ['US dollar', '$', /US dollar/],
+];
+const currencyText = trips.map((t) => factOf(t, /^Currency$/));
+const currencies = CURRENCIES.filter(([, , re]) => currencyText.some((v) => re.test(v)));
+const euroCountries = new Set(trips.filter((t, i) => /^Euro\b/.test(currencyText[i])).map((t) => PLACES[slugOf(t)]?.country)).size;
+
+// Biggest and smallest countries visited. The outlines rank them; official areas are given where the
+// thinned outlines would be off (the tiny countries especially).
+const OFFICIAL_KM2: Record<string, number> = {
+	Vatican: 0.49, Liechtenstein: 160, Andorra: 468, Malta: 316, Canada: 9_984_670, 'United States of America': 9_833_520,
+};
+const visitedCountries = new Map<string, string>();
+for (const t of trips) { const c = PLACES[slugOf(t)]?.country; if (c && !visitedCountries.has(c)) visitedCountries.set(c, placeName(t)); }
+const kmOf = (s: { f: { properties: { name: string } }; area: number }) => OFFICIAL_KM2[s.f.properties.name] ?? Math.round((s.area / (4 * Math.PI)) * 510_072_000);
+const shapes = worldCountries().filter((f) => visitedCountries.has(f.properties.name)).map((f) => ({ f, area: geoArea(f as never) }));
+shapes.sort((a, b) => kmOf(b) - kmOf(a));
+const biggest = shapes[0];
+const smallest = shapes[shapes.length - 1];
+const big = { name: visitedCountries.get(biggest.f.properties.name)!, km2: kmOf(biggest) };
+const small = { name: visitedCountries.get(smallest.f.properties.name)!, km2: kmOf(smallest) };
+const fitMillions = Math.round((big.km2 / small.km2) / 100_000) / 10;
+const [cx, cy] = geoCentroid(biggest.f as never);
+const bigPath = geoPath(geoAzimuthalEqualArea().rotate([-cx, -cy]).fitSize([220, 150], biggest.f as never))(biggest.f as never) ?? '';
+
+// Hemispheres stood in, and the spread of latitude from the most northern place to the most southern.
+const pins = trips.map((t) => PLACES[slugOf(t)]?.at).filter((a): a is [number, number] => !!a);
+const hemis = [
+	{ key: 'n', label: 'North', on: pins.some(([lat]) => lat > 0) },
+	{ key: 'e', label: 'East', on: pins.some(([, lon]) => lon > 0) },
+	{ key: 's', label: 'South', on: pins.some(([lat]) => lat < 0) },
+	{ key: 'w', label: 'West', on: pins.some(([, lon]) => lon < 0) },
+];
+const hemiCount = hemis.filter((h) => h.on).length;
+const northLat = Math.max(...pins.map(([lat]) => lat));
+const southLat = Math.min(...pins.map(([lat]) => lat));
+const latSpread = Math.round(northLat - southLat);
+const deg = (lat: number) => `${Math.round(Math.abs(lat))}°${lat >= 0 ? 'N' : 'S'}`;
+
+// Out to every place and home again, against the distance to the Moon and around the Earth.
+const roundTripKm = Math.round(pins.reduce((sum, [lat, lon]) => sum + 2 * geoDistance([lon, lat], [HOME.at[1], HOME.at[0]]) * 6371, 0) / 100) * 100;
+const moonShare = roundTripKm / 384_400;
+const moonPercent = Math.round(moonShare * 100);
+const earthTimes = Math.round((roundTripKm / 40_075) * 10) / 10;
+
+// Fun facts: the first sentence of each place's summary, plain text. Three are picked at random each time.
+const facts = trips
+	.filter((t) => t.data.wiki?.summary)
+	.map((t) => ({
+		place: placeName(t),
+		text: (t.data.wiki!.summary.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\(.+?\)/g, '$1').match(/^.+?[.!?](\s|$)/)?.[0] ?? t.data.wiki!.summary).trim(),
+	}))
+	.filter((f) => f.text.length <= 170);
+
+const compass = [
+	{ dir: 'n', label: 'North', word: 'northern', name: stats.records.north.name },
+	{ dir: 'e', label: 'East', word: 'eastern', name: stats.records.east.name },
+	{ dir: 's', label: 'South', word: 'southern', name: stats.records.south.name },
+	{ dir: 'w', label: 'West', word: 'western', name: stats.records.west.name },
+];
+
+// ----- Sharing, on the last slide. -----
+const shareUrl = SITE.url + pageUrl('/travel/story');
+const shareText = `Joel's travels around the world: ${countryCount} countries, ${stats.continentsVisited} continents and ${stats.photos} photos, as an animated story 🌍✈️`;
+const enc = encodeURIComponent;
+const iconOf = (name: string) => socials.find((x) => x.name.startsWith(name))!.path;
+const shares = [
+	{ key: 'facebook', label: 'Facebook', color: '#1877f2', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(shareUrl)}`, path: 'M24 12.07C24 5.44 18.63.07 12 .07S0 5.44 0 12.07c0 5.99 4.39 10.95 10.13 11.85v-8.38H7.08v-3.47h3.05V9.43c0-3.01 1.79-4.67 4.53-4.67 1.31 0 2.69.23 2.69.23v2.95h-1.51c-1.49 0-1.96.93-1.96 1.88v2.25h3.33l-.53 3.47h-2.8v8.38C19.61 23.02 24 18.06 24 12.07z' },
+	{ key: 'linkedin', label: 'LinkedIn', color: '#0a66c2', href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(shareUrl)}`, path: iconOf('LinkedIn') },
+	{ key: 'x', label: 'X', color: '#000000', href: `https://twitter.com/intent/tweet?url=${enc(shareUrl)}&text=${enc(shareText)}`, path: iconOf('X') },
+	{ key: 'email', label: 'Email', color: '#d4486b', href: `mailto:?subject=${enc("Joel's travels around the world")}&body=${enc(`${shareText}\n\n${shareUrl}`)}`, path: 'M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13zm2.3-.5 7.7 6.4L19.7 5H4.3zM20 6.9l-7.36 6.12a1 1 0 0 1-1.28 0L4 6.9V18.5c0 .28.22.5.5.5h15a.5.5 0 0 0 .5-.5V6.9z' },
+];
+const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '👏'];
+---
+
+{/* Before the story: one tap to start it, which also lets the browser play its sound. */}
+<div class="story-gate absolute inset-0 z-[45] flex flex-col items-center justify-center px-6 text-center text-white" data-story-gate>
+	<img src="/theme/img/avatar.jpg" alt="" width="705" height="705" class="gate-photo" />
+	<p class="kicker mt-6">In review</p>
+	<h1 class="big-title font-brand">Joel's travels around the world</h1>
+	<button type="button" class="gate-play mt-8 inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-lg font-semibold text-gray-900 shadow-xl" data-experience>
+		<svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+		Explore Joel's travels
+	</button>
+	<p class="note sound-note">Best with the sound on. Tap the speaker to mute.</p>
+	<a class="note mt-6 underline" href={pageUrl('/travel')}>Skip it and go to the travel page</a>
+</div>
+<a class="story-back absolute bottom-3 left-3 z-[15] inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold" href={pageUrl('/travel')}>
+	<span aria-hidden="true">←</span> Travel page
+</a>
+{/* The full-screen experience opens with a story of the travels so far, slide by slide over the
+    globe spinning behind: tap (or wait) to move on, hold to pause. The last slide opens the globe. */}
+<div class="intro absolute inset-0 z-30 overflow-hidden text-white" role="dialog" aria-modal="true" aria-label="Joel's travels around the world" tabindex="-1" data-intro hidden>
+	<div class="absolute inset-x-0 top-0 z-10 flex gap-1 px-3 pt-3" aria-hidden="true">
+		{storySlides.map(() => <span class="story-bar"><i /></span>)}
+	</div>
+	<div class="absolute left-3 top-7 z-10 flex gap-2 text-xs">
+		<button type="button" class="story-chip" aria-label="Previous slide" data-story-step="-1">
+			<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+		</button>
+		<button type="button" class="story-chip" aria-label="Pause the story" data-story-pause>
+			<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="p-pause" d="M7 5h3v14H7zM14 5h3v14h-3z" /><path class="p-play" d="M8 5v14l11-7z" /></svg>
+		</button>
+		<button type="button" class="story-chip" aria-label="Next slide" data-story-step="1">
+			<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+		</button>
+		<button type="button" class="story-chip" data-intro-start>Skip to the globe <span aria-hidden="true">→</span></button>
+	</div>
+	<p class="sr-only" aria-live="polite" data-story-status></p>
+	{/* The time left on each slide (the first has its own line), counting down with the progress bar. */}
+	<p class="story-next pointer-events-none absolute inset-x-0 bottom-16 z-10 text-center text-xs" aria-hidden="true" data-story-next hidden>Next slide in <span data-countdown>0.0</span> seconds</p>
+
+	<section class="slide s-hello" data-slide data-ms="10000">
+		<div class="a hello-photo" style="--d: 0.1s">
+			<span class="hello-glow" aria-hidden="true"></span>
+			<img src="/theme/img/avatar.jpg" alt="Joel, smiling" width="705" height="705" />
+			<span class="wave" aria-hidden="true">👋</span>
+		</div>
+		<h2 class="a big-title font-brand" style="--d: 0.55s">Hi, I'm Joel</h2>
+		<p class="a lead" style="--d: 0.8s">I'm from {stats.home}, in Wales.</p>
+		<div class="love-travel font-brand" data-love>
+			<span class="sr-only">I like to travel</span>
+			<svg class="love-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+				<path pathLength="1" d="M-10 75C5 75 5 5 20 5S35 90 50 90 65 10 80 10 95 45 110 45" />
+			</svg>
+			<span class="love-words" aria-hidden="true">
+				{[...'I like to travel'].map((ch, i) =>
+					ch === ' '
+						? <span class="gap"> </span>
+						: <span class:list={['ch', i >= 10 && 'hot']} style={`--i: ${i}`}>{ch}</span>,
+				)}
+			</span>
+			<span class="love-plane-x" aria-hidden="true" data-sfx="plane">
+				<span class="love-plane">
+					<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)" /></svg>
+				</span>
+			</span>
+			<span class="love-burst" aria-hidden="true">
+				{Array.from({ length: 16 }, (_, k) => <i style={`--a: ${k * 22.5}deg; --r: ${3.5 + (k % 3) * 1.6}em; --c: ${['#ffd27a', '#fff', '#7fd0ff', '#ff9ec4'][k % 4]}`} data-sfx={k === 0 ? 'burst' : undefined} />)}
+				{['🌍', '🧳', '📸', '🏝️', '🗺️', '🌅'].map((e, k) => <b style={`--x: ${(k - 2.5) * 2.4}em; --k: ${k}`}>{e}</b>)}
+			</span>
+		</div>
+		<span class="a tap-icon" style="--d: 3.2s" aria-hidden="true">
+			<svg viewBox="0 0 64 64">
+				<rect class="tap-phone" x="14" y="4" width="30" height="50" rx="6" />
+				<rect class="tap-screen" x="17.5" y="10" width="23" height="36" rx="2" />
+				<circle class="tap-ripple" cx="29" cy="28" r="5" />
+				<path class="tap-hand" d="M29 30v-9a3 3 0 0 1 6 0v8l7.5 1.6a4 4 0 0 1 3 4.6L44 44a6 6 0 0 1-6 5h-7a6 6 0 0 1-4.7-2.3l-6-7.6a2.8 2.8 0 0 1 4.2-3.7z" />
+			</svg>
+		</span>
+		<p class="a tap-hint" style="--d: 3.3s">Tap to explore my travels <span aria-hidden="true">→</span></p>
+			<p class="a note countdown" style="--d: 3.5s" data-countdown-line>…or wait <span data-countdown>10.0</span> seconds</p>
+	</section>
+
+	<section class="slide s-travel" data-slide data-ms="7500">
+		<svg class="takeoff a" viewBox="0 0 400 240" style="--d: 0s" aria-hidden="true">
+			<g class="clouds">
+				<path d="M60 70a14 14 0 0 1 26-8 18 18 0 0 1 34 6 12 12 0 0 1 2 24H66a12 12 0 0 1-6-22z" />
+				<path class="c2" d="M270 45a12 12 0 0 1 22-6 15 15 0 0 1 28 5 10 10 0 0 1 2 20h-46a10 10 0 0 1-6-19z" />
+				<path class="c3" d="M300 120a10 10 0 0 1 18-5 13 13 0 0 1 24 4 9 9 0 0 1 1 17h-38a9 9 0 0 1-5-16z" />
+			</g>
+			<g class="sun-g" data-sfx="dawn">
+				<g class="rays">{Array.from({ length: 12 }, (_, k) => <path d="M330 38v-12" transform={`rotate(${k * 30} 330 70)`} />)}</g>
+				<circle class="sun" cx="330" cy="70" r="20" />
+			</g>
+			<g class="birds" data-sfx="birds">
+				{[[0, 0], [16, -7], [30, 4]].map(([x, y], k) => <path class="bird" style={`--k: ${k}`} d={`M${x} ${y}q4-5 8 0q4-5 8 0`} />)}
+			</g>
+			<g class="jet2" data-sfx="jet2">
+				<path class="jet2-trail" d="M8 0h70" />
+				<path class="jet2-body" d="M0 0q1-1.6 4-1.6h9l3-3.4h2l-1.4 3.4h2.4v3.2H4Q1 1.6 0 0z" />
+			</g>
+			<rect class="runway" x="0" y="200" width="400" height="22" />
+			<clipPath id="runway-clip"><rect x="0" y="200" width="400" height="22" /></clipPath>
+			<g class="runway-lights">{Array.from({ length: 20 }, (_, k) => <><circle cx={10 + k * 20} cy="199" r="1.6" style={`--k: ${k}`} /><circle cx={10 + k * 20} cy="223" r="1.6" style={`--k: ${k}`} /></>)}</g>
+			<g clip-path="url(#runway-clip)"><g class="runway-lines">{Array.from({ length: 12 }, (_, i) => <rect x={i * 40} y="209.5" width="22" height="3" />)}</g></g>
+			<g class="takeoff-plane">
+				<g class="contrail"><path d="M-110 2h96" /></g>
+				<g class="gear"><circle cx="-20" cy="5.6" r="1.9" /><circle cx="6" cy="5.6" r="1.9" /></g>
+				<g class="dust">{[0, 1, 2, 3].map((k) => <circle cx="-34" cy="4" r="3" style={`--k: ${k}`} />)}</g>
+				<path class="body" d="M-30 -4h46c8 0 14 2 14 4s-6 4-14 4h-46l-8-10h6z" />
+				<path class="wing" d="M-2 0 -14 16h8l16-14z" />
+				<path class="tail" d="M-30 -4l-10-14h7l13 14z" />
+				<g class="windows">{[-18, -11, -4, 3, 10].map((x) => <circle cx={x} cy="-1" r="1.4" />)}</g>
+			</g>
+		</svg>
+		<p class="a kicker travel-kicker" style="--d: 0.2s">Joel's travels around the world</p>
+		<h2 class="a big-title font-brand" style="--d: 0.3s">I like to travel</h2>
+		<p class="a lead" style="--d: 0.6s">Here's an overview of where I've been so far…</p>
+		{stamps.map((st, k) => (
+			<span
+				class:list={['stamp', st.round && 'round']}
+				style={`${st.side}: ${st.x}; top: ${st.y}; --r: ${st.r}deg; --c: ${st.c}; --t: ${2.7 + k * 0.32}s`}
+				data-sfx="stamp"
+				data-n={k}
+				aria-hidden="true"
+			>
+				<span class="stamp-top">✈ Visited</span>
+				<strong>{st.name}</strong>
+				<span class="stamp-bot">{st.region}</span>
+			</span>
+		))}
+	</section>
+
+	<section class="slide s-countries" data-slide data-ms="7500">
+		<p class="kicker typed">
+			<span class="sr-only">So far I've been to</span>
+			<span aria-hidden="true">{[...'So far I\'ve been to'].map((ch, k) => <span class="tch" style={`--t: ${(0.3 + k * 0.06).toFixed(2)}s`} data-sfx="key" data-n={ch === ' ' ? -1 : k}>{ch === ' ' ? '\u00a0' : ch}</span>)}</span>
+		</p>
+		<p class="a huge font-brand" style="--d: 1.5s"><span data-count={countryCount} data-delay="1200">{countryCount}</span></p>
+		<p class="a lead -mt-2" style="--d: 1.65s">countries</p>
+		<div class="a ring-wrap" style="--d: 1.9s">
+			<svg viewBox="0 0 120 120" class="h-32 w-32 -rotate-90" aria-hidden="true">
+				<circle cx="60" cy="60" r="52" class="story-ring-track" />
+				<circle cx="60" cy="60" r="52" class="story-ring" style={`--to: ${(326.73 * (1 - stats.worldPercent / 100)).toFixed(1)}`} />
+			</svg>
+			<span class="ring-label font-brand"><span data-count={stats.worldPercent} data-suffix="%">{stats.worldPercent}%</span></span>
+		</div>
+		<p class="a lead" style="--d: 2.1s">of the world's {stats.sovereignTotal} countries</p>
+		<p class="a note" style="--d: 2.3s">({stats.sovereign} countries, counting the UK once)</p>
+	</section>
+
+	<section class="slide fx-slide s-continents" data-slide data-ms="7000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">Continents</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.continentsVisited}>{stats.continentsVisited}</span><span class="text-white/50"> / {stats.continentsTotal}</span></p>
+		<ul class="mt-6 grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-3">
+			{stats.continents.map((c, i) => (
+				<li
+					class:list={['a continent', c.visited > 0 && 'lit']}
+					style={`--d: ${(0.5 + i * 0.28).toFixed(2)}s`}
+					data-sfx={c.visited > 0 ? 'tile' : 'nope'}
+					data-n={i}
+				>
+					<span class="c-icon" aria-hidden="true">{c.visited > 0 ? CONTINENT_ICON[c.label] ?? '🌍' : '🔒'}</span>
+					<span class="block font-semibold">{c.label}</span>
+					<span class="text-xs opacity-80">{c.visited > 0 ? `${c.visited} of ${c.total} countries` : 'Not yet'}</span>
+					<span class="shine" aria-hidden="true"></span>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="slide fx-slide s-land" data-slide data-ms="7500">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">Land explored</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={landMillions} data-decimals="1">{landMillions}</span><span class="unit">m km²</span></p>
+		<div class="a land-grid" style="--d: 0.4s" aria-hidden="true">
+			{Array.from({ length: 100 }, (_, i) => <i class:list={[i < stats.landPercent && 'on']} style={`--i: ${i}`} data-sfx={i < stats.landPercent ? 'coin' : undefined} data-n={i} />)}
+		</div>
+		<p class="uk-badge font-brand" style={`--d: ${(1.15 + stats.landPercent * 0.035).toFixed(2)}s`} data-sfx="slam" aria-hidden="true">×{timesUk}<small>the size of the UK</small></p>
+		<p class="a lead" style="--d: 0.9s">That's {stats.landPercent}% of all the land on Earth.<span class="sr-only"> About {timesUk} times the size of the UK.</span></p>
+	</section>
+
+	<section class="slide fx-slide s-photos" data-slide data-ms="6500">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		{[0.6, 1.3, 2.0].map((d) => <div class="flash" style={`--d: ${d}s`} data-sfx="shutter" aria-hidden="true"></div>)}
+		<div class="flash flash-burst" data-sfx="burst" aria-hidden="true"></div>
+		<div class="mosaic" aria-hidden="true">
+			{mosaic.map((src, i) => <img data-src={src} alt="" width="72" height="72" decoding="async" style={`--d: ${(0.15 + ((i * 53) % mosaic.length) * (2.2 / mosaic.length)).toFixed(2)}s; --r: ${((i * 37) % 13) - 6}deg`} />)}
+		</div>
+		<div class="cam-wrap" aria-hidden="true">
+			<svg class="camera" viewBox="0 0 120 90">
+				<rect class="cam-btn" x="14" y="15" width="15" height="9" rx="3" />
+				<rect class="cam-bulb" x="82" y="13" width="22" height="11" rx="3" />
+				<rect x="32" y="11" width="30" height="15" rx="4" class="cam-top" />
+				<rect class="cam-body" x="8" y="22" width="104" height="62" rx="12" />
+				<rect x="8" y="42" width="104" height="7" class="cam-stripe" />
+				<circle cx="60" cy="53" r="24" class="cam-lens" />
+				<circle cx="60" cy="53" r="15" class="cam-glass" />
+				<circle cx="60" cy="53" r="15" class="cam-iris" />
+				<circle cx="54" cy="47" r="4" class="cam-glint" />
+			</svg>
+			{[
+				{ x: '-1', y: '-0.3', r: -14, src: mosaic[0] },
+				{ x: '1', y: '-0.6', r: 11, src: mosaic[Math.floor(mosaic.length / 3)] },
+				{ x: '0.5', y: '-1.1', r: -6, src: mosaic[Math.floor((mosaic.length * 2) / 3)] },
+			].map((p, k) => (
+				<span class="polaroid" style={`--x: ${p.x}; --y: ${p.y}; --r: ${p.r}deg; --d: ${(0.75 + k * 0.7).toFixed(2)}s`} data-sfx="eject">
+					<img data-src={p.src} alt="" width="72" height="72" />
+				</span>
+			))}
+		</div>
+		<p class="a kicker" style="--d: 0s">Along the way I took</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.photos}>{stats.photos}</span></p>
+		<p class="a lead" style="--d: 0.3s">photos, from {photoPlaces} places</p>
+	</section>
+
+	<section class="slide fx-slide s-furthest" data-slide data-ms="8000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">My longest journey away from home</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.records.furthest.km}>{stats.records.furthest.km.toLocaleString('en-GB')}</span><span class="unit">km</span></p>
+		<svg class="a flight-scene" viewBox="0 0 320 120" style="--d: 0.3s" aria-hidden="true">
+			<path class="route" d="M30 100 Q160 -55 290 100" pathLength="1" />
+			<circle class="end" cx="30" cy="100" r="5" /><circle class="end far" cx="290" cy="100" r="5" />
+			<circle class="end-ring far" cx="290" cy="100" r="5" data-sfx="arrive" />
+			<path class="route-glow" d="M30 100 Q160 -55 290 100" pathLength="1" />
+			<path class="jet" data-sfx="jet" d="M-9 0 9 0M3-1 0-8h-3l2 7M3 1 0 8h-3l2-7M-9 0l-3-4h-2l1.5 4-1.5 4h2z" />
+			<text x="30" y="120" text-anchor="middle">{stats.home}</text>
+			<text x="290" y="120" text-anchor="middle">{stats.records.furthest.name}</text>
+		</svg>
+		<p class="a lead" style="--d: 0.9s">All the way from {stats.home} to {stats.records.furthest.name}.<span class="sr-only"> That's {aroundWorld}% of the way around the world.</span></p>
+		<div class="a orbit" style="--d: 1.2s" aria-hidden="true">
+			<span class="orbit-fill" style={`--to: ${aroundWorld}%`} data-sfx="sweep"><b>✈</b></span>
+			<span class="orbit-label">{aroundWorld}% of the way around the world</span>
+		</div>
+	</section>
+
+	<section class="slide fx-slide s-compass" data-slide data-ms="7500">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">From edge to edge</p>
+		<div class="compass" aria-hidden="true">
+			<svg class="c-rays" viewBox="0 0 100 100" preserveAspectRatio="none">
+				{[[50, 12], [88, 50], [50, 88], [12, 50]].map(([x, y], i) => <line x1="50" y1="50" x2={x} y2={y} pathLength="1" style={`--d: ${(1.05 + i * 0.35).toFixed(2)}s`} />)}
+			</svg>
+			<span class="rose" data-sfx="whirr"><svg viewBox="-60 -60 120 120"><circle r="56" /><path d="M0-50 8 0 0 50-8 0z" /><path class="tip" d="M0-50 8 0H-8z" /><path d="M-50 0 0-6 50 0 0 6z" /></svg></span>
+			{compass.map((c, i) => (
+				<span class={`a point p-${c.dir}`} style={`--d: ${(0.75 + i * 0.35).toFixed(2)}s`} data-sfx="point" data-n={i}><b>{c.label}</b>{c.name}</span>
+			))}
+		</div>
+		<ul class="sr-only">
+			{compass.map((c) => <li>Most {c.word}: {c.name}</li>)}
+		</ul>
+	</section>
+
+	<section class="slide fx-slide s-lang" data-slide data-ms="8000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<div class="bubbles" aria-hidden="true">
+			{bubbles.map((b, k) => (
+				<span class="bubble" style={`left: ${b.x.toFixed(1)}%; top: ${b.y.toFixed(1)}%; --h: ${b.hue}; --d: ${(0.45 + k * 0.075).toFixed(2)}s`} data-sfx="hello" data-n={k}>
+					<b>{b.hi}</b><small>{b.lang}</small>
+				</span>
+			))}
+		</div>
+		<p class="a kicker" style="--d: 0s">I've heard hello in</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={heard.length}>{heard.length}</span></p>
+		<p class="a lead" style="--d: 0.3s">languages, from {heard[0][0]} to {heard[heard.length - 1][0]}</p>
+		<ul class="sr-only">{heard.map(([lang, hi]) => <li>{lang}: {hi}</li>)}</ul>
+	</section>
+
+	<section class="slide fx-slide s-money" data-slide data-ms="8000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">My wallet has held</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={currencies.length}>{currencies.length}</span></p>
+		<p class="a lead" style="--d: 0.3s">different currencies</p>
+		<div class="coins" aria-hidden="true">
+			{currencies.map(([, sym], k) => <span class="coin" style={`--d: ${(0.5 + k * 0.11).toFixed(2)}s`} data-sfx="clink" data-n={k}><b>{sym}</b></span>)}
+		</div>
+		<ul class="sr-only">{currencies.map(([name]) => <li>{name}</li>)}</ul>
+		<p class="uk-badge font-brand" style={`--d: ${(0.9 + currencies.length * 0.11).toFixed(2)}s`} data-sfx="slam">€ ×{euroCountries}<small>countries paid in euros</small></p>
+	</section>
+
+	<section class="slide fx-slide s-size" data-slide data-ms="8500">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">You could fit {small.name} into {big.name}</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={fitMillions} data-decimals="1">{fitMillions}</span><span class="unit">million times</span></p>
+		<div class="size-pair">
+			<figure class="a size-big" style="--d: 0.4s">
+				<svg viewBox="0 0 220 150" aria-hidden="true"><path class="land-shape" d={bigPath} pathLength="1" data-sfx="draw" /></svg>
+				<figcaption>{big.name}<small>{big.km2.toLocaleString('en-GB')} km²</small></figcaption>
+			</figure>
+			<figure class="a size-small" style="--d: 0.6s">
+				<span class="tiny-spot" aria-hidden="true"><i class="tiny-dot"></i><span class="magnifier" data-sfx="tiny">🔍</span></span>
+				<figcaption>{small.name}<small>{small.km2.toLocaleString('en-GB')} km²</small></figcaption>
+			</figure>
+		</div>
+		<p class="a lead" style="--d: 0.9s">The biggest and the smallest countries I've been to.</p>
+	</section>
+
+	<section class="slide fx-slide s-hemi" data-slide data-ms="8000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">I've stood in</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={hemiCount}>{hemiCount}</span><span class="unit">of 4 hemispheres</span></p>
+		<div class="hemi-globe" aria-hidden="true">
+			<svg viewBox="-60 -60 120 120">
+				<defs><clipPath id="hemi-clip"><circle r="50" /></clipPath></defs>
+				<circle r="50" class="hemi-sea" />
+				<g clip-path="url(#hemi-clip)">
+					{hemis.map((h, k) => {
+						const box = { n: [-50, -50, 100, 50], s: [-50, 0, 100, 50], e: [0, -50, 50, 100], w: [-50, -50, 50, 100] }[h.key]!;
+						return h.on && <rect class={`hemi-half h-${h.key}`} x={box[0]} y={box[1]} width={box[2]} height={box[3]} style={`--d: ${(0.9 + k * 0.45).toFixed(2)}s`} data-sfx="hemi" data-n={k} />;
+					})}
+				</g>
+				<line class="hemi-line" x1="-50" y1="0" x2="50" y2="0" pathLength="1" />
+				<line class="hemi-line" x1="0" y1="-50" x2="0" y2="50" pathLength="1" />
+				<circle r="50" class="hemi-rim" />
+			</svg>
+			{hemis.map((h, k) => <span class:list={['hemi-tag', `t-${h.key}`, h.on && 'on']} style={`--d: ${(0.9 + k * 0.45).toFixed(2)}s`}>{h.on ? '✓ ' : ''}{h.label}</span>)}
+		</div>
+		<p class="a lead" style="--d: 2.8s">From {deg(northLat)} in {stats.records.north.name} to {deg(southLat)} in {stats.records.south.name}: {latSpread}° of latitude, {Math.round((latSpread / 180) * 100)}% of the way from pole to pole.</p>
+	</section>
+
+	<section class="slide fx-slide s-moon" data-slide data-ms="8500">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<div class="starfield" aria-hidden="true"></div>
+		<p class="a kicker" style="--d: 0s">Out to every place and home again</p>
+		<p class="a huge long font-brand" style="--d: 0.15s"><span data-count={roundTripKm}>{roundTripKm.toLocaleString('en-GB')}</span><span class="unit">km</span></p>
+		<div class="a space" style={`--d: 0.4s; --to: ${Math.min(100, moonPercent)}%`} aria-hidden="true">
+			<span class="space-earth">🌍</span>
+			<span class="space-track"><span class="space-trail"></span><span class="rocket" data-sfx="rocket">🚀</span></span>
+			<span class="space-moon">🌕</span>
+		</div>
+		<p class="a lead" style="--d: 0.9s">
+			{moonShare >= 1 ? `That's further than the Moon: ${Math.round(moonShare * 10) / 10} times the distance there.` : `That's ${moonPercent}% of the way to the Moon.`}
+			{' '}Or {earthTimes} times around the Earth.
+		</p>
+	</section>
+
+	<section class="slide fx-slide s-facts" data-slide data-ms="11000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="a kicker" style="--d: 0s">Did you know?</p>
+		<h2 class="a big-title font-brand" style="--d: 0.15s">Facts from my travels</h2>
+		<div class="fact-deck" data-facts={JSON.stringify(facts)}>
+			{[0, 1, 2].map((k) => (
+				<article class="fact-card" style={`--d: ${(0.7 + k * 0.55).toFixed(2)}s; --r: ${[-3, 2, -1][k]}deg`} data-sfx="deal" data-n={k}>
+					<span class="fact-emoji" aria-hidden="true">{['💡', '🌍', '✨'][k]}</span>
+					<b class="fact-place">{facts[k]?.place}</b>
+					<p class="fact-text">{facts[k]?.text}</p>
+				</article>
+			))}
+		</div>
+		<p class="a note mt-3" style="--d: 2.6s">Shuffled from {facts.length} places, so they're different each time you watch.</p>
+	</section>
+
+	<section class="slide fx-slide s-final" data-slide data-ms="0">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		{[0.3, 1.2, 2.1].map((d) => <i class="fw" style={`--d: ${d}s`} data-sfx="firework" aria-hidden="true"></i>)}
+		<div class="reactions" aria-hidden="true">
+			{Array.from({ length: 14 }, (_, k) => (
+				<span class="reaction" style={`--x: ${(k * 37) % 100}%; --d: ${(2.4 + k * 0.45).toFixed(2)}s; --s: ${(0.9 + ((k * 7) % 5) * 0.18).toFixed(2)}; --sway: ${k % 2 ? 18 : -18}px`}>{REACTIONS[k % REACTIONS.length]}</span>
+			))}
+		</div>
+		<p class="a kicker" style="--d: 0s">That's my travel story so far</p>
+		<h2 class="a big-title final-title font-brand" style="--d: 0.15s">Now see it for yourself</h2>
+		<p class="a lead" style="--d: 0.35s">Spin the globe, zoom in, and tap a place for its photos and notes.</p>
+		<div class="a final-actions flex flex-wrap justify-center gap-3" style="--d: 0.55s">
+			<button type="button" class="intro-start inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-gray-900 shadow-lg" data-intro-start>Start exploring <span aria-hidden="true">→</span></button>
+			<button type="button" class="rounded-full border border-white/40 px-5 py-3 font-semibold hover:bg-white/10" data-story-replay>Watch again</button>
+		</div>
+
+		<div class="a share-box" style="--d: 0.9s">
+			<span class="like-thumb" data-sfx="like" aria-hidden="true">
+				<svg viewBox="0 0 24 24"><path d="M2 21h3V9H2v12zm19.4-9.6c.3-.4.6-.9.6-1.4 0-1.1-.9-2-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6C6.2 7.9 6 8.4 6 9v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.1-.5.1-.7v-.6z" /></svg>
+			</span>
+			<p class="share-title font-brand">Enjoyed the trip? <span class="share-hot">Pass it on</span></p>
+			<ul class="share-row">
+				{shares.map((x, k) => (
+					<li>
+						<a class="share-btn" href={x.href} target={x.key === 'email' ? undefined : '_blank'} rel="noopener" data-share={x.key} style={`--c: ${x.color}; --d: ${(1.5 + k * 0.12).toFixed(2)}s`} data-sfx="sharepop" data-n={k} aria-label={`Share on ${x.label}`}>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d={x.path} /></svg>
+							<span>{x.label}</span>
+						</a>
+					</li>
+				))}
+				<li>
+					<button type="button" class="share-btn" data-share="copy" data-url={shareUrl} style={`--c: #2f8f6f; --d: ${(1.5 + shares.length * 0.12).toFixed(2)}s`} data-sfx="sharepop" data-n={shares.length}>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a3 3 0 1 1 4.2 4.2l-2.1 2.1a1 1 0 1 1-1.4-1.4l2.1-2.1a1 1 0 1 0-1.4-1.4L12 13.4a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-3.5 3.5a3 3 0 1 1-4.2-4.2l2.1-2.1a1 1 0 0 1 1.4 1.4L7.1 11.7a1 1 0 0 0 1.4 1.4L12 9.6a1 1 0 0 1 1.4 1z" /></svg>
+						<span data-copy-label>Copy link</span>
+					</button>
+				</li>
+				<li hidden data-native-share-item>
+					<button type="button" class="share-btn" data-share="native" data-url={shareUrl} data-text={shareText} style={`--c: #7a4fd6; --d: ${(1.5 + (shares.length + 1) * 0.12).toFixed(2)}s`} data-sfx="sharepop" data-n={shares.length + 1}>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7c0 .3 0 .5.1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4c-.1.3-.1.5-.1.8a3 3 0 1 0 3-3z" /></svg>
+						<span>More…</span>
+					</button>
+				</li>
+			</ul>
+			<p class="share-status" role="status" aria-live="polite" data-share-status></p>
+		</div>
+
+		<a class="a create-own" style="--d: 2.4s" href={pageUrl('/travel/create-your-own')}>
+			<span aria-hidden="true">✨</span> Create your own travel story <span aria-hidden="true">→</span>
+		</a>
+		<p class="a note final-links" style="--d: 2.6s">
+			<a class="underline" href={pageUrl('/travel')}>Back to the travel page</a>
+			<span aria-hidden="true"> · </span>
+			<a class="underline" href={pageUrl('/')}>Made by Joel Murphy</a>
+		</p>
+		<p class="a note" style="--d: 2.7s">Music: “First Light Particles” by Yoiyami (CC0)</p>
+	</section>
+</div>
+
+<style>
+	.story-gate { background: radial-gradient(ellipse at 50% 40%, rgb(16 38 64 / 0.8), rgb(4 10 20 / 0.96)); }
+	.story-gate[hidden] { display: none; }
+	.gate-photo { width: 7rem; height: 7rem; border-radius: 9999px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 0 0 8px rgb(255 255 255 / 0.12), 0 10px 40px rgb(0 0 0 / 0.4); animation: gate-in 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+	@keyframes gate-in { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+	.gate-play { transition: transform 0.15s; animation: gate-pulse 2.4s ease-in-out 1s infinite; }
+	.gate-play:hover { transform: scale(1.05); }
+	@keyframes gate-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.45); } 50% { box-shadow: 0 0 0 14px rgb(255 255 255 / 0); } }
+	.story-back { background: rgb(4 10 20 / 0.6); color: #fff; backdrop-filter: blur(6px); }
+	.story-back:hover { background: rgb(4 10 20 / 0.85); }
+	.intro { transition: opacity 0.5s; user-select: none; -webkit-tap-highlight-color: transparent; }
+	.intro:focus { outline: none; }
+	/* Story slides: each has its own colours, crossfading over the spinning globe. */
+	.slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4.5rem 1.5rem 2.5rem; text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.6s, visibility 0s 0.6s; overflow: hidden; }
+	.slide.is-on { opacity: 1; visibility: visible; transition: opacity 0.6s; }
+	.s-title { background: radial-gradient(ellipse at 50% 40%, rgb(16 38 64 / 0.75), rgb(6 14 26 / 0.95)); }
+	.s-countries { background: radial-gradient(circle at 30% 20%, rgb(74 122 50 / 0.92), rgb(16 52 28 / 0.97)); }
+	.s-continents { background: radial-gradient(circle at 70% 25%, rgb(37 99 201 / 0.9), rgb(14 28 78 / 0.97)); }
+	.s-land { background: radial-gradient(circle at 25% 75%, rgb(196 120 30 / 0.92), rgb(90 40 12 / 0.97)); }
+	.s-photos { background: radial-gradient(circle at 50% 50%, rgb(190 50 110 / 0.9), rgb(70 16 52 / 0.97)); }
+	.s-furthest { background: radial-gradient(circle at 70% 70%, rgb(110 60 200 / 0.9), rgb(30 16 70 / 0.97)); }
+	.s-compass { background: radial-gradient(circle at 50% 30%, rgb(14 140 140 / 0.9), rgb(8 50 60 / 0.97)); }
+	.s-final { background: radial-gradient(ellipse at 50% 60%, rgb(16 38 64 / 0.55), rgb(6 14 26 / 0.85)); }
+	.slide .a { opacity: 0; }
+	.slide.is-on .a { animation: story-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+	@keyframes story-up { from { opacity: 0; transform: translateY(22px) scale(0.97); } to { opacity: 1; transform: none; } }
+	.kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: rgb(255 255 255 / 0.75); }
+	.big-title { margin-top: 0.75rem; max-width: 100%; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.1; text-wrap: balance; }
+	.huge { font-size: clamp(5rem, 20vw, 10rem); line-height: 1; margin-top: 0.5rem; font-variant-numeric: tabular-nums; text-shadow: 0 6px 40px rgb(0 0 0 / 0.25); }
+	.huge .unit { font-size: 0.32em; margin-left: 0.15em; opacity: 0.85; }
+	.lead { margin-top: 0.75rem; max-width: 32rem; font-size: clamp(1rem, 2.6vw, 1.25rem); color: rgb(255 255 255 / 0.9); }
+	.note { margin-top: 0.5rem; font-size: 0.75rem; color: rgb(255 255 255 / 0.6); }
+	.note.sound-note { margin-top: 2.25rem; }
+	.tap-icon { display: block; margin-top: 1.6rem; width: 3.2rem; }
+	.tap-icon svg { display: block; width: 100%; overflow: visible; }
+	.tap-phone { fill: none; stroke: rgb(255 255 255 / 0.85); stroke-width: 2.5; }
+	.tap-screen { fill: rgb(255 255 255 / 0.12); }
+	.tap-ripple { fill: none; stroke: #ffd27a; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+	.tap-hand { fill: #fff; stroke: rgb(90 26 20 / 0.6); stroke-width: 1.5; stroke-linejoin: round; transform-box: fill-box; transform-origin: 30% 10%; }
+	.slide.is-on .tap-hand { animation: tap-press 1.4s ease-in-out 3.6s infinite; }
+	.slide.is-on .tap-ripple { animation: tap-ring 1.4s ease-out 3.6s infinite; }
+	@keyframes tap-press { 0%, 60%, 100% { transform: translate(4px, 5px) rotate(6deg); } 25% { transform: none; } 32% { transform: scale(0.94); } 40% { transform: none; } }
+	@keyframes tap-ring { 0%, 28% { opacity: 0; transform: scale(0.4); } 32% { opacity: 1; transform: scale(0.6); } 70%, 100% { opacity: 0; transform: scale(2.4); } }
+	.s-hello .tap-icon + .tap-hint { margin-top: 0.6rem; }
+	.countdown { margin-top: 0.4rem; font-variant-numeric: tabular-nums; }
+	.story-next { width: fit-content; margin-inline: auto; padding: 0.3rem 0.8rem; border-radius: 9999px; background: rgb(0 0 0 / 0.3); backdrop-filter: blur(4px); color: rgb(255 255 255 / 0.9); font-variant-numeric: tabular-nums; }
+	.story-next[hidden] { display: none; }
+	.tap-hint { margin-top: 2.5rem; font-size: 0.85rem; font-weight: 600; color: rgb(255 255 255 / 0.8); }
+	.slide.is-on .tap-hint { animation: story-up 0.8s var(--d) both, nudge 1.6s ease-in-out 2s infinite; }
+	@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+	.story-bar { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
+	.story-bar i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+	.story-bar.done i { transform: scaleX(1); }
+	.story-bar.now i { animation: bar-fill var(--dur, 6s) linear forwards; }
+	.intro.paused .story-bar.now i, .intro.paused .slide * { animation-play-state: paused !important; }
+	@keyframes bar-fill { to { transform: scaleX(1); } }
+	.story-chip { display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 9999px; background: rgb(0 0 0 / 0.3); padding: 0.4rem 0.8rem; font-weight: 600; backdrop-filter: blur(6px); }
+	.story-chip:hover { background: rgb(0 0 0 / 0.5); }
+	.story-chip:disabled { opacity: 0.35; cursor: default; }
+	.story-chip:disabled:hover { background: rgb(0 0 0 / 0.3); }
+	.p-play { display: none; }
+	.intro.paused .p-play { display: inline; }
+	.intro.paused .p-pause { display: none; }
+	/* Hello: Joel's photo popping in with a glow and a wave. */
+	.s-hello { background: radial-gradient(circle at 50% 35%, rgb(232 89 12 / 0.85), rgb(90 26 20 / 0.97)); }
+	.hello-photo { position: relative; width: clamp(9rem, 32vw, 13rem); aspect-ratio: 1; }
+	.hello-photo img { position: relative; width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; border: 5px solid #fff; box-shadow: 0 12px 40px rgb(0 0 0 / 0.35); }
+	.slide.is-on .hello-photo { animation: hello-pop 1s cubic-bezier(0.2, 1.5, 0.4, 1) 0.1s both; }
+	@keyframes hello-pop { from { opacity: 0; transform: scale(0.3) rotate(-12deg); } to { opacity: 1; transform: none; } }
+	.hello-glow { position: absolute; inset: -18%; border-radius: 9999px; background: radial-gradient(circle, rgb(255 210 122 / 0.75), transparent 65%); }
+	.slide.is-on .hello-glow { animation: glow 3s ease-in-out infinite; }
+	@keyframes glow { 0%, 100% { transform: scale(0.92); opacity: 0.7; } 50% { transform: scale(1.08); opacity: 1; } }
+	.wave { position: absolute; right: -0.4rem; bottom: 0.2rem; font-size: clamp(2rem, 7vw, 2.75rem); transform-origin: 70% 80%; opacity: 0; }
+	/* The hand pops in, then keeps waving: a burst of waves, a breath, and again. */
+	.slide.is-on .wave { animation: wave-in 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) 0.9s forwards, wave 2.2s ease-in-out 1.3s infinite; }
+	@keyframes wave-in { from { opacity: 0; transform: scale(0) rotate(-40deg); } to { opacity: 1; transform: none; } }
+	@keyframes wave {
+		0%, 62%, 100% { transform: rotate(0) scale(1); }
+		8% { transform: rotate(24deg) scale(1.12); }
+		18% { transform: rotate(-12deg) scale(1.12); }
+		28% { transform: rotate(24deg) scale(1.12); }
+		38% { transform: rotate(-12deg) scale(1.1); }
+		48% { transform: rotate(16deg) scale(1.05); }
+	}
+	/* "I like to travel": the letters tumble in, a plane loops through them trailing light,
+	   and "travel" bursts into sparks and holiday emoji, then keeps bobbing and shimmering. */
+	.love-travel { position: relative; margin-top: 1.4rem; padding: 0.4em 0.6em; font-size: clamp(1.7rem, 5.4vw, 2.5rem); line-height: 1.1; font-weight: 700; }
+	.love-words { position: relative; z-index: 1; display: inline-flex; white-space: nowrap; }
+	.love-words .gap { width: 0.3em; }
+	.ch { display: inline-block; opacity: 0; color: #fff; text-shadow: 0 3px 12px rgb(0 0 0 / 0.35); }
+	.slide.is-on .ch { animation: letter-in 0.7s cubic-bezier(0.2, 1.6, 0.35, 1) calc(1.3s + var(--i) * 0.055s) forwards; }
+	.slide.is-on .ch.hot {
+		background: linear-gradient(100deg, #ffd27a, #fff 40%, #ffb36b 60%, #ffd27a) 0 0 / 300% 100%;
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+		text-shadow: none; filter: drop-shadow(0 0 10px rgb(255 200 110 / 0.7));
+		animation: letter-in 0.7s cubic-bezier(0.2, 1.6, 0.35, 1) calc(1.3s + var(--i) * 0.055s) forwards,
+			bob 1.6s ease-in-out calc(3.2s + var(--i) * 0.08s) infinite,
+			shimmer 2.4s linear 3.2s infinite;
+	}
+	@keyframes letter-in {
+		0% { opacity: 0; transform: translateY(-1.6em) rotate(-35deg) scale(0.2); }
+		60% { opacity: 1; }
+		100% { opacity: 1; transform: none; }
+	}
+	@keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-0.18em) rotate(-4deg); } 75% { transform: translateY(0.06em) rotate(3deg); } }
+	@keyframes shimmer { to { background-position: -300% 0; } }
+	.love-trail { position: absolute; inset: -0.3em 0; width: 100%; height: calc(100% + 0.6em); overflow: visible; pointer-events: none; }
+	.love-trail path { fill: none; stroke: rgb(255 230 170 / 0.85); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgb(255 210 122 / 0.9)); }
+	/* The trail is uncovered left to right at the plane's pace, so it stays right behind it. */
+	.love-trail { clip-path: inset(-60% 110% -60% -10%); }
+	.slide.is-on .love-trail { animation: trail-draw 1.8s linear 1.15s forwards; }
+	.slide.is-on .love-trail path { animation: trail-fade 0.9s ease-out 3.1s forwards; }
+	@keyframes trail-draw { to { clip-path: inset(-60% -10% -60% -10%); } }
+	@keyframes trail-fade { to { opacity: 0; } }
+	.love-plane-x { position: absolute; z-index: 2; inset: -0.3em 0; pointer-events: none; }
+	.love-plane { position: absolute; left: 0; top: 75%; width: 1.1em; height: 1.1em; margin: -0.55em 0 0 -0.55em; color: #fff; opacity: 0; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35)); }
+	.love-plane svg { width: 100%; height: 100%; }
+	.slide.is-on .love-plane-x { animation: plane-x 1.8s linear 1.15s both; }
+	.slide.is-on .love-plane { animation: plane-y 1.8s ease-in-out 1.15s both; }
+	@keyframes plane-x { from { transform: translateX(-10%); } to { transform: translateX(110%); } }
+	@keyframes plane-y {
+		0% { top: 75%; transform: rotate(-20deg); opacity: 0; }
+		6% { opacity: 1; }
+		12.5% { transform: rotate(-55deg); }
+		25% { top: 5%; transform: rotate(0deg); }
+		37.5% { transform: rotate(55deg); }
+		50% { top: 90%; transform: rotate(0deg); }
+		62.5% { transform: rotate(-55deg); }
+		75% { top: 10%; transform: rotate(0deg); }
+		87.5% { transform: rotate(35deg); }
+		94% { opacity: 1; }
+		100% { top: 45%; transform: rotate(10deg); opacity: 0; }
+	}
+	.love-burst { position: absolute; z-index: 0; left: 72%; top: 50%; pointer-events: none; }
+	.love-burst i { position: absolute; width: 0.28em; height: 0.28em; margin: -0.14em; border-radius: 9999px; background: var(--c); box-shadow: 0 0 10px var(--c); opacity: 0; }
+	.slide.is-on .love-burst i { animation: spark 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) 2.75s both; }
+	@keyframes spark {
+		0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.4); }
+		100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--r)) scale(0.2); }
+	}
+	.love-burst b { position: absolute; font-size: 0.55em; font-weight: 400; margin: -0.6em; opacity: 0; }
+	.slide.is-on .love-burst b { animation: emoji-pop 1.9s cubic-bezier(0.2, 0.9, 0.3, 1) calc(2.8s + var(--k) * 0.06s) both; }
+	@keyframes emoji-pop {
+		0% { opacity: 0; transform: translate(0, 0) scale(0.2) rotate(0); }
+		15% { opacity: 1; }
+		55% { opacity: 1; transform: translate(var(--x), -2.6em) scale(1.2) rotate(calc(var(--k) * 30deg - 75deg)); }
+		100% { opacity: 0; transform: translate(calc(var(--x) * 1.3), -1em) scale(0.9) rotate(calc(var(--k) * 40deg - 100deg)); }
+	}
+	/* Travel: a plane rolls down the runway and climbs away into the sky. */
+	.s-travel { background: linear-gradient(to bottom, rgb(56 140 220 / 0.95), rgb(150 205 245 / 0.95) 70%, rgb(240 200 150 / 0.95)); }
+	.s-travel .big-title, .s-travel .lead { color: #0d2a4a; }
+	.s-travel .travel-kicker { margin-top: 0.5rem; color: rgb(13 42 74 / 0.75); }
+	.takeoff { width: min(30rem, 92vw); overflow: visible; }
+	.takeoff .sun { fill: #ffd66b; filter: drop-shadow(0 0 12px #ffd66b); }
+	.takeoff .clouds path { fill: #fff; opacity: 0.9; }
+	.slide.is-on .clouds path { animation: drift 7s linear infinite; }
+	.slide.is-on .clouds .c2 { animation-duration: 10s; }
+	.slide.is-on .clouds .c3 { animation-duration: 8.5s; }
+	@keyframes drift { from { transform: translateX(30px); } to { transform: translateX(-60px); } }
+	.takeoff .runway { fill: #3b4552; }
+	.takeoff .runway-lines rect { fill: #f4f4f4; }
+	.slide.is-on .runway-lines { animation: rush 0.6s linear 6; }
+	@keyframes rush { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+	.takeoff-plane { transform: translate(60px, 196px); }
+	.takeoff-plane .body { fill: #fff; stroke: #0d2a4a; stroke-width: 1.2; }
+	.takeoff-plane .wing, .takeoff-plane .tail { fill: #e8590c; }
+	.takeoff-plane .windows circle { fill: #2563c9; }
+	.takeoff-plane .contrail path { stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+	.slide.is-on .takeoff-plane { animation: take-off 3.4s cubic-bezier(0.55, 0, 0.6, 1) 0.4s forwards; }
+	@keyframes take-off {
+		0% { transform: translate(40px, 196px) rotate(0); }
+		45% { transform: translate(190px, 196px) rotate(0); }
+		60% { transform: translate(250px, 178px) rotate(-14deg); }
+		100% { transform: translate(470px, 40px) rotate(-22deg); }
+	}
+	.slide.is-on .contrail path { animation: trail 2s ease-out 1.9s forwards; }
+	@keyframes trail { 0% { opacity: 0; } 30% { opacity: 0.8; } 100% { opacity: 0.25; } }
+	.takeoff-plane .windows circle { transform-box: fill-box; }
+	/* Dawn breaks: a warm glow over the sky fades as the sun rises and its rays turn. */
+	.s-travel { isolation: isolate; }
+	.s-travel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgb(255 140 105 / 0.9), rgb(255 205 150 / 0.85)); opacity: 0; pointer-events: none; }
+	.s-travel.is-on::before { animation: dawn 3.2s ease-out forwards; }
+	@keyframes dawn { from { opacity: 1; } to { opacity: 0; } }
+	.sun-g { transform: translateY(70px); }
+	.slide.is-on .sun-g { animation: sun-rise 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+	@keyframes sun-rise { to { transform: none; } }
+	.rays path { stroke: #ffd66b; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+	.rays { transform-origin: 330px 70px; }
+	.slide.is-on .rays { animation: spin-rays 9s linear infinite, ray-pulse 1.6s ease-in-out infinite alternate; }
+	@keyframes spin-rays { to { transform: rotate(360deg); } }
+	@keyframes ray-pulse { from { opacity: 0.5; } to { opacity: 1; } }
+	/* Runway lights chase towards the take-off end. */
+	.runway-lights circle { fill: #ffe9a3; opacity: 0.25; }
+	.slide.is-on .runway-lights circle { animation: chase 1s linear calc(var(--k) * 0.05s) infinite; }
+	@keyframes chase { 0%, 70%, 100% { opacity: 0.25; } 15% { opacity: 1; filter: drop-shadow(0 0 3px #ffe9a3); } }
+	/* Wheels tuck up once airborne; dust kicks up as it rolls. */
+	.gear circle { fill: #1f2937; transform-box: fill-box; transform-origin: center top; }
+	.slide.is-on .gear circle { animation: gear-up 0.35s ease-in 2.75s forwards; }
+	@keyframes gear-up { to { transform: scale(0); } }
+	.dust circle { fill: rgb(255 255 255 / 0.8); opacity: 0; transform-box: fill-box; transform-origin: center; }
+	.slide.is-on .dust circle { animation: dust 0.6s ease-out calc(0.6s + var(--k) * 0.35s) 1 both; }
+	@keyframes dust { 0% { opacity: 0.8; transform: translate(0, 0) scale(0.4); } 100% { opacity: 0; transform: translate(-22px, -6px) scale(2.2); } }
+	/* Birds flap across, and a jet passes high up the other way. */
+	.bird { fill: none; stroke: #0d2a4a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; }
+	.slide.is-on .bird { animation: flap 0.36s ease-in-out calc(var(--k) * 0.1s) infinite alternate; }
+	@keyframes flap { to { transform: scaleY(-0.55); } }
+	.birds { transform: translate(-60px, 120px); }
+	.slide.is-on .birds { animation: birds-go 5.5s linear 0.7s forwards; }
+	@keyframes birds-go { 0% { transform: translate(-60px, 120px); } 50% { transform: translate(170px, 100px); } 100% { transform: translate(440px, 112px); } }
+	.jet2 { transform: translate(440px, 26px); opacity: 0.85; }
+	.jet2-body { fill: #fff; }
+	.jet2-trail { stroke: rgb(255 255 255 / 0.75); stroke-width: 1.6; stroke-linecap: round; }
+	.slide.is-on .jet2 { animation: jet2 4s linear 2.2s forwards; }
+	@keyframes jet2 { to { transform: translate(-90px, 16px); } }
+	/* Passport stamps slam down around the words. */
+	.stamp {
+		position: absolute; z-index: 0; display: flex; flex-direction: column; align-items: center; gap: 0.15em;
+		padding: 0.45em 0.8em; color: var(--c); border: 3px solid currentColor; border-radius: 0.5em;
+		outline: 1.5px solid currentColor; outline-offset: 2px; background: rgb(255 255 255 / 0.28);
+		font-size: clamp(0.58rem, 1.7vw, 0.8rem); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.12em; text-align: center;
+		opacity: 0; transform: rotate(var(--r)); pointer-events: none;
+		-webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgb(0 0 0 / 0.75) 80%);
+		mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgb(0 0 0 / 0.75) 80%);
+	}
+	.stamp.round { width: 7.6em; height: 7.6em; padding: 0 0.5em; justify-content: center; border-radius: 9999px; }
+	.stamp.round strong { font-size: 1.05em; letter-spacing: 0.03em; }
+	.stamp strong { font-size: 1.25em; font-weight: 800; letter-spacing: 0.06em; }
+	.stamp-top, .stamp-bot { font-size: 0.75em; font-weight: 700; }
+	.slide.is-on .stamp { animation: stamp-slam 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--t) forwards; }
+	@keyframes stamp-slam {
+		0% { opacity: 0; transform: rotate(calc(var(--r) - 20deg)) scale(3.2); }
+		55% { opacity: 0.95; transform: rotate(var(--r)) scale(0.9); }
+		100% { opacity: 0.88; transform: rotate(var(--r)) scale(1); }
+	}
+	/* Each stamp gives the words a little jolt. */
+	.s-travel.is-on .big-title { animation: story-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both, jolt 0.32s ease-out 2.75s 6; }
+	@keyframes jolt { 0%, 100% { translate: 0 0; } 30% { translate: 0 3px; } 60% { translate: 0 -1px; } }
+	/* Countries: a ring filling to the share of the world. */
+	.ring-wrap { position: relative; margin-top: 1.5rem; }
+	.ring-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.75rem; }
+	.story-ring-track { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 10; }
+	.story-ring { fill: none; stroke: #c6f29f; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; }
+	.slide.is-on .story-ring { animation: ring-fill 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 2.1s forwards; }
+	/* "So far I've been to" types itself out, one letter at a time, with a blinking cursor. */
+	.typed .tch { position: relative; visibility: hidden; }
+	.slide.is-on .typed .tch { animation: type-key 0.02s steps(1) var(--t) forwards; }
+	@keyframes type-key { to { visibility: visible; } }
+	/* The cursor sits just after the newest letter, then blinks after the last one. */
+	.typed .tch::after { content: ''; position: absolute; left: 100%; bottom: 0.05em; width: 0.55em; height: 1.15em; margin-left: -0.15em; background: #c6f29f; box-shadow: 0 0 10px rgb(198 242 159 / 0.7); visibility: visible; opacity: 0; }
+	.slide.is-on .typed .tch::after { animation: caret-on 0.06s steps(1) var(--t); }
+	.slide.is-on .typed .tch:last-child::after { animation: cursor-blink 0.9s steps(1) var(--t) 4; }
+	@keyframes caret-on { from { opacity: 1; } to { opacity: 1; } }
+	@keyframes cursor-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+	@keyframes ring-fill { to { stroke-dashoffset: var(--to); } }
+	/* Continents light up one by one. */
+	.continent { border-radius: 0.9rem; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.06); padding: 0.85rem 0.5rem; color: rgb(255 255 255 / 0.55); }
+	.slide.is-on .continent.lit { animation: story-up 0.8s var(--d) both, light 0.6s calc(var(--d) + 0.3s) forwards; }
+	@keyframes light { to { background: rgb(198 242 159 / 0.95); color: #10341c; border-color: transparent; box-shadow: 0 0 28px rgb(198 242 159 / 0.55); } }
+	/* Land: 100 squares for the world's land, the share explored filling in. */
+	.land-grid { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; width: min(22rem, 85vw); }
+	.land-grid i { aspect-ratio: 1; border-radius: 3px; background: rgb(255 255 255 / 0.18); }
+	.slide.is-on .land-grid i.on { animation: tile-on 0.35s calc(0.7s + var(--i) * 0.035s) forwards; }
+	@keyframes tile-on { 50% { transform: scale(1.35); } to { background: #ffd27a; box-shadow: 0 0 8px rgb(255 210 122 / 0.8); } }
+	/* Photos: a mosaic of places tumbling in behind the number. */
+	.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(40px, 6.5vw, 76px), 1fr)); gap: 6px; padding: 3.25rem 6px 6px; opacity: 0.42; align-content: center; overflow: hidden; }
+	.mosaic img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; opacity: 0; transform: scale(0.4) rotate(var(--r)); }
+	.slide.is-on .mosaic img { animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) forwards; }
+	@keyframes pop { to { opacity: 1; transform: scale(1) rotate(var(--r)); } }
+	.s-photos > :not(.mosaic) { position: relative; }
+	/* Furthest: a flight drawn from home. */
+	.flight-scene { margin-top: 2.5rem; width: min(32rem, 90vw); overflow: visible; }
+	.flight-scene .route { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; }
+	.slide.is-on .flight-scene .route { animation: draw-route 2s ease-in-out 0.6s forwards; }
+	@keyframes draw-route { to { stroke-dashoffset: 0; } }
+	.flight-scene .end { fill: #c6f29f; }
+	.flight-scene .end-ring { fill: none; stroke: #c6f29f; stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; }
+	.slide.is-on .flight-scene .end-ring { animation: pulse 1.6s ease-out 2.6s infinite; }
+	.flight-scene .jet { fill: #fff; stroke: #fff; stroke-width: 1; offset-path: path('M30 100 Q160 -55 290 100'); offset-rotate: auto; offset-distance: 0%; opacity: 0; }
+	.slide.is-on .flight-scene .jet { animation: fly 2s ease-in-out 0.6s forwards; }
+	@keyframes fly { 0% { opacity: 1; offset-distance: 0%; } 92% { opacity: 1; } 100% { opacity: 0; offset-distance: 100%; } }
+	.flight-scene text { fill: rgb(255 255 255 / 0.85); font-size: 11px; font-weight: 600; }
+	/* Compass: the four furthest places in each direction around a turning rose. */
+	.compass { position: relative; margin-top: 1rem; width: min(22rem, 86vw); aspect-ratio: 1; }
+	.rose { position: absolute; inset: 22%; }
+	.rose svg { display: block; width: 100%; height: 100%; }
+	.rose circle { fill: rgb(255 255 255 / 0.08); stroke: rgb(255 255 255 / 0.4); stroke-dasharray: 2 4; }
+	.rose path { fill: rgb(255 255 255 / 0.55); }
+	.rose .tip { fill: #ffd27a; }
+	.slide.is-on .rose { animation: spin-in 1.6s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+	@keyframes spin-in { from { transform: rotate(-200deg) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+	.point { position: absolute; display: flex; flex-direction: column; align-items: center; font-size: 0.95rem; font-weight: 600; line-height: 1.2; width: 9rem; }
+	.point b { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #ffd27a; }
+	.p-n { top: 0; left: 50%; margin-left: -4.5rem; }
+	.p-s { bottom: 0; left: 50%; margin-left: -4.5rem; }
+	.p-e { right: -2.5rem; top: 50%; margin-top: -1.2rem; }
+	.p-w { left: -2.5rem; top: 50%; margin-top: -1.2rem; }
+	@media (max-width: 420px) { .p-e { right: -1.25rem; width: 6rem; } .p-w { left: -1.25rem; width: 6rem; } }
+	/* ===== Slides 4 onwards: showpieces ===== */
+	/* A slow aurora of coloured light drifting behind each one. */
+	.fx-slide { isolation: isolate; }
+	.aurora { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+	.aurora i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: 0.4; mix-blend-mode: screen; background: radial-gradient(circle, var(--c), transparent 62%); }
+	.aurora i:nth-child(1) { --c: var(--a1, #7fd0ff); left: -30vmax; top: -30vmax; }
+	.aurora i:nth-child(2) { --c: var(--a2, #ff9ec4); right: -35vmax; top: 10%; }
+	.aurora i:nth-child(3) { --c: var(--a3, #ffd27a); left: 10%; bottom: -40vmax; }
+	.slide.is-on .aurora i { animation: aurora 9s ease-in-out infinite alternate; }
+	.slide.is-on .aurora i:nth-child(2) { animation-duration: 11s; animation-delay: -3s; }
+	.slide.is-on .aurora i:nth-child(3) { animation-duration: 13s; animation-delay: -6s; }
+	@keyframes aurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(12vmax, 8vmax) scale(1.25); } 100% { transform: translate(-8vmax, 14vmax) scale(0.9); } }
+	.s-continents { --a1: #4fc3ff; --a2: #9b7bff; --a3: #c6f29f; }
+	.s-land { --a1: #ffcf5a; --a2: #ff7b47; --a3: #fff0a8; }
+	.s-photos { --a1: #ff6fb5; --a2: #ffb36b; --a3: #b98bff; }
+	.s-furthest { --a1: #8f7bff; --a2: #4fd1ff; --a3: #ff8fd8; }
+	.s-compass { --a1: #3ff5d0; --a2: #ffd27a; --a3: #4fa8ff; }
+	.s-final { --a1: #4f8bff; --a2: #ff6fb5; --a3: #ffd27a; }
+	/* The big number punches when it lands on its total; the slide quakes with it. */
+	.slide.is-on .huge.landed { animation: punch 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) forwards; }
+	@keyframes punch {
+		0% { opacity: 1; transform: scale(1); }
+		25% { opacity: 1; transform: scale(1.22); text-shadow: 0 0 40px rgb(255 255 255 / 0.9), 0 0 90px rgb(255 210 122 / 0.8); }
+		100% { opacity: 1; transform: none; text-shadow: 0 0 30px rgb(255 255 255 / 0.35), 0 6px 40px rgb(0 0 0 / 0.25); }
+	}
+	.slide.quake { animation: quake 0.45s ease-out; }
+	@keyframes quake { 0%, 100% { translate: 0 0; } 15% { translate: -8px 5px; } 30% { translate: 7px -6px; } 45% { translate: -5px -3px; } 60% { translate: 4px 4px; } 80% { translate: -2px 1px; } }
+	/* Continents: cards flip over and power up, then a shine keeps sweeping across them. */
+	.continent { position: relative; overflow: hidden; perspective: 600px; }
+	.c-icon { display: block; font-size: 1.7rem; line-height: 1.2; }
+	@media (max-width: 640px), (max-height: 720px) { .continent { padding: 0.5rem 0.4rem; } .c-icon { font-size: 1.25rem; } .s-continents .huge { font-size: clamp(4rem, 17vw, 7rem); } .flight-scene { margin-top: 1.25rem; } }
+	.slide.is-on .continent { animation: card-flip 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) var(--d) both; }
+	.slide.is-on .continent:not(.lit) { animation: card-flip 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) var(--d) both, nope-shake 0.45s ease-in-out calc(var(--d) + 0.6s); }
+	.slide.is-on .continent.lit { animation: card-flip 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) var(--d) both, light 0.5s calc(var(--d) + 0.45s) forwards, glow-beat 1.8s ease-in-out calc(var(--d) + 1s) infinite; }
+	@keyframes card-flip { from { opacity: 0; transform: rotateY(-180deg) scale(0.5); } to { opacity: 1; transform: none; } }
+	@keyframes nope-shake { 0%, 100% { translate: 0; } 20% { translate: -6px; } 40% { translate: 6px; } 60% { translate: -4px; } 80% { translate: 3px; } }
+	@keyframes glow-beat { 0%, 100% { box-shadow: 0 0 22px rgb(198 242 159 / 0.45); } 50% { box-shadow: 0 0 40px rgb(198 242 159 / 0.95); } }
+	.slide.is-on .continent.lit .c-icon { animation: icon-hop 0.6s cubic-bezier(0.2, 2, 0.4, 1) calc(var(--d) + 0.5s) both; }
+	@keyframes icon-hop { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: none; } }
+	.shine { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%); transform: translateX(-120%); pointer-events: none; }
+	.slide.is-on .continent.lit .shine { animation: shine 2.6s ease-in-out calc(var(--d) + 1.2s) infinite; }
+	@keyframes shine { 0% { transform: translateX(-120%); } 40%, 100% { transform: translateX(120%); } }
+	/* Land: each square drops in like a coin, then a ripple keeps running through them; a big ×UK badge slams down. */
+	.slide.is-on .land-grid i.on { animation: tile-on 0.4s cubic-bezier(0.2, 1.8, 0.4, 1) calc(0.7s + var(--i) * 0.035s) forwards, tile-ripple 2.2s ease-in-out calc(2.4s + var(--i) * 0.04s) infinite; }
+	@keyframes tile-on { 0% { transform: translateY(-14px) scale(0.3); } 50% { transform: scale(1.5); } to { background: #ffd27a; box-shadow: 0 0 10px rgb(255 210 122 / 0.9); transform: none; } }
+	@keyframes tile-ripple { 0%, 100% { background: #ffd27a; transform: none; } 15% { background: #fff6d8; transform: scale(1.25); } }
+	.uk-badge { position: relative; margin-top: 1rem; font-size: clamp(2.6rem, 9vw, 3.6rem); line-height: 1; font-weight: 700; color: #ffd27a; text-shadow: 0 0 24px rgb(255 210 122 / 0.7); opacity: 0; display: flex; align-items: baseline; gap: 0.4rem; }
+	.uk-badge small { font-size: 0.32em; color: #fff; text-shadow: none; font-weight: 600; }
+	.slide.is-on .uk-badge { animation: badge-slam 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) forwards, badge-glow 1.6s ease-in-out calc(var(--d) + 0.8s) infinite alternate; }
+	@keyframes badge-slam { 0% { opacity: 0; transform: scale(4) rotate(-14deg); } 60% { opacity: 1; transform: scale(0.9) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+	@keyframes badge-glow { from { opacity: 1; text-shadow: 0 0 18px rgb(255 210 122 / 0.5); } to { opacity: 1; text-shadow: 0 0 40px rgb(255 210 122 / 1); } }
+	/* Photos: camera flashes go off, and the mosaic keeps glinting. */
+	.flash { position: absolute; inset: 0; z-index: 3; background: #fff; opacity: 0; pointer-events: none; }
+	.slide.is-on .flash { animation: flash 0.45s ease-out var(--d) both; }
+	@keyframes flash { 0% { opacity: 0; } 12% { opacity: 0.75; } 100% { opacity: 0; } }
+	/* A camera drops in and snaps away: shutter, flash and iris on each shot, then a rapid burst.
+	   Each of the first three shots spits out a print that spins off to the side. */
+	.cam-wrap { position: relative; margin-bottom: 0.75rem; }
+	.camera { display: block; width: clamp(6.5rem, 22vw, 9.5rem); overflow: visible; filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.35)); opacity: 0; }
+	.cam-body { fill: #fff; }
+	.cam-top { fill: #f1e6ee; }
+	.cam-stripe { fill: #ff9ec4; }
+	.cam-btn { fill: #ff4f9a; }
+	.cam-bulb { fill: #ffe9a3; }
+	.cam-lens { fill: #2b1030; stroke: #ffd1e6; stroke-width: 4; }
+	.cam-glass { fill: #5b2f86; transform-box: fill-box; transform-origin: center; }
+	.cam-iris { fill: #0b0610; transform-box: fill-box; transform-origin: center; transform: scale(0); }
+	.cam-glint { fill: rgb(255 255 255 / 0.75); }
+	.cam-btn, .cam-bulb { transform-box: fill-box; transform-origin: center; }
+	.slide.is-on .camera { animation: cam-in 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) 0.05s both, cam-shoot 0.7s ease-out 0.6s 3, cam-shoot 0.12s linear 2.6s 6; }
+	.slide.is-on .cam-btn { animation: btn-press 0.7s ease-out 0.6s 3, btn-press 0.12s linear 2.6s 6; }
+	.slide.is-on .cam-iris { animation: iris 0.7s ease-out 0.6s 3, iris 0.12s linear 2.6s 6; }
+	.slide.is-on .cam-bulb { animation: bulb 0.7s ease-out 0.6s 3, bulb 0.12s linear 2.6s 6; }
+	.slide.is-on .cam-glass { animation: lens-zoom 2.4s ease-in-out 0.3s infinite alternate; }
+	@keyframes cam-in { from { opacity: 0; transform: translateY(-80px) rotate(-25deg) scale(0.5); } to { opacity: 1; transform: none; } }
+	@keyframes cam-shoot { 0% { opacity: 1; transform: none; } 10% { opacity: 1; transform: translateY(3px) scale(1.06, 0.93) rotate(-2deg); } 35%, 100% { opacity: 1; transform: none; } }
+	@keyframes btn-press { 0%, 40%, 100% { transform: none; } 8% { transform: translateY(4px) scaleY(0.5); } }
+	@keyframes iris { 0%, 100% { transform: scale(0); } 8% { transform: scale(1.05); } 30% { transform: scale(0); } }
+	@keyframes bulb { 0%, 100% { fill: #ffe9a3; filter: none; } 6% { fill: #fff; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 24px #fff6b0); } 35% { fill: #ffe9a3; filter: none; } }
+	@keyframes lens-zoom { from { transform: scale(1); } to { transform: scale(0.82); } }
+	.polaroid { position: absolute; left: 50%; top: 40%; z-index: -1; width: clamp(4.5rem, 14vw, 6.5rem); margin-left: calc(clamp(4.5rem, 14vw, 6.5rem) / -2); padding: 0.25rem 0.25rem 0.9rem; background: #fff; border-radius: 3px; box-shadow: 0 8px 20px rgb(0 0 0 / 0.4); opacity: 0; }
+	.polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #ddd; }
+	.slide.is-on .polaroid { animation: eject 1.1s cubic-bezier(0.2, 0.9, 0.3, 1) var(--d) forwards, develop-sway 3s ease-in-out calc(var(--d) + 1.1s) infinite alternate; }
+	.slide.is-on .polaroid img { animation: develop 1.6s ease-out var(--d) both; }
+	@keyframes eject {
+		0% { opacity: 0; transform: translate(0, 0) scale(0.25); }
+		15% { opacity: 1; transform: translate(0, -2.2rem) scale(0.55) rotate(0); }
+		100% { opacity: 1; transform: translate(calc(var(--x) * min(11rem, 36vw)), calc(var(--y) * 5rem)) rotate(var(--r)) scale(1); }
+	}
+	@keyframes develop-sway { from { opacity: 1; transform: translate(calc(var(--x) * min(11rem, 36vw)), calc(var(--y) * 5rem)) rotate(var(--r)) scale(1); } to { opacity: 1; transform: translate(calc(var(--x) * min(11rem, 36vw)), calc(var(--y) * 5rem - 4px)) rotate(calc(var(--r) * 0.6)) scale(1.03); } }
+	@keyframes develop { from { filter: brightness(2.6) saturate(0) blur(2px); } to { filter: none; } }
+	.slide.is-on .flash-burst { animation: flash-mini 0.12s linear 2.6s 6; }
+	@keyframes flash-mini { 0% { opacity: 0; } 15% { opacity: 0.4; } 100% { opacity: 0; } }
+	.slide.is-on .mosaic img { animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) forwards, glint 3.2s ease-in-out calc(var(--d) + 1.4s) infinite; }
+	@keyframes glint { 0%, 100% { opacity: 1; transform: scale(1) rotate(var(--r)); } 6% { opacity: 1; transform: scale(1.18) rotate(0deg); } 12% { opacity: 1; transform: scale(1) rotate(var(--r)); } }
+	.slide.is-on.s-photos .mosaic { animation: mosaic-breathe 6s ease-in-out infinite alternate; }
+	@keyframes mosaic-breathe { from { transform: scale(1); } to { transform: scale(1.08) rotate(-1deg); } }
+	/* Longest journey: the route glows as it draws, the jet trails sparks, and a bar fills around the world. */
+	.flight-scene .route-glow { fill: none; stroke: #ffd27a; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.06 1; stroke-dashoffset: 0.06; opacity: 0; filter: blur(3px); }
+	.slide.is-on .flight-scene .route-glow { animation: comet 2s ease-in-out 0.6s forwards; }
+	@keyframes comet { 0% { opacity: 1; stroke-dashoffset: 0.06; } 95% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -0.94; } }
+	.orbit { position: relative; margin-top: 1.4rem; width: min(22rem, 84vw); height: 0.85rem; border-radius: 9999px; background: rgb(255 255 255 / 0.15); }
+	.orbit-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #8f7bff, #4fd1ff, #ffd27a); box-shadow: 0 0 18px rgb(79 209 255 / 0.8); }
+	.orbit-fill b { position: absolute; right: -0.7rem; top: 50%; translate: 0 -50%; font-size: 1.1rem; filter: drop-shadow(0 0 6px #fff); }
+	.slide.is-on .orbit-fill { animation: orbit-fill 1.8s cubic-bezier(0.3, 0.6, 0.2, 1) 2.1s forwards; }
+	@keyframes orbit-fill { to { width: var(--to); } }
+	.orbit-label { position: absolute; top: 1.3rem; left: 0; right: 0; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgb(255 255 255 / 0.75); }
+	/* Compass: the rose whirls in and wobbles to rest; each record flies in from its own direction. */
+	.slide.is-on .rose { animation: spin-in 1.4s cubic-bezier(0.2, 0.9, 0.2, 1) both, wobble 3.4s ease-in-out 1.4s infinite; }
+	@keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(9deg); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+	.p-n { --fx: 0; --fy: -9rem; } .p-e { --fx: 9rem; --fy: 0; } .p-s { --fx: 0; --fy: 9rem; } .p-w { --fx: -9rem; --fy: 0; }
+	.slide.is-on .point { animation: point-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d) both; }
+	@keyframes point-in { from { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(2.2); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+	.compass .c-rays { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+	.compass .c-rays line { stroke: #ffd27a; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px #ffd27a); }
+	.slide.is-on .compass .c-rays line { animation: ray-draw 0.4s ease-out var(--d) forwards, ray-pulse 1.4s ease-in-out calc(var(--d) + 0.5s) infinite alternate; }
+	@keyframes ray-draw { to { stroke-dashoffset: 0; } }
+	@keyframes ray-pulse { from { opacity: 0.35; } to { opacity: 1; } }
+	/* Final: fireworks, and a title that shimmers. */
+	.fw { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+	.slide.is-on .fw { animation: fw 3s linear var(--d) 3; }
+	@keyframes fw { to { opacity: 0; } }
+	.slide.is-on .final-title {
+		background: linear-gradient(100deg, #fff 20%, #ffd27a 40%, #ff9ec4 50%, #7fd0ff 60%, #fff 80%) 0 0 / 250% 100%;
+		-webkit-background-clip: text; background-clip: text; color: transparent;
+		animation: story-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both, shimmer 3s linear 1s infinite;
+	}
+	.slide.is-on .intro-start { animation: cta 1.8s ease-in-out 1.2s infinite; }
+	@keyframes cta { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6), 0 10px 25px rgb(0 0 0 / 0.3); } 50% { box-shadow: 0 0 0 14px rgb(255 255 255 / 0), 0 10px 25px rgb(0 0 0 / 0.3); } }
+	/* ===== Fact slides ===== */
+	.s-lang { background: radial-gradient(circle at 40% 30%, rgb(16 150 120 / 0.92), rgb(6 48 44 / 0.97)); --a1: #3ff5d0; --a2: #ffd27a; --a3: #4fa8ff; }
+	.s-money { background: radial-gradient(circle at 60% 30%, rgb(40 130 60 / 0.92), rgb(10 42 22 / 0.97)); --a1: #ffd27a; --a2: #c6f29f; --a3: #fff0a8; }
+	.s-size { background: radial-gradient(circle at 30% 30%, rgb(200 60 60 / 0.9), rgb(60 14 30 / 0.97)); --a1: #ff8f6b; --a2: #ffd27a; --a3: #ff6fb5; }
+	.s-hemi { background: radial-gradient(circle at 50% 40%, rgb(30 110 200 / 0.9), rgb(8 30 70 / 0.97)); --a1: #4fd1ff; --a2: #c6f29f; --a3: #8f7bff; }
+	.s-moon { background: radial-gradient(circle at 70% 20%, rgb(40 40 110 / 0.95), rgb(3 4 18 / 0.98)); --a1: #8f7bff; --a2: #4fd1ff; --a3: #ff8fd8; }
+	.s-facts { background: radial-gradient(circle at 50% 30%, rgb(170 60 190 / 0.9), rgb(50 14 70 / 0.97)); --a1: #ff9ec4; --a2: #ffd27a; --a3: #7fd0ff; }
+	.huge.long { font-size: clamp(3.2rem, 13vw, 7rem); }
+	/* Hello: speech bubbles pop up all around in the languages heard. */
+	.bubbles { position: absolute; inset: 0; pointer-events: none; }
+	.bubble { position: absolute; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; padding: 0.3rem 0.7rem 0.35rem; border-radius: 1rem; background: hsl(var(--h) 90% 72%); color: #1b1230; box-shadow: 0 6px 16px rgb(0 0 0 / 0.25); line-height: 1.1; opacity: 0; }
+	.bubble::after { content: ''; position: absolute; bottom: -6px; left: 30%; border: 7px solid transparent; border-top-color: hsl(var(--h) 90% 72%); border-bottom: 0; }
+	.bubble b { font-size: clamp(0.8rem, 2.2vw, 1.05rem); }
+	.bubble small { font-size: 0.6rem; font-weight: 600; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.08em; }
+	.slide.is-on .bubble { animation: bubble-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) var(--d) both, float 2.6s ease-in-out calc(var(--d) + 0.6s) infinite alternate; }
+	@keyframes bubble-pop { from { opacity: 0; transform: scale(0) rotate(-25deg); } to { opacity: 1; transform: none; } }
+	@keyframes float { from { opacity: 1; transform: translateY(0) rotate(-2deg); } to { opacity: 1; transform: translateY(-8px) rotate(2deg); } }
+	@media (max-width: 640px) { .bubble:nth-child(2n) { display: none; } .bubble { padding: 0.15rem 0.45rem 0.2rem; } .bubble b { font-size: 0.75rem; } .bubble small { font-size: 0.5rem; } }
+	/* Money: coins rain down spinning and land with a clink; then the euro badge slams. */
+	.coins { margin-top: 1.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: min(30rem, 92vw); }
+	.coin { display: grid; place-items: center; width: clamp(2.3rem, 7vw, 2.9rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #f5c542 45%, #b8860b); border: 2px solid #8a6508; color: #4a3300; font-weight: 800; font-size: clamp(0.65rem, 2vw, 0.85rem); box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2), 0 4px 10px rgb(0 0 0 / 0.3); opacity: 0; }
+	.slide.is-on .coin { animation: coin-in 0.75s cubic-bezier(0.3, 0.8, 0.4, 1.2) var(--d) both, coin-shine 2.4s ease-in-out calc(var(--d) + 1s) infinite; }
+	@keyframes coin-in { 0% { opacity: 0; transform: translateY(-55vh) rotateY(0); } 70% { opacity: 1; transform: translateY(6px) rotateY(1080deg); } 100% { opacity: 1; transform: none; } }
+	@keyframes coin-shine { 0%, 80%, 100% { opacity: 1; transform: none; filter: none; } 88% { opacity: 1; transform: rotateY(180deg) scale(1.1); filter: brightness(1.4); } }
+	/* Size: the biggest country draws itself; the smallest is a speck under a magnifying glass. */
+	.size-pair { margin-top: 1.25rem; display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 5vw, 3rem); }
+	.size-pair figure { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+	.size-pair figcaption { font-weight: 700; display: flex; flex-direction: column; align-items: center; font-size: 0.95rem; }
+	.size-pair figcaption small { font-weight: 500; font-size: 0.75rem; opacity: 0.8; }
+	.size-big svg { width: clamp(9rem, 34vw, 14rem); overflow: visible; }
+	.land-shape { fill: rgb(255 210 122 / 0); stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: round; }
+	.slide.is-on .land-shape { animation: shape-draw 1.6s ease-in-out 0.7s forwards, shape-fill 0.6s ease-out 2.2s forwards; }
+	@keyframes shape-draw { to { stroke-dashoffset: 0; } }
+	@keyframes shape-fill { to { fill: rgb(255 210 122 / 0.9); filter: drop-shadow(0 0 14px rgb(255 210 122 / 0.6)); } }
+	.tiny-spot { position: relative; display: grid; place-items: center; width: 5rem; height: 5rem; }
+	.tiny-dot { width: 3px; height: 3px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 0 0 rgb(255 210 122 / 0.8); }
+	.slide.is-on .tiny-dot { animation: tiny-ping 1.4s ease-out 1.5s infinite; }
+	@keyframes tiny-ping { 0% { box-shadow: 0 0 0 0 rgb(255 210 122 / 0.9); } 100% { box-shadow: 0 0 0 26px rgb(255 210 122 / 0); } }
+	.magnifier { position: absolute; font-size: 2.6rem; opacity: 0; }
+	.slide.is-on .magnifier { animation: magnify 1.2s cubic-bezier(0.2, 1.2, 0.4, 1) 2.6s forwards, hover-glass 2s ease-in-out 3.8s infinite alternate; }
+	@keyframes magnify { from { opacity: 0; transform: translate(3rem, -3rem) rotate(40deg) scale(0.4); } to { opacity: 1; transform: translate(0.6rem, 0.4rem); } }
+	@keyframes hover-glass { from { opacity: 1; transform: translate(0.6rem, 0.4rem); } to { opacity: 1; transform: translate(0.2rem, 0.7rem) rotate(-8deg); } }
+	/* Hemispheres: halves of the globe light up in turn as each is ticked off. */
+	.hemi-globe { position: relative; margin: 2.4rem 0 2.6rem; width: clamp(9rem, 32vw, 12rem); aspect-ratio: 1; }
+	.hemi-globe svg { width: 100%; height: 100%; overflow: visible; }
+	.hemi-sea { fill: rgb(255 255 255 / 0.08); }
+	.hemi-rim { fill: none; stroke: rgb(255 255 255 / 0.6); stroke-width: 2; }
+	.hemi-line { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+	.slide.is-on .hemi-line { animation: draw-route 0.8s ease-out 0.5s forwards; }
+	.hemi-half { opacity: 0; mix-blend-mode: screen; }
+	.h-n { fill: #4fd1ff; } .h-s { fill: #ff8fd8; } .h-e { fill: #c6f29f; } .h-w { fill: #ffd27a; }
+	.slide.is-on .hemi-half { animation: hemi-on 0.6s ease-out var(--d) forwards; }
+	@keyframes hemi-on { 0% { opacity: 0; } 40% { opacity: 0.95; } 100% { opacity: 0.5; } }
+	.hemi-tag { position: absolute; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 9999px; background: rgb(255 255 255 / 0.12); color: rgb(255 255 255 / 0.5); white-space: nowrap; }
+	.hemi-tag.on { opacity: 0; }
+	.slide.is-on .hemi-tag.on { animation: tag-on 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) var(--d) forwards; }
+	@keyframes tag-on { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; background: #fff; color: #0d2a4a; box-shadow: 0 0 18px rgb(255 255 255 / 0.6); } }
+	.t-n { top: -1.9rem; left: 50%; translate: -50% 0; } .t-s { bottom: -1.9rem; left: 50%; translate: -50% 0; }
+	.t-e { right: -1rem; top: 50%; translate: 100% -50%; } .t-w { left: -1rem; top: 50%; translate: -100% -50%; }
+	/* Moon: a rocket flies from the Earth towards the Moon across a twinkling starfield. */
+	.starfield { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent), radial-gradient(1px 1px at 75% 55%, #fff, transparent), radial-gradient(2px 2px at 88% 25%, #fff, transparent), radial-gradient(1px 1px at 20% 90%, #fff, transparent), radial-gradient(1.5px 1.5px at 65% 85%, #fff, transparent), radial-gradient(1px 1px at 45% 45%, #fff, transparent); background-size: 260px 260px; opacity: 0.8; }
+	.slide.is-on .starfield { animation: twinkle 2.2s ease-in-out infinite alternate, drift-stars 30s linear infinite; }
+	@keyframes twinkle { from { opacity: 0.4; } to { opacity: 1; } }
+	@keyframes drift-stars { to { background-position: -260px 60px; } }
+	.space { margin-top: 1.6rem; display: flex; align-items: center; gap: 0.6rem; width: min(28rem, 90vw); }
+	.space-earth, .space-moon { font-size: clamp(2.2rem, 8vw, 3rem); line-height: 1; filter: drop-shadow(0 0 12px rgb(127 208 255 / 0.6)); }
+	.space-moon { filter: drop-shadow(0 0 16px rgb(255 240 200 / 0.8)); }
+	.slide.is-on .space-earth { animation: spin-earth 6s linear infinite; }
+	@keyframes spin-earth { to { transform: rotate(360deg); } }
+	.space-track { position: relative; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 6px, transparent 6px 12px); }
+	.space-trail { position: absolute; left: 0; top: -1px; height: 4px; width: 0; border-radius: 4px; background: linear-gradient(90deg, transparent, #ffb36b, #fff); box-shadow: 0 0 12px #ffb36b; }
+	.rocket { position: absolute; left: 0; top: 50%; translate: -50% -50%; font-size: 1.8rem; rotate: 45deg; }
+	.slide.is-on .rocket { animation: rocket-go 2.6s cubic-bezier(0.5, 0, 0.3, 1) 1s both, rocket-shake 0.12s linear 1s 22; }
+	.slide.is-on .space-trail { animation: trail-go 2.6s cubic-bezier(0.5, 0, 0.3, 1) 1s both; }
+	@keyframes rocket-go { from { left: 0; } to { left: var(--to); } }
+	@keyframes trail-go { from { width: 0; } to { width: var(--to); } }
+	@keyframes rocket-shake { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+	/* Facts: three cards dealt from the deck, picked at random. */
+	.fact-deck { margin-top: 1.25rem; display: grid; gap: 0.75rem; width: min(40rem, 92vw); grid-template-columns: repeat(3, 1fr); }
+	@media (max-width: 720px) { .fact-deck { grid-template-columns: 1fr; width: min(24rem, 90vw); gap: 0.5rem; } }
+	.fact-card { position: relative; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 0.9rem 1rem; border-radius: 0.9rem; background: #fff; color: #2a1640; text-align: left; box-shadow: 0 12px 28px rgb(0 0 0 / 0.35); opacity: 0; }
+	.fact-emoji { position: absolute; top: -0.9rem; right: 0.6rem; font-size: 1.6rem; }
+	.fact-place { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: #a3307a; }
+	.fact-text { font-size: 0.88rem; line-height: 1.35; }
+	@media (max-width: 720px) { .fact-text { font-size: 0.8rem; } .fact-card { padding: 0.6rem 0.8rem 0.7rem; } }
+	.slide.is-on .fact-card { animation: deal 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) var(--d) both; }
+	@keyframes deal { from { opacity: 0; transform: translate(0, 60vh) rotate(25deg) scale(0.6); } to { opacity: 1; transform: rotate(var(--r)); } }
+	/* ===== Final slide: sharing ===== */
+	.s-final { justify-content: safe center; overflow-y: auto; }
+	.final-actions { margin-top: 1.5rem; }
+	.share-box { position: relative; margin-top: 2.75rem; padding: 1.4rem 1.25rem 1rem; border-radius: 1.25rem; background: rgb(255 255 255 / 0.1); border: 1px solid rgb(255 255 255 / 0.22); backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgb(0 0 0 / 0.25); max-width: min(34rem, 94vw); }
+	.like-thumb { position: absolute; top: -1.6rem; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: linear-gradient(160deg, #3f9bff, #1060e0); border: 3px solid #fff; box-shadow: 0 6px 18px rgb(16 96 224 / 0.6); opacity: 0; }
+	.like-thumb svg { width: 1.5rem; fill: #fff; }
+	.slide.is-on .like-thumb { animation: like-pop 0.9s cubic-bezier(0.2, 1.9, 0.4, 1) 1.1s forwards, like-beat 1.6s ease-in-out 2.2s infinite; }
+	@keyframes like-pop { 0% { opacity: 0; transform: scale(0) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.4) rotate(12deg); } 100% { opacity: 1; transform: none; } }
+	@keyframes like-beat { 0%, 100% { opacity: 1; transform: none; } 12% { opacity: 1; transform: scale(1.22) rotate(-10deg); } 24% { opacity: 1; transform: scale(0.96); } 36% { opacity: 1; transform: scale(1.08) rotate(4deg); } 50% { opacity: 1; transform: none; } }
+	.share-title { font-size: clamp(1.15rem, 3.6vw, 1.45rem); }
+	.share-hot { background: linear-gradient(90deg, #ffd27a, #ff8fd8, #7fd0ff, #ffd27a); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: hot-shift 3s linear infinite; }
+	@keyframes hot-shift { to { background-position: 300% 0; } }
+	.share-row { margin-top: 0.9rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+	.share-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.95rem; border-radius: 9999px; background: var(--c); color: #fff; font-weight: 700; font-size: 0.85rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.3), inset 0 -2px 0 rgb(0 0 0 / 0.2); opacity: 0; transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; }
+	.share-btn svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
+	.share-btn:hover, .share-btn:focus-visible { transform: translateY(-3px) scale(1.06); box-shadow: 0 10px 24px rgb(0 0 0 / 0.35), 0 0 0 3px rgb(255 255 255 / 0.35); }
+	.share-btn:active { transform: scale(0.94); }
+	.slide.is-on .share-btn { animation: share-in 0.6s cubic-bezier(0.2, 1.8, 0.4, 1) var(--d) both; }
+	@keyframes share-in { from { opacity: 0; transform: translateY(24px) scale(0.3) rotate(-15deg); } to { opacity: 1; transform: none; } }
+	.share-btn.shared { animation: share-hit 0.6s cubic-bezier(0.2, 1.8, 0.4, 1) both !important; }
+	@keyframes share-hit { 0% { opacity: 1; transform: scale(1); } 30% { opacity: 1; transform: scale(1.3) rotate(-6deg); } 60% { opacity: 1; transform: scale(0.92) rotate(3deg); } 100% { opacity: 1; transform: none; } }
+	.share-status { min-height: 1.1rem; margin-top: 0.5rem; font-size: 0.8rem; font-weight: 600; color: #c6f29f; }
+	@media (max-width: 640px) { .share-btn span { display: none; } .share-btn { padding: 0.7rem; } .share-btn svg { width: 1.25rem; height: 1.25rem; } }
+	/* Reactions float up the slide, like a live video feed. */
+	.reactions { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+	.reaction { position: absolute; bottom: -3rem; left: var(--x); font-size: calc(1.6rem * var(--s)); opacity: 0; }
+	.slide.is-on .reaction { animation: react-up 5.5s ease-in var(--d) infinite; }
+	@keyframes react-up { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 10% { opacity: 0.9; transform: translate(var(--sway), -10vh) scale(1); } 50% { transform: translate(calc(var(--sway) * -1), -55vh) scale(1); opacity: 0.75; } 100% { opacity: 0; transform: translate(var(--sway), -110vh) scale(0.8); } }
+	/* Create your own: a gold pill with a sheen sweeping across it. */
+	.create-own { position: relative; overflow: hidden; margin-top: 1.4rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.4rem; border-radius: 9999px; background: linear-gradient(135deg, #ffe29a, #ffb347 55%, #ff7e5f); color: #3a1d00; font-weight: 800; box-shadow: 0 8px 26px rgb(255 160 70 / 0.45); transition: transform 0.15s; }
+	.create-own::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.75) 50%, transparent 70%); translate: -120% 0; }
+	.slide.is-on .create-own::after { animation: sheen 2.6s ease-in-out 3s infinite; }
+	@keyframes sheen { 0% { translate: -120% 0; } 45%, 100% { translate: 120% 0; } }
+	.create-own:hover { transform: translateY(-2px) scale(1.04); }
+	.final-links a { color: inherit; }
+	.intro.leaving { opacity: 0; }
+	.intro-start { transition: transform 0.15s; }
+	.intro-start:hover { transform: scale(1.04); }
+	@keyframes pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) {
+		.slide .a, .slide.is-on .a { animation: none !important; opacity: 1; }
+		.story-bar.now i { animation: none; transform: scaleX(1); }
+		.story-ring { stroke-dashoffset: var(--to); }
+		.land-grid i.on { background: #ffd27a; }
+		.mosaic img { opacity: 1; transform: rotate(var(--r)); }
+		.flight-scene .route { stroke-dashoffset: 0; }
+		.stamp, .slide.is-on .stamp { animation: none !important; opacity: 0.88; }
+		.sun-g { transform: none; }
+		.birds, .jet2, .dust, .s-travel::before { display: none; }
+		.slide .ch, .slide.is-on .ch { animation: none !important; opacity: 1; }
+		.love-trail, .love-plane-x, .love-burst { display: none; }
+		.uk-badge { opacity: 1; }
+		.orbit-fill { width: var(--to); }
+		.compass .c-rays line { stroke-dashoffset: 0; }
+		.aurora, .flash, .shine { display: none; }
+		.camera { opacity: 1; }
+		.typed .tch { visibility: visible; }
+		.typed .tch::after { display: none; }
+		.like-thumb, .share-btn { opacity: 1; }
+		.reactions { display: none; }
+		.bubble, .coin, .fact-card, .hemi-tag.on, .magnifier { opacity: 1; }
+		.land-shape { stroke-dashoffset: 0; fill: rgb(255 210 122 / 0.9); }
+		.hemi-half { opacity: 0.5; }
+		.hemi-line { stroke-dashoffset: 0; }
+		.rocket { left: var(--to); }
+		.space-trail { width: var(--to); }
+		.polaroid { display: none; }
+		.slide.is-on * { animation: none !important; }
+		.continent.lit { background: rgb(198 242 159 / 0.95); color: #10341c; }
+	}
+	@media (prefers-reduced-motion: reduce) { .gate-photo, .gate-play { animation: none; } }
+</style>
