@@ -73,8 +73,11 @@ const timesUk = Math.round(stats.landKm2 / 243_610);
 const aroundWorld = Math.round((stats.records.furthest.km / 40_075) * 100);
 const withPhotos = trips.filter((t) => (t.data.images?.length ?? 0) > 0);
 const photoPlaces = withPhotos.length;
-// 18 tiles, repeating the places with photos if there are fewer, spread so the same one isn't side by side.
-const mosaic = withPhotos.length ? Array.from({ length: 18 }, (_, i) => mapThumbUrl(withPhotos[(i * 7) % withPhotos.length])) : [];
+// Every travel photo, as a tiny thumbnail, taking each place in turn so one trip doesn't fill a corner.
+const mosaic: string[] = [];
+for (let n = 0; mosaic.length < stats.photos; n++) {
+	for (const t of withPhotos) if (n < t.data.images!.length) mosaic.push(`/static/img/thumbs/travel-photos/${t.id}/${n + 1}.webp`);
+}
 const compass = [
 	{ dir: 'n', label: 'North', word: 'northern', name: stats.records.north.name },
 	{ dir: 'e', label: 'East', word: 'eastern', name: stats.records.east.name },
@@ -275,7 +278,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 
 		<section class="slide s-photos" data-slide>
 			<div class="mosaic" aria-hidden="true">
-				{mosaic.map((src, i) => <img src={src} alt="" loading="lazy" style={`--d: ${(0.2 + i * 0.07).toFixed(2)}s; --r: ${((i * 37) % 13) - 6}deg`} />)}
+				{mosaic.map((src, i) => <img data-src={src} alt="" width="72" height="72" decoding="async" style={`--d: ${(0.15 + ((i * 53) % mosaic.length) * (2.2 / mosaic.length)).toFixed(2)}s; --r: ${((i * 37) % 13) - 6}deg`} />)}
 			</div>
 			<p class="a kicker" style="--d: 0s">Along the way I took</p>
 			<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.photos}>{stats.photos}</span></p>
@@ -324,12 +327,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 		<img alt="" width="128" height="128" class="block h-24 w-32 object-cover" data-map-label-photo hidden />
 		<span class="block px-2 py-1" data-map-label-text></span>
 	</div>
-	<p class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-gray-200 px-3 py-2 text-xs text-gray-600">
-		<span class="inline-block h-3 w-3 rounded-sm legend-visited" aria-hidden="true"></span> Visited
-		<span class="ml-3 inline-block h-2.5 w-2.5 rounded-full legend-pin" aria-hidden="true"></span> Place with its own page
-		<span class="ml-auto hidden sm:inline" data-globe-hint hidden>Click a place · drag to spin · scroll or pinch to zoom ·</span>
-		<span class="hidden sm:inline">Map data: Natural Earth</span>
-	</p>
+	<p class="map-credit pointer-events-none absolute bottom-1 right-2 z-10 text-[10px] text-gray-500">Map data: Natural Earth</p>
 </div>
 
 <div class="mt-4" data-continents>
@@ -412,9 +410,6 @@ const graticule = draw(geoGraticule10()) ?? '';
 	svg a { outline: none; }
 	svg a:focus-visible path, svg a:focus-visible circle { stroke: #111; stroke-width: 1.5; }
 	:global(html.dark) svg a:focus-visible path, :global(html.dark) svg a:focus-visible circle { stroke: #fff; }
-	.legend-visited { background: #9fce7f; }
-	:global(html.dark) .legend-visited { background: #4a7a32; }
-	.legend-pin { background: #2563c9; }
 	[data-zoom]:hover, [data-fullscreen]:hover { background: var(--color-gray-100); }
 	.fs-exit { display: none; }
 
@@ -431,7 +426,9 @@ const graticule = draw(geoGraticule10()) ?? '';
 	.travel-map.experience .land path { fill: #24384a; stroke: #0f2a44; }
 	.travel-map.experience .land path.visited { fill: #7fc25a; }
 	.travel-map.experience .land a:hover path.visited { fill: #a8e07f; }
-	.travel-map.experience > p:last-child { background: rgb(4 10 20 / 0.85); color: #b6c6d6; border-color: #1c2c3d; }
+	.travel-map.experience .map-credit { color: rgb(182 198 214 / 0.7); }
+	/* On phones the card sits under the globe, where the credit would be: hide the credit meanwhile. */
+	@media (max-width: 639px) { .place-card:not([hidden]) ~ .map-credit { display: none; } }
 	.arcs :global(path) { fill: none; stroke: #ffd27a; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; filter: drop-shadow(0 0 3px rgb(255 200 100 / 0.8)); transition: stroke-dashoffset 1.6s ease-out; }
 	.arcs :global(path.drawn) { stroke-dashoffset: 0; }
 	.arcs :global(path.home-dot) { stroke-dasharray: none; stroke-dashoffset: 0; }
@@ -546,8 +543,8 @@ const graticule = draw(geoGraticule10()) ?? '';
 	.slide.is-on .land-grid i.on { animation: tile-on 0.35s calc(0.7s + var(--i) * 0.035s) forwards; }
 	@keyframes tile-on { 50% { transform: scale(1.35); } to { background: #ffd27a; box-shadow: 0 0 8px rgb(255 210 122 / 0.8); } }
 	/* Photos: a mosaic of places tumbling in behind the number. */
-	.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 3.5rem 0.75rem 1rem; opacity: 0.38; align-content: center; }
-	.mosaic img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; opacity: 0; transform: scale(0.4) rotate(var(--r)); }
+	.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(40px, 6.5vw, 76px), 1fr)); gap: 6px; padding: 3.25rem 6px 6px; opacity: 0.42; align-content: center; overflow: hidden; }
+	.mosaic img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; opacity: 0; transform: scale(0.4) rotate(var(--r)); }
 	.slide.is-on .mosaic img { animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) forwards; }
 	@keyframes pop { to { opacity: 1; transform: scale(1) rotate(var(--r)); } }
 	.s-photos > :not(.mosaic) { position: relative; }
@@ -613,11 +610,11 @@ const graticule = draw(geoGraticule10()) ?? '';
 	/* Full screen: the map fills the screen (with the browser's full-screen mode where it has one, or
 	   fixed over the page where it doesn't, as on iPhones), and the globe grows to fill it. */
 	.travel-map.is-full { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; height: 100dvh; border-radius: 0; border: 0; }
-	.travel-map.is-full svg { flex: 1; min-height: 0; height: 100%; }
+	.travel-map.is-full svg[data-globe] { flex: 1; min-height: 0; height: 100%; }
 	.travel-map.is-full .fs-enter { display: none; }
 	.travel-map.is-full .fs-exit { display: inline; }
 	@media (max-width: 639px) {
-		.travel-map.is-full .place-card { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 3rem; border-radius: 0.5rem; border: 1px solid var(--color-gray-200); overflow: hidden; max-height: calc(100% - 6rem); overflow-y: auto; }
+		.travel-map.is-full .place-card { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--color-gray-200); overflow: hidden; max-height: calc(100% - 6rem); overflow-y: auto; }
 	}
 	.continent-card { transition: border-color 0.15s, box-shadow 0.15s; }
 	.continent-card:hover { border-color: var(--color-primary); }
@@ -923,7 +920,20 @@ const graticule = draw(geoGraticule10()) ?? '';
 			const a = audio();
 			if (a && master) master.gain.setTargetAtTime(muted ? 0 : 0.7, a.currentTime, 0.1);
 		});
-		// A slow, warm chord that breathes, for the background.
+		// Calm background music: a low, soft chord drifting slowly between two shapes, through a gentle
+		// filter and a long reverb, so it sits quietly behind everything else.
+		const PAD_LEVEL = 0.06;
+		const reverb = (a: AudioContext) => {
+			const seconds = 3.5;
+			const ir = a.createBuffer(2, Math.floor(a.sampleRate * seconds), a.sampleRate);
+			for (let ch = 0; ch < 2; ch++) {
+				const d = ir.getChannelData(ch);
+				for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+			}
+			const conv = a.createConvolver();
+			conv.buffer = ir;
+			return conv;
+		};
 		const startPad = () => {
 			const a = audio();
 			if (!a || !master || pad) return;
@@ -931,32 +941,49 @@ const graticule = draw(geoGraticule10()) ?? '';
 			gain.gain.value = 0;
 			const filter = a.createBiquadFilter();
 			filter.type = 'lowpass';
-			filter.frequency.value = 700;
-			filter.Q.value = 0.7;
+			filter.frequency.value = 420;
+			filter.Q.value = 0.4;
 			const lfo = a.createOscillator();
 			const lfoDepth = a.createGain();
-			lfo.frequency.value = 0.08;
-			lfoDepth.gain.value = 350;
+			lfo.frequency.value = 0.04;
+			lfoDepth.gain.value = 140;
 			lfo.connect(lfoDepth).connect(filter.frequency);
-			const voices = [110, 164.81, 220, 277.18, 329.63].flatMap((f, i) => [-4, 4].map((cents) => {
+			const dry = a.createGain();
+			dry.gain.value = 0.6;
+			const wet = a.createGain();
+			wet.gain.value = 0.7;
+			const space = reverb(a);
+			filter.connect(dry).connect(gain);
+			filter.connect(space).connect(wet).connect(gain);
+			gain.connect(master);
+			// A major 9 and D major 9, low down; the voices glide between them every 12 seconds.
+			const CHORDS = [[55, 110, 164.81, 207.65, 246.94], [73.42, 110, 146.83, 185, 220]];
+			const voices = CHORDS[0].flatMap((f) => [-3, 3].map((cents) => {
 				const o = a.createOscillator();
-				o.type = i % 2 ? 'triangle' : 'sine';
+				o.type = 'sine';
 				o.frequency.value = f;
 				o.detune.value = cents;
-				o.connect(filter);
+				const v = a.createGain();
+				v.gain.value = f < 80 ? 0.9 : 0.55;
+				o.connect(v).connect(filter);
 				return o;
 			}));
-			filter.connect(gain).connect(master);
+			let which = 0;
+			const drift = setInterval(() => {
+				which = 1 - which;
+				voices.forEach((o, i) => o.frequency.setTargetAtTime(CHORDS[which][i >> 1], a.currentTime, 2.5));
+			}, 12000);
 			const t = a.currentTime;
-			gain.gain.linearRampToValueAtTime(0.07, t + 3);
+			gain.gain.linearRampToValueAtTime(PAD_LEVEL, t + 5);
 			[...voices, lfo].forEach((o) => o.start(t));
 			pad = {
 				gain,
 				stop: () => {
+					clearInterval(drift);
 					const now = a.currentTime;
 					gain.gain.cancelScheduledValues(now);
-					gain.gain.setTargetAtTime(0, now, 0.5);
-					[...voices, lfo].forEach((o) => o.stop(now + 3));
+					gain.gain.setTargetAtTime(0, now, 0.6);
+					[...voices, lfo].forEach((o) => o.stop(now + 4));
 				},
 			};
 		};
@@ -1002,6 +1029,21 @@ const graticule = draw(geoGraticule10()) ?? '';
 			});
 		};
 		const chime = () => { bell(880); bell(1318.5, 0.08, 0.09); };
+		// A soft tick for a number counting up, rising a little in pitch as it nears the total.
+		const tick = (progress: number) => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const o = a.createOscillator();
+			const g = a.createGain();
+			o.type = 'triangle';
+			o.frequency.value = 900 + progress * 700;
+			g.gain.setValueAtTime(0.035, t);
+			g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+			o.connect(g).connect(master);
+			o.start(t);
+			o.stop(t + 0.06);
+		};
 		const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
 		// ---- A starfield behind the globe, drifting as it turns. ----
@@ -1065,7 +1107,8 @@ const graticule = draw(geoGraticule10()) ?? '';
 
 		// Numbers on a story slide count up from zero.
 		const countUp = (root: Element) => {
-			root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+			root.querySelectorAll<HTMLElement>('[data-count]').forEach((el, index) => {
+				const audible = index === 0 && experience; // one counter per slide makes the sound
 				const end = Number(el.dataset.count);
 				const suffix = el.dataset.suffix ?? '';
 				const decimals = Number(el.dataset.decimals ?? 0);
@@ -1073,10 +1116,17 @@ const graticule = draw(geoGraticule10()) ?? '';
 				if (reduceMotion) { el.textContent = show(end); return; }
 				el.textContent = show(0);
 				const t0 = performance.now() + 300;
+				let shown = '';
+				let lastTick = 0;
 				const step = (now: number) => {
 					const t = Math.max(0, Math.min(1, (now - t0) / 1500));
 					const f = 10 ** decimals;
-					el.textContent = show(Math.round(end * (1 - (1 - t) ** 3) * f) / f);
+					const text = show(Math.round(end * (1 - (1 - t) ** 3) * f) / f);
+					// Ticks follow the digits, so they slow down as the number settles.
+					if (audible && text !== shown && t > 0 && t < 1 && now - lastTick > 45) { tick(t); lastTick = now; }
+					if (audible && t >= 1) bell(1046.5, 0.08); // lands on the total
+					shown = text;
+					el.textContent = text;
 					if (t < 1) requestAnimationFrame(step);
 				};
 				requestAnimationFrame(step);
@@ -1205,7 +1255,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 				setView('europe');
 				flyTo(views.europe);
 				whoosh();
-				if (pad && ac) pad.gain.gain.setTargetAtTime(0.035, ac.currentTime, 1); // quieter while exploring
+				if (pad && ac) pad.gain.gain.setTargetAtTime(PAD_LEVEL * 0.55, ac.currentTime, 1.5); // quieter while exploring
 				launchArcs();
 				svg.focus({ preventScroll: true });
 			}
@@ -1232,6 +1282,8 @@ const graticule = draw(geoGraticule10()) ?? '';
 			starLoop = requestAnimationFrame(twinkle);
 			startPad();
 			whoosh(1.6);
+			// The photo mosaic's 158 thumbnails load now, while the first slides play.
+			intro.querySelectorAll<HTMLImageElement>('.mosaic img[data-src]').forEach((img) => { img.src = img.dataset.src!; img.removeAttribute('data-src'); });
 			intro.hidden = false;
 			setPaused(false);
 			slideAt = 0;
@@ -1472,7 +1524,6 @@ const graticule = draw(geoGraticule10()) ?? '';
 				render(); // puts the photos on
 				map.querySelectorAll<HTMLElement>('[data-globe-controls]').forEach((c) => (c.hidden = false));
 				experienceRow.hidden = false;
-				map.querySelector<HTMLElement>('[data-globe-hint]')!.hidden = false;
 			})
 			.catch(() => {});
 	}
