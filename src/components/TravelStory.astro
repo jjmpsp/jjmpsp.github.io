@@ -450,7 +450,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</svg>
 	</section>
 
-	<section class="slide s-countries" data-slide data-ms="10500">
+	<section class="slide s-countries" data-slide data-ms="13500">
 		<div class="fireworks" data-sfx="burst" aria-hidden="true">
 			{FIREWORKS.map((fw) => (
 				<span class="firework" style={`left: ${fw.x}%; top: ${fw.y}%; --c: ${fw.c}; --d: ${fw.d}s`}>
@@ -472,6 +472,8 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			<span class="count-num" data-count={countryCount} data-delay="1200">{countryCount}</span>
 		</p>
 		<p class="a lead -mt-2" style="--d: 1.65s">countries</p>
+		<div class="world-split">
+		<div class="world-ring">
 		<p class="a note equates" style="--d: 3.1s">This equates to:</p>
 		<div class="a ring-wrap" style="--d: 3.4s">
 			<svg viewBox="0 0 120 120" class="h-32 w-32 -rotate-90" aria-hidden="true">
@@ -482,6 +484,25 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</div>
 		<p class="a lead" style="--d: 4.6s">of the world's {stats.sovereignTotal} countries</p>
 		<p class="a note" style="--d: 4.9s">({stats.sovereign} countries, counting the UK once)</p>
+		</div>
+		<!-- By continent: how many of each continent's countries I've been to, as a bar that fills. -->
+		<ul class="cont-break" aria-label="Countries by continent">
+			{stats.continents.map((c, i) => (
+				<li class:list={['a cb-row', c.visited === 0 && 'none']} style={`--d: ${(5.3 + i * 0.22).toFixed(2)}s`}>
+					<span class="cb-icon" aria-hidden="true">{c.visited > 0 ? CONTINENT_ICON[c.label] ?? '🌍' : '🔒'}</span>
+					<span class="cb-main">
+						<span class="cb-name">{c.label}</span>
+						<span class="cb-bar" aria-hidden="true"><i style={`--p: ${Math.max(c.percent, 0)}%`} /></span>
+					</span>
+					<span class="cb-stat">
+						{c.visited > 0
+							? <><span><b>{c.visited}</b> of {c.total}</span><span class="cb-pc">{c.percent}%</span></>
+							: <><span>0 of {c.total}</span><span class="cb-pc">Not yet</span></>}
+					</span>
+				</li>
+			))}
+		</ul>
+		</div>
 	</section>
 
 	<section class="slide fx-slide s-continents" data-slide data-ms="7000">
@@ -1153,6 +1174,38 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	.story-ring-track { fill: none; stroke: rgb(255 255 255 / 0.2); stroke-width: 10; }
 	.story-ring { fill: none; stroke: #c6f29f; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; }
 	.slide.is-on .story-ring { animation: ring-fill 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 3.6s forwards; }
+	/* Slide 3: the world ring beside a per-continent breakdown (stacked on small screens). */
+	.world-split { display: flex; align-items: center; justify-content: center; gap: 2.75rem; margin-top: 0.4rem; }
+	.world-ring { display: flex; flex-direction: column; align-items: center; }
+	.cont-break { list-style: none; margin: 1.2rem 0 0; padding: 0; width: min(21rem, 88vw); display: grid; gap: 0.55rem; text-align: left; }
+	.cb-row { display: grid; grid-template-columns: 1.7rem 1fr 3.6rem; align-items: center; gap: 0.65rem; }
+	.cb-row.none { opacity: 0.5; }
+	.cb-icon { font-size: 1.3rem; line-height: 1; text-align: center; }
+	.cb-name { display: block; font-size: 0.85rem; font-weight: 600; }
+	.cb-bar { display: block; height: 7px; margin-top: 0.3rem; border-radius: 4px; background: rgb(255 255 255 / 0.15); overflow: hidden; }
+	.cb-bar i { display: block; height: 100%; width: var(--p); border-radius: inherit; background: linear-gradient(90deg, #c6f29f, #7fd0ff); box-shadow: 0 0 10px rgb(198 242 159 / 0.6); transform: scaleX(0); transform-origin: left; }
+	.slide.is-on .cb-bar i { animation: cb-fill 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--d) + 0.25s) forwards; }
+	@keyframes cb-fill { to { transform: scaleX(1); } }
+	.cb-stat { display: flex; flex-direction: column; align-items: flex-end; font-size: 0.8rem; line-height: 1.15; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 0.75); }
+	.cb-stat b { font-size: 1.05rem; color: #fff; }
+	.cb-pc { font-size: 0.7rem; color: #c6f29f; font-weight: 700; }
+	.cb-row.none .cb-pc { color: rgb(255 255 255 / 0.7); font-weight: 600; }
+	@media (max-height: 760px) { .s-countries .note.equates { display: none; } .s-countries .ring-wrap svg { width: 6.5rem; height: 6.5rem; } }
+	/* Phones: ring on top, then the continents two to a row, each name with its count beside it. */
+	@media (max-width: 640px) {
+		.world-split { flex-direction: column; gap: 0; }
+		.s-countries .note.equates, .world-ring > .note { display: none; }
+		.s-countries .ring-wrap svg { width: 5rem; height: 5rem; }
+		.s-countries .ring-label { font-size: 1.1rem; }
+		.cont-break { margin-top: 0.7rem; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; width: min(22rem, 92vw); }
+		.cb-row { grid-template-columns: 1.2rem 1fr auto; gap: 0.4rem; }
+		.cb-icon { font-size: 1rem; }
+		.cb-name { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.cb-bar { height: 5px; margin-top: 0.2rem; }
+		.cb-stat { font-size: 0.7rem; }
+		.cb-stat b { font-size: 0.85rem; }
+		.cb-pc { display: none; }
+	}
 	.note.equates { margin-top: 1.4rem; font-size: 0.95rem; color: rgb(255 255 255 / 0.8); }
 	/* "So far I've been to" types itself out, one letter at a time, with a blinking cursor. */
 	.typed .tch { position: relative; visibility: hidden; }
