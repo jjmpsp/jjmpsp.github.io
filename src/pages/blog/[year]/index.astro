@@ -1,36 +1,78 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
 import PostPreview from '../../../components/PostPreview.astro';
+import StatCards, { type Fact } from '../../../components/StatCards.astro';
+import TagCounts from '../../../components/TagCounts.astro';
+import { getPublishedPosts, getTagGroups } from '../../../utils/tags';
+import { periodStats, postsByMonth, rankOf } from '../../../utils/archive-stats';
+import { formatMinutes, metaFromOverview } from '../../../utils/tag-stats';
+import { ordinal } from '../../../utils/dates';
+import { pageUrl } from '../../../utils/urls';
+import { yearDescription } from '../../../data/archive-descriptions';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  
-  // Get unique years
-  const years = [...new Set(posts.map((post) => post.data.date.getFullYear().toString()))];
-  
+  const posts = await getPublishedPosts(); // newest first
+  const groups = await getTagGroups();
+  const yearOf = (p: (typeof posts)[number]) => p.data.date.getUTCFullYear().toString();
+  const years = [...new Set(posts.map(yearOf))];
+  const yearCounts = years.map((y) => posts.filter((p) => yearOf(p) === y).length);
+
   return years.map((year) => {
+    const yearPosts = posts.filter((p) => yearOf(p) === year);
     return {
       params: { year },
-      props: { 
-          year,
-          posts: posts.filter((post) => post.data.date.getFullYear().toString() === year)
-                      .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+      props: {
+        year,
+        posts: yearPosts,
+        stats: periodStats(yearPosts, groups),
+        months: postsByMonth(yearPosts),
+        rank: rankOf(yearPosts.length, yearCounts),
+        yearTotal: years.length,
       },
     };
   });
 }
 
-const { year, posts } = Astro.props;
+const { year, posts, stats, months, rank, yearTotal } = Astro.props;
+const overview = yearDescription(year, posts.length);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const monthName = (m: number) => new Date(Date.UTC(2000, m - 1, 1)).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' });
+const [busiestMonth, busiestCount] = [...months].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+
+const facts: Fact[] = [
+  { label: 'Posts', value: String(stats.count), detail: `in ${plural(months.length, 'month')} of 12` },
+  {
+    label: 'Reading time',
+    value: formatMinutes(stats.totalMinutes),
+    detail: stats.count > 1 ? `about ${stats.averageMinutes} min a post` : undefined,
+  },
+];
+if (months.length > 1 && busiestCount > 1) {
+  facts.push({
+    label: 'Busiest month',
+    value: monthName(busiestMonth),
+    href: pageUrl(`/blog/${year}/${String(busiestMonth).padStart(2, '0')}`),
+    detail: plural(busiestCount, 'post'),
+  });
+}
+facts.push({ label: 'Rank', value: `${ordinal(rank)} of ${yearTotal}`, detail: 'years, by posts' });
 ---
 
-<BaseLayout pageType="CollectionPage" title={`Archive for ${year} | Joel Murphy`} description={`${posts.length} post${posts.length === 1 ? '' : 's'} Joel Murphy wrote in ${year}, including ${posts.slice(0, 2).map((p) => p.data.title).join(' and ')}.`}>
+<BaseLayout pageType="CollectionPage" title={`Archive for ${year} | Joel Murphy`} description={metaFromOverview(overview)}>
     <div class="bg-white p-6 sm:p-8 rounded-lg shadow-sm border border-gray-200">
-        <div class="mb-8 border-b border-gray-100 pb-4">
+        <div class="mb-8 border-b border-gray-100 pb-6">
              <span class="text-sm text-gray-500 uppercase tracking-widest">Archive</span>
              <h1 class="text-3xl font-brand text-primary mt-1">{year}</h1>
+             <p class="mt-4 max-w-3xl text-gray-700 leading-relaxed">{overview}</p>
+             <StatCards facts={facts} />
+             {stats.count > 1 && (
+               <p class="mt-4 text-sm text-gray-600">
+                 Longest read: <a href={pageUrl(`/blog/${stats.longest.post.id}`)} class="text-primary hover:underline">{stats.longest.post.data.title}</a> ({stats.longest.minutes} min)
+               </p>
+             )}
+             <TagCounts label={`Most used tags in ${year}`} tags={stats.topTags} />
         </div>
-        
+
         <div>
             {posts.map((post) => (
                 <PostPreview post={post} />

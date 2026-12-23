@@ -84,7 +84,7 @@ import Icon from './Icon.astro';
 
 		const measure = () => {
 			if (collapsed) return;
-			const boxes = [...side.querySelectorAll(':scope > div > *')].filter((el) => getComputedStyle(el).position !== 'sticky' && el.offsetHeight > 0);
+			const boxes = [...side.querySelectorAll<HTMLElement>(':scope > div > *')].filter((el) => getComputedStyle(el).position !== 'sticky' && el.offsetHeight > 0);
 			const last = boxes.at(-1);
 			sideBottom = last ? last.getBoundingClientRect().bottom + scrollY : 0;
 		};

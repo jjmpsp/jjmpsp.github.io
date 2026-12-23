@@ -4,19 +4,45 @@ import PostPreview from '../../components/PostPreview.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { getTagGroups } from '../../utils/tags';
 import { pageUrl } from '../../utils/urls';
+import { tagStats, formatMinutes, formatMonthYear, metaFromOverview } from '../../utils/tag-stats';
+import { tagDescription } from '../../data/tag-descriptions';
 import AdSense from '../../components/AdSense.astro';
+import StatCards, { type Fact } from '../../components/StatCards.astro';
+import TagCounts from '../../components/TagCounts.astro';
 
 export async function getStaticPaths() {
 	const groups = await getTagGroups();
-	return groups.map(({ slug, tag, posts }) => ({
-		params: { tag: slug },
-		props: { tag, posts },
+	return groups.map((group) => ({
+		params: { tag: group.slug },
+		props: { tag: group.tag, posts: group.posts, stats: tagStats(group, groups), overview: tagDescription(group.slug, group.tag, group.posts.length) },
 	}));
 }
 
-const { tag, posts } = Astro.props;
-const count = posts.length === 1 ? '1 post' : `${posts.length} posts`;
-const description = `${count} by Joel Murphy tagged ${tag}, including "${posts[0].data.title}". Notes and lessons from real projects.`;
+const { tag, posts, stats, overview } = Astro.props;
+const description = metaFromOverview(overview);
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const single = stats.count === 1;
+const firstYear = stats.first.getUTCFullYear();
+const latestYear = stats.latest.getUTCFullYear();
+
+const facts: Fact[] = [
+	{ label: 'Posts', value: String(stats.count), detail: single ? undefined : `latest ${formatMonthYear(stats.latest, 'short')}` },
+	single
+		? { label: 'Published', value: formatMonthYear(stats.first, 'short') }
+		: {
+				label: 'Written',
+				value: firstYear === latestYear ? String(firstYear) : `${firstYear}–${latestYear}`,
+				detail: `${formatMonthYear(stats.first, 'short')} to ${formatMonthYear(stats.latest, 'short')}`,
+			},
+	{
+		label: 'Reading time',
+		value: formatMinutes(stats.totalMinutes),
+		detail: single ? undefined : `about ${stats.averageMinutes} min a post`,
+	},
+];
+if (stats.busiestYear) {
+	facts.push({ label: 'Busiest year', value: String(stats.busiestYear.year), detail: plural(stats.busiestYear.count, 'post') });
+}
 ---
 
 <BaseLayout pageType="CollectionPage" title={`Posts tagged "${tag}" | Joel Murphy`} description={description}>
@@ -27,8 +53,15 @@ const description = `${count} by Joel Murphy tagged ${tag}, including "${posts[0
 				Posts tagged <span class="text-primary/80">"{tag}"</span>
 			</h1>
 			<p class="text-gray-600">
-				{posts.length} {posts.length === 1 ? 'post' : 'posts'} found
+				{plural(posts.length, 'post')} found
 			</p>
+			<p class="mt-4 max-w-3xl text-gray-700 leading-relaxed">{overview}</p>
+
+			<StatCards facts={facts} />
+			<TagCounts
+				label="Often tagged with"
+				tags={stats.related.map((r) => ({ slug: r.slug, tag: r.tag, count: r.shared, title: `${plural(r.shared, 'post')} tagged both ${tag} and ${r.tag}` }))}
+			/>
 		</div>
 
 		<div>

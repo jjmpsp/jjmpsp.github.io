@@ -25,3 +25,12 @@ const stats = travelStats(trips);
 		<TravelStory slot="story" trips={trips} stats={stats} countries={countries} />
 	</TravelMap>
 </BaseLayout>
+
+<style is:global>
+	/* This page is one interactive experience (intro, story and globe), so it shows the hand cursor
+	   everywhere, over the globe's grab and grabbing cursors too. Only this page loads this style. */
+	html,
+	html * {
+		cursor: pointer !important;
+	}
+</style>

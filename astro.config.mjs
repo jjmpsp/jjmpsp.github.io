@@ -15,6 +15,7 @@ const SITE = 'https://joel-murphy.co.uk';
 // so the HTML redirect pages are left out. Otherwise (GitHub Pages) both are written.
 const HTTP_REDIRECTS = process.env.REDIRECTS === 'http';
 
+/** @param {string} to */
 const redirectPage = (to) =>
   `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Redirecting to: ${to}</title><meta http-equiv="refresh" content="0;url=${to}"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}${to}"></head><body><a href="${to}">Redirecting to ${to}</a></body></html>`;
 
@@ -22,7 +23,7 @@ function legacyRedirects() {
   return {
     name: 'legacy-redirects',
     hooks: {
-      'astro:build:done': ({ dir }) => {
+      'astro:build:done': (/** @type {{ dir: URL }} */ { dir }) => {
         const out = fileURLToPath(dir);
         const rules = [];
         for (const [from, to] of Object.entries(redirects)) {

@@ -4,7 +4,8 @@ import { getCollection } from 'astro:content';
 const posts = await getCollection('blog', ({ data }) => !data.draft);
 
 // Aggregate posts by Year-Month
-const archiveMap = new Map();
+interface MonthCount { year: number; month: number; count: number }
+const archiveMap = new Map<string, MonthCount>();
 
 posts.forEach((post) => {
     const date = post.data.date;
@@ -13,7 +14,7 @@ posts.forEach((post) => {
     const key = `${year}-${month}`;
     
     if (archiveMap.has(key)) {
-        archiveMap.get(key).count++;
+        archiveMap.get(key)!.count++;
     } else {
         archiveMap.set(key, { year, month, count: 1 });
     }
@@ -30,12 +31,12 @@ const archives = Array.from(archiveMap.values()).sort((a, b) => {
 
 // Group by year so the list stays short.
 
-const archivesByYear = new Map();
+const archivesByYear = new Map<number, MonthCount[]>();
 archives.forEach(item => {
     if (!archivesByYear.has(item.year)) {
         archivesByYear.set(item.year, []);
     }
-    archivesByYear.get(item.year).push(item);
+    archivesByYear.get(item.year)!.push(item);
 });
 
 // Sort years descending
@@ -50,7 +51,7 @@ const sortedYears = Array.from(archivesByYear.keys()).sort((a, b) => b - a);
 
     <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-2" data-archive-years>
         {sortedYears.map((year) => {
-            const total = archivesByYear.get(year).reduce((n, item) => n + item.count, 0);
+            const total = archivesByYear.get(year)!.reduce((n, item) => n + item.count, 0);
             return (
                 <a href={`/blog/${year}.html`} class="year-tile flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50 px-1 py-2.5 text-center" data-year={year}>
                     <span class="font-semibold text-gray-900 leading-tight" data-tile-year>{year}</span>
@@ -61,7 +62,7 @@ const sortedYears = Array.from(archivesByYear.keys()).sort((a, b) => b - a);
         {sortedYears.map((year, i) => (
             <div class="col-span-full rounded-lg border border-gray-200 p-2" id={`archive-${year}`} data-months={year} hidden={i !== 0}>
                 <div class="grid grid-cols-3 gap-1.5">
-                    {archivesByYear.get(year).map((item) => {
+                    {archivesByYear.get(year)!.map((item) => {
                         const monthName = new Date(item.year, item.month).toLocaleString('en-GB', { month: 'long' });
                         const monthShort = new Date(item.year, item.month).toLocaleString('en-GB', { month: 'short' });
                         const monthSlug = (item.month + 1).toString().padStart(2, '0');

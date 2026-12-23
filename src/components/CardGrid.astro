@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pageUrl } from '../utils/urls';
 
 interface Item {
-	slug: string;
+	id: string;
 	data: { title: string; description?: string | null; outcome?: string; heroImage?: string | null };
 }
 
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { items, basePath, linkText = 'Read more', images = false, headingLevel = 2 } = Astro.props;
-const Heading = `h${headingLevel}`;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
 
 // Thumbnails live at /static/img/thumbs/<section>/<slug>.webp (800x450).
 function thumbnail(item: Item): string | undefined {

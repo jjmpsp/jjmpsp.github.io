@@ -1,0 +1,28 @@
+---
+/** A compact row of stat cards for listing pages (tags, archives). Values are worked out at build time. */
+export interface Fact {
+	label: string;
+	value: string;
+	detail?: string;
+	/** Optional link for the value, e.g. the busiest month's archive page. */
+	href?: string;
+}
+
+interface Props {
+	facts: Fact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class={`mt-6 grid grid-cols-2 gap-3 ${facts.length === 4 ? 'lg:grid-cols-4' : facts.length === 3 ? 'sm:grid-cols-3' : ''}`}>
+	{facts.map((f, i) => (
+		<div class={`${facts.length % 2 === 1 && i === facts.length - 1 ? 'col-span-2 sm:col-span-1 ' : ''}rounded-lg border border-gray-200 bg-gray-50 px-3 py-3 sm:px-4`}>
+			<dt class="text-xs font-semibold uppercase tracking-wide text-gray-500">{f.label}</dt>
+			<dd class="mt-1 font-brand text-lg sm:text-xl text-primary leading-tight">
+				{f.href ? <a href={f.href} class="hover:underline">{f.value}</a> : f.value}
+			</dd>
+			{f.detail && <dd class="mt-0.5 text-sm text-gray-600">{f.detail}</dd>}
+		</div>
+	))}
+</dl>

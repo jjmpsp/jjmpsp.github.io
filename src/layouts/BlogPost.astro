@@ -24,7 +24,7 @@ const { role, duration, skills } = post.data as { role?: string; duration?: stri
 const { problem, outcome } = post.data;
 const isWork = ['projects', 'portfolio'].includes(post.collection);
 // Technologies: portfolio entries list skills; projects use their tags.
-const tech = post.collection === 'portfolio' ? skills : post.collection === 'projects' ? tags : undefined;
+const tech: string[] | undefined = post.collection === 'portfolio' ? skills : post.collection === 'projects' ? tags : undefined;
 
 const isBlog = post.collection === 'blog';
 
