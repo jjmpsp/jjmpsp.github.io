@@ -259,12 +259,23 @@ const facts = trips
 	}))
 	.filter((f) => f.text.length <= 170);
 
-const compass = [
-	{ dir: 'n', label: 'North', word: 'northern', name: stats.records.north.name },
-	{ dir: 'e', label: 'East', word: 'eastern', name: stats.records.east.name },
-	{ dir: 's', label: 'South', word: 'southern', name: stats.records.south.name },
-	{ dir: 'w', label: 'West', word: 'western', name: stats.records.west.name },
-];
+// The furthest place in each direction, with its flag and how far north, east, south or west it is.
+const slugOfHref = (href: string) => (href.split('/').pop() ?? '').replace(/\.html$/, '');
+const degrees = (v: number, pos: string, neg: string) => `${Math.abs(v).toFixed(1)}°${v >= 0 ? pos : neg}`;
+const compass = (
+	[
+		['n', 'North', 'northern', stats.records.north, 0],
+		['e', 'East', 'eastern', stats.records.east, 1],
+		['s', 'South', 'southern', stats.records.south, 0],
+		['w', 'West', 'western', stats.records.west, 1],
+	] as const
+).map(([dir, label, word, place, axis]) => ({
+	dir, label, word, name: place.name,
+	flag: flagOf(slugOfHref(place.href)),
+	coord: place.at ? (axis === 0 ? degrees(place.at[0], 'N', 'S') : degrees(place.at[1], 'E', 'W')) : '',
+}));
+// Each direction lands 0.6s after the last; the needle, ray and ripple for it arrive with it.
+const compassAt = (i: number) => 1.2 + i * 0.6;
 
 // ----- Sharing, on the last slide. -----
 const shareUrl = SITE.url + pageUrl('/travel/story');
@@ -489,6 +500,8 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		<p class="a note" style="--d: 4.9s">({stats.sovereign} countries, counting the UK once)</p>
 		</div>
 		<!-- By continent: how many of each continent's countries I've been to, as a bar that fills. -->
+		<div class="cont-col">
+		<p class="a note cont-intro" style="--d: 5.1s">Or if you break down the numbers by continent:</p>
 		<ul class="cont-break" aria-label="Countries by continent">
 			{stats.continents.map((c, i) => (
 				<li class:list={['a cb-row', c.visited === 0 && 'none']} style={`--d: ${(5.3 + i * 0.22).toFixed(2)}s`}>
@@ -505,6 +518,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 				</li>
 			))}
 		</ul>
+		</div>
 		</div>
 	</section>
 
@@ -616,7 +630,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</div>
 	</section>
 
-	<section class="slide fx-slide s-compass" data-slide data-ms="7500">
+	<section class="slide fx-slide s-compass" data-slide data-ms="9000">
 		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 		<p class="kicker typed">
 			<span class="sr-only">From edge to edge</span>
@@ -624,15 +638,22 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</p>
 		<div class="compass" aria-hidden="true">
 			<svg class="c-rays" viewBox="0 0 100 100" preserveAspectRatio="none">
-				{[[50, 12], [88, 50], [50, 88], [12, 50]].map(([x, y], i) => <line x1="50" y1="50" x2={x} y2={y} pathLength="1" style={`--d: ${(1.05 + i * 0.35).toFixed(2)}s`} />)}
+				{[[50, 12], [88, 50], [50, 88], [12, 50]].map(([x, y], i) => <line x1="50" y1="50" x2={x} y2={y} pathLength="1" style={`--d: ${(compassAt(i) - 0.2).toFixed(2)}s`} />)}
 			</svg>
-			<span class="rose" data-sfx="whirr"><svg viewBox="-60 -60 120 120"><circle r="56" /><path d="M0-50 8 0 0 50-8 0z" /><path class="tip" d="M0-50 8 0H-8z" /><path d="M-50 0 0-6 50 0 0 6z" /></svg></span>
+			<span class="radar" />
+			<span class="c-ripples">{compass.map((_, i) => <i style={`--d: ${compassAt(i).toFixed(2)}s`} />)}</span>
+			<span class="rose" data-sfx="whirr"><svg viewBox="-60 -60 120 120"><circle r="56" /><circle class="inner" r="38" /><path d="M-50 0 0-6 50 0 0 6z" />{[45, 135, 225, 315].map((a) => <path class="diag" d="M0-34 4 0H-4z" transform={`rotate(${a})`} />)}</svg></span>
+			<span class="needle"><svg viewBox="-60 -60 120 120"><path d="M0 50 7 0H-7z" /><path class="tip" d="M0-52 7 0H-7z" /><circle r="5" /></svg></span>
 			{compass.map((c, i) => (
-				<span class={`a point p-${c.dir}`} style={`--d: ${(0.75 + i * 0.35).toFixed(2)}s`} data-sfx="point" data-n={i}><b>{c.label}</b>{c.name}</span>
+				<span class={`a point p-${c.dir}`} style={`--d: ${compassAt(i).toFixed(2)}s`} data-sfx="point" data-n={i}>
+					<b>{c.label}</b>
+					<span class="pt-name">{c.flag && <span class="pt-flag" data-flag={c.flag}>{emojiOf(c.flag)}</span>}{c.name}</span>
+					{c.coord && <small class="pt-coord">{c.coord}</small>}
+				</span>
 			))}
 		</div>
 		<ul class="sr-only">
-			{compass.map((c) => <li>Most {c.word}: {c.name}</li>)}
+			{compass.map((c) => <li>Most {c.word}: {c.name}{c.coord && ` (${c.coord})`}</li>)}
 		</ul>
 	</section>
 
@@ -1219,6 +1240,9 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	/* Slide 3: the world ring beside a per-continent breakdown (stacked on small screens). */
 	.world-split { display: flex; align-items: center; justify-content: center; gap: 2.75rem; margin-top: 0.4rem; }
 	.world-ring { display: flex; flex-direction: column; align-items: center; }
+	.cont-col { display: flex; flex-direction: column; align-items: center; }
+	.note.cont-intro { margin-top: 1.2rem; font-size: 0.95rem; color: rgb(255 255 255 / 0.8); }
+	.cont-intro + .cont-break { margin-top: 0.7rem; }
 	.cont-break { list-style: none; margin: 1.2rem 0 0; padding: 0; width: min(21rem, 88vw); display: grid; gap: 0.55rem; text-align: left; }
 	.cb-row { display: grid; grid-template-columns: 1.7rem 1fr 3.6rem; align-items: center; gap: 0.65rem; }
 	.cb-row.none { opacity: 0.5; }
@@ -1239,6 +1263,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		.s-countries .note.equates, .world-ring > .note { display: none; }
 		.s-countries .ring-wrap svg { width: 5rem; height: 5rem; }
 		.s-countries .ring-label { font-size: 1.1rem; }
+		.note.cont-intro { margin-top: 0.8rem; font-size: 0.85rem; }
 		.cont-break { margin-top: 0.7rem; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; width: min(22rem, 92vw); }
 		.cb-row { grid-template-columns: 1.2rem 1fr auto; gap: 0.4rem; }
 		.cb-icon { font-size: 1rem; }
@@ -1312,11 +1337,51 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	@keyframes spin-in { from { transform: rotate(-200deg) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
 	.point { position: absolute; display: flex; flex-direction: column; align-items: center; font-size: 0.95rem; font-weight: 600; line-height: 1.2; width: 9rem; }
 	.point b { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: #ffd27a; }
+	/* Each place in a glowing pill with its waving flag, and how far that way it is. */
+	.pt-name { display: inline-flex; align-items: center; gap: 0.35em; margin-top: 0.2rem; padding: 0.2em 0.65em 0.2em 0.4em; border-radius: 9999px; background: rgb(8 50 60 / 0.55); border: 1px solid rgb(63 245 208 / 0.55); box-shadow: 0 0 18px rgb(63 245 208 / 0.35); white-space: nowrap; }
+	.pt-flag { display: inline-block; font-size: 1.35em; line-height: 1; transform-origin: 15% 90%; }
+	.slide.is-on .pt-flag { animation: pt-flag-pop 0.7s cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--d) + 0.25s) both, wales-wave 1.3s ease-in-out calc(var(--d) + 0.95s) infinite alternate; }
+	@keyframes pt-flag-pop { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+	.pt-coord { margin-top: 0.2rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: #3ff5d0; font-variant-numeric: tabular-nums; }
+	/* A radar sweep round the rose, ripples out from the centre as each place lands, and a needle
+	   that swings to point at each direction in turn before settling back on north. */
+	.radar { position: absolute; inset: 22%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, rgb(63 245 208 / 0) 290deg, rgb(63 245 208 / 0.45) 358deg, rgb(255 255 255 / 0.8) 360deg); opacity: 0; }
+	.slide.is-on .radar { animation: radar-in 0.6s ease-out 1s forwards, radar-spin 2.2s linear 1s infinite; }
+	@keyframes radar-in { to { opacity: 1; } }
+	@keyframes radar-spin { to { transform: rotate(360deg); } }
+	.c-ripples i { position: absolute; left: 50%; top: 50%; width: 12%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #3ff5d0; box-shadow: 0 0 12px #3ff5d0; transform: translate(-50%, -50%); opacity: 0; }
+	.slide.is-on .c-ripples i { animation: c-ripple 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d); }
+	.slide.is-on .c-ripples i:nth-child(2n) { border-color: #ffd27a; box-shadow: 0 0 12px #ffd27a; }
+	@keyframes c-ripple { from { opacity: 0.9; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(9); } }
+	.rose .inner { fill: none; stroke: rgb(255 255 255 / 0.25); }
+	.rose .diag { fill: rgb(255 255 255 / 0.3); }
+	.needle { position: absolute; inset: 22%; filter: drop-shadow(0 0 6px rgb(255 210 122 / 0.8)); }
+	.needle svg { display: block; width: 100%; height: 100%; }
+	.needle path { fill: rgb(255 255 255 / 0.75); }
+	.needle .tip { fill: #ff5a5f; }
+	.needle circle { fill: #ffd27a; }
+	.slide.is-on .needle { animation: needle-swing 3.2s cubic-bezier(0.3, 1.6, 0.5, 1) 0.6s both; }
+	@keyframes needle-swing {
+		0% { transform: rotate(-200deg) scale(0.4); opacity: 0; }
+		18.75% { transform: rotate(0deg); opacity: 1; }
+		28% { transform: rotate(0deg); }
+		37.5% { transform: rotate(90deg); }
+		47% { transform: rotate(90deg); }
+		56.25% { transform: rotate(180deg); }
+		65% { transform: rotate(180deg); }
+		75% { transform: rotate(270deg); }
+		84% { transform: rotate(270deg); }
+		100% { transform: rotate(360deg); opacity: 1; }
+	}
 	.p-n { top: 0; left: 50%; margin-left: -4.5rem; }
 	.p-s { bottom: 0; left: 50%; margin-left: -4.5rem; }
 	.p-e { right: -2.5rem; top: 50%; margin-top: -1.2rem; }
 	.p-w { left: -2.5rem; top: 50%; margin-top: -1.2rem; }
-	@media (max-width: 420px) { .p-e { right: -1.25rem; width: 6rem; } .p-w { left: -1.25rem; width: 6rem; } }
+	@media (max-width: 420px) {
+		.p-e { right: -1.25rem; width: 6rem; } .p-w { left: -1.25rem; width: 6rem; }
+		/* Narrow screens: East and West stack the flag over the name so they fit beside the rose. */
+		.p-e .pt-name, .p-w .pt-name { flex-direction: column; gap: 0.1em; max-width: 100%; padding: 0.3em 0.5em; border-radius: 0.8rem; white-space: normal; font-size: 0.82rem; text-align: center; line-height: 1.15; }
+	}
 	/* ===== Slides 4 onwards: showpieces ===== */
 	/* A slow aurora of coloured light drifting behind each one. */
 	.fx-slide { isolation: isolate; }
