@@ -11,7 +11,7 @@ import { PLACES, HOME } from '../data/travel-map';
 import { SITE } from '../config/site';
 import { socials } from '../data/socials';
 import { worldCountries } from '../utils/world';
-import { geoArea, geoDistance, geoPath, geoAzimuthalEqualArea, geoCentroid } from 'd3-geo';
+import { geoArea, geoDistance, geoPath, geoAzimuthalEqualArea, geoCentroid, geoEquirectangular, geoMercator, geoGraticule10 } from 'd3-geo';
 
 interface Props { trips: Trip[]; stats: ReturnType<typeof travelStats>; countries: number }
 const { trips, stats, countries: countryCount } = Astro.props;
@@ -105,6 +105,19 @@ const small = { name: visitedCountries.get(smallest.f.properties.name)!, km2: km
 const fitMillions = Math.round((big.km2 / small.km2) / 100_000) / 10;
 const [cx, cy] = geoCentroid(biggest.f as never);
 const bigPath = geoPath(geoAzimuthalEqualArea().rotate([-cx, -cy]).fitSize([220, 150], biggest.f as never))(biggest.f as never) ?? '';
+
+// Land slide: a flat world map behind it, the countries visited lighting up as a beam sweeps west to east,
+// and a UK outline for the little UKs that fly out of the "× the size of the UK" badge.
+const mapProjection = geoEquirectangular().fitExtent([[0, 0], [1000, 440]], { type: 'Sphere' } as never).translate([500, 260]);
+const mapPath = geoPath(mapProjection).digits(1);
+const landMap = worldCountries()
+	.filter((f) => visitedCountries.has(f.properties.name))
+	.map((f) => ({ d: mapPath(f as never) ?? '', x: mapPath.bounds(f as never)[0][0] }))
+	.sort((a, b) => a.x - b.x);
+const graticule = mapPath(geoGraticule10()) ?? '';
+const ukFeature = worldCountries().find((f) => f.properties.name === 'United Kingdom')!;
+const ukPath = geoPath(geoMercator().fitSize([40, 60], ukFeature as never)).digits(1)(ukFeature as never) ?? '';
+const flagAt = { col: (stats.landPercent - 1) % 20, row: Math.floor((stats.landPercent - 1) / 20) };
 
 // Hemispheres stood in, and the spread of latitude from the most northern place to the most southern.
 const pins = trips.map((t) => PLACES[slugOf(t)]?.at).filter((a): a is [number, number] => !!a);
@@ -324,15 +337,25 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</ul>
 	</section>
 
-	<section class="slide fx-slide s-land" data-slide data-ms="7500">
+	<section class="slide fx-slide s-land" data-slide data-ms="8500">
 		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<svg class="land-map" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+			<path class="lm-grat" d={graticule} />
+			{landMap.map((c, k) => <path class="lm-land" d={c.d} style={`--d: ${(0.55 + (c.x / 1000) * 1.9).toFixed(2)}s`} data-sfx="land" data-n={k} />)}
+			<rect class="lm-beam" x="-60" y="0" width="60" height="520" data-sfx="scan" />
+		</svg>
 		<p class="a kicker" style="--d: 0s">Land explored</p>
 		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={landMillions} data-decimals="1">{landMillions}</span><span class="unit">m km²</span></p>
 		<div class="a land-grid" style="--d: 0.4s" aria-hidden="true">
 			{Array.from({ length: 100 }, (_, i) => <i class:list={[i < stats.landPercent && 'on']} style={`--i: ${i}`} data-sfx={i < stats.landPercent ? 'coin' : undefined} data-n={i} />)}
+			<span class="land-flag" style={`left: ${((flagAt.col + 0.5) * 5).toFixed(1)}%; top: ${((flagAt.row + 0.5) * 20).toFixed(1)}%; --d: ${(0.85 + stats.landPercent * 0.035).toFixed(2)}s`} data-sfx="flag">🚩</span>
 		</div>
-		<p class="uk-badge font-brand" style={`--d: ${(1.15 + stats.landPercent * 0.035).toFixed(2)}s`} data-sfx="slam" aria-hidden="true">×{timesUk}<small>the size of the UK</small></p>
+		<p class="uk-badge font-brand" style={`--d: ${(1.25 + stats.landPercent * 0.035).toFixed(2)}s`} data-sfx="slam" data-uk={ukPath} aria-hidden="true">×{timesUk}<small>the size of the UK</small></p>
 		<p class="a lead" style="--d: 0.9s">That's {stats.landPercent}% of all the land on Earth.<span class="sr-only"> About {timesUk} times the size of the UK.</span></p>
+		<div class="footsteps" aria-hidden="true">
+			{Array.from({ length: 11 }, (_, k) => <span class:list={['step', k % 2 ? 'r' : 'l']} style={`left: ${(4 + k * 8.6).toFixed(1)}%; --d: ${(2.9 + k * 0.32).toFixed(2)}s`} data-sfx="step" data-n={k}></span>)}
+			<span class="trail-end" style={`--d: ${(2.9 + 11 * 0.32).toFixed(2)}s`} data-sfx="summit">⛰️</span>
+		</div>
 	</section>
 
 	<section class="slide fx-slide s-photos" data-slide data-ms="6500">
@@ -903,6 +926,37 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	.slide.is-on .continent.lit .shine { animation: shine 2.6s ease-in-out calc(var(--d) + 1.2s) infinite; }
 	@keyframes shine { 0% { transform: translateX(-120%); } 40%, 100% { transform: translateX(120%); } }
 	/* Land: each square drops in like a coin, then a ripple keeps running through them; a big ×UK badge slams down. */
+	/* Land: a world map behind, lit country by country as a beam sweeps across. */
+	.land-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; }
+	.slide.is-on .land-map { animation: fade-in 0.8s ease-out 0.2s forwards; }
+	.s-land > :not(.land-map):not(.aurora):not(.footsteps) { position: relative; z-index: 1; }
+	.s-land > .footsteps { position: absolute; z-index: 1; }
+	.lm-grat { fill: none; stroke: rgb(255 255 255 / 0.1); stroke-width: 0.8; }
+	.lm-land { fill: rgb(255 210 122 / 0); stroke: rgb(255 240 200 / 0); stroke-width: 0.8; transform-box: fill-box; transform-origin: center; }
+	.slide.is-on .lm-land { animation: land-light 0.7s ease-out var(--d) forwards; }
+	@keyframes land-light { 0% { fill: rgb(255 255 255 / 0.9); stroke: #fff; transform: scale(1.6); } 100% { fill: rgb(255 210 122 / 0.42); stroke: rgb(255 240 200 / 0.55); transform: none; } }
+	.lm-beam { fill: rgb(255 240 200 / 0.18); opacity: 0; }
+	.slide.is-on .lm-beam { animation: beam-sweep 2s cubic-bezier(0.45, 0, 0.55, 1) 0.5s; }
+	@keyframes beam-sweep { 0% { opacity: 0; transform: translateX(0); } 10%, 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(1060px); } }
+	@keyframes fade-in { to { opacity: 1; } }
+	/* A flag planted on the last tile lit. */
+	.land-grid { position: relative; }
+	.land-flag { position: absolute; translate: -20% -85%; font-size: 1.5rem; opacity: 0; pointer-events: none; transform-origin: 20% 100%; }
+	.slide.is-on .land-flag { animation: flag-plant 0.55s cubic-bezier(0.5, 0, 0.7, 1.4) var(--d) forwards, flag-wave 1.2s ease-in-out calc(var(--d) + 0.6s) infinite alternate; }
+	@keyframes flag-plant { from { opacity: 0; transform: translateY(-60px) rotate(-30deg) scale(1.6); } to { opacity: 1; transform: none; } }
+	@keyframes flag-wave { from { opacity: 1; transform: rotate(-4deg); } to { opacity: 1; transform: rotate(5deg) skewY(-3deg); } }
+	/* Footsteps walk across the bottom to a mountain. */
+	.footsteps { left: 6%; right: 6%; bottom: 6.6rem; height: 2.2rem; pointer-events: none; }
+	.step { position: absolute; width: 0.6rem; height: 0.95rem; border-radius: 50% 50% 45% 45%; background: rgb(255 240 200 / 0.75); opacity: 0; }
+	.step::before { content: ''; position: absolute; left: 0.08rem; top: -0.3rem; width: 0.45rem; height: 0.25rem; border-radius: 50%; background: inherit; }
+	.step.l { top: 0.2rem; rotate: 80deg; }
+	.step.r { top: 1.1rem; rotate: 100deg; }
+	.slide.is-on .step { animation: step-in 2.6s ease-out var(--d) forwards; }
+	@keyframes step-in { 0% { opacity: 0; transform: scale(1.8); } 12% { opacity: 1; transform: none; } 100% { opacity: 0.35; } }
+	.trail-end { position: absolute; right: -0.5rem; top: -0.4rem; font-size: 1.9rem; opacity: 0; }
+	.slide.is-on .trail-end { animation: summit 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) var(--d) forwards; }
+	@keyframes summit { from { opacity: 0; transform: translateY(20px) scale(0.3); } to { opacity: 1; transform: none; } }
+	@media (max-height: 720px) { .footsteps { display: none; } }
 	.slide.is-on .land-grid i.on { animation: tile-on 0.4s cubic-bezier(0.2, 1.8, 0.4, 1) calc(0.7s + var(--i) * 0.035s) forwards, tile-ripple 2.2s ease-in-out calc(2.4s + var(--i) * 0.04s) infinite; }
 	@keyframes tile-on { 0% { transform: translateY(-14px) scale(0.3); } 50% { transform: scale(1.5); } to { background: #ffd27a; box-shadow: 0 0 10px rgb(255 210 122 / 0.9); transform: none; } }
 	@keyframes tile-ripple { 0%, 100% { background: #ffd27a; transform: none; } 15% { background: #fff6d8; transform: scale(1.25); } }
@@ -1132,6 +1186,9 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		.compass .c-rays line { stroke-dashoffset: 0; }
 		.aurora, .flash, .shine { display: none; }
 		.camera { opacity: 1; }
+		.land-map, .land-flag { opacity: 1; }
+		.lm-land { fill: rgb(255 210 122 / 0.42); }
+		.footsteps { display: none; }
 		.typed .tch { visibility: visible; }
 		.typed .tch::after { display: none; }
 		.like-thumb, .share-btn { opacity: 1; }

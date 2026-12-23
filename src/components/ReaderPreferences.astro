@@ -1,5 +1,5 @@
 ---
-// Reader preferences dialog: theme, text size, font and line spacing. Choices are kept in this
+// Reader preferences dialog: theme, text size, font, line spacing, and whether the sidebar collapses as you scroll. Choices are kept in this
 // browser's localStorage and applied by the script in BaseLayout's <head>; the styles are in
 // src/styles/reader.css. Open it from any element with data-open-preferences.
 const groups = [
@@ -31,6 +31,16 @@ const groups = [
 				</div>
 			</fieldset>
 		))}
+		<fieldset class="mb-5 hidden lg:block">
+			<legend class="mb-2 text-sm font-semibold text-gray-700">Sidebar</legend>
+			<label class="flex cursor-pointer items-start gap-3 text-sm text-gray-700">
+				<input type="checkbox" name="autoHide" value="on" class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-primary)]" />
+				<span>
+					<span class="block font-semibold text-gray-900">Collapse the sidebar as I scroll</span>
+					<span class="block text-xs text-gray-500">Once you scroll past the sidebar, the page widens into its space.</span>
+				</span>
+			</label>
+		</fieldset>
 		<p class="mb-4 text-xs text-gray-500">Text options apply to articles and pages. Your choices are saved in this browser only.</p>
 		<button type="button" data-reset-preferences class="text-sm font-semibold text-primary hover:underline">Reset to defaults</button>
 	</form>
@@ -45,7 +55,7 @@ const groups = [
 
 	const syncForm = () => {
 		const prefs = { ...defaults, ...reader.get() };
-		for (const input of form.querySelectorAll<HTMLInputElement>('input[type=radio]')) input.checked = prefs[input.name] === input.value;
+		for (const input of form.querySelectorAll<HTMLInputElement>('input[type=radio], input[type=checkbox]')) input.checked = prefs[input.name] === input.value;
 	};
 	const syncToggles = () => {
 		const dark = document.documentElement.classList.contains('dark');
@@ -62,8 +72,11 @@ const groups = [
 		b.addEventListener('click', () =>
 			reader.set({ ...reader.get(), theme: document.documentElement.classList.contains('dark') ? 'light' : 'dark' })));
 	form.addEventListener('change', (e) => {
-		const { name, value } = e.target as HTMLInputElement;
-		reader.set({ ...reader.get(), [name]: value });
+		const { name, value, type, checked } = e.target as HTMLInputElement;
+		const prefs = { ...reader.get() };
+		if (type === 'checkbox') { if (checked) prefs[name] = value; else delete prefs[name]; }
+		else prefs[name] = value;
+		reader.set(prefs);
 	});
 	form.querySelector('[data-reset-preferences]')!.addEventListener('click', () => { reader.set({}); syncForm(); });
 	// A click on the backdrop lands on the dialog itself, not its contents.

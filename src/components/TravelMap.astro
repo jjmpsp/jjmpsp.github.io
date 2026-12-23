@@ -1553,6 +1553,44 @@ const graticule = draw(geoGraticule10()) ?? '';
 					const [x, y] = midOf(el);
 					ring(x, y, '#ffd27a', 40, 8);
 					burst(x, y, { n: 80, colors: ['#ffd27a', '#ffffff', '#ff7b47', '#fff0a8'], speed: 10, max: 80 });
+					// Little UKs fly out of the badge.
+					if (el.dataset.uk && !reduceMotion) {
+						const host = intro.getBoundingClientRect();
+						for (let k = 0; k < 16; k++) {
+							const u = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+							u.setAttribute('viewBox', '0 0 40 60');
+							u.setAttribute('aria-hidden', 'true');
+							u.innerHTML = `<path d="${el.dataset.uk}" fill="${k % 3 ? '#ffd27a' : '#ffffff'}"/>`;
+							u.style.cssText = `position:absolute;left:${x - host.left - 12}px;top:${y - host.top - 18}px;width:24px;height:36px;pointer-events:none;z-index:10;filter:drop-shadow(0 0 6px rgb(255 210 122 / 0.7));`;
+							intro.append(u);
+							const angle = (k / 16) * Math.PI * 2 + Math.random() * 0.3;
+							const dist = 140 + Math.random() * 160;
+							const dx = Math.cos(angle) * dist;
+							const dy = Math.sin(angle) * dist * 0.7;
+							u.animate(
+								[
+									{ transform: 'translate(0, 0) scale(0.2) rotate(0deg)', opacity: 0 },
+									{ transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(1.1) rotate(${dx / 4}deg)`, opacity: 1, offset: 0.3 },
+									{ transform: `translate(${dx}px, ${dy + 60}px) scale(0.7) rotate(${dx / 2}deg)`, opacity: 0 },
+								],
+								{ duration: 1500 + Math.random() * 600, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+							).onfinish = () => u.remove();
+						}
+					}
+				}
+				// More on the land slide: the map scan, countries lighting, the flag, the footsteps.
+				if (sfx === 'scan' && name.includes('beam-sweep') && phase === 'start') sweepUp(2);
+				if (sfx === 'land' && name.includes('land-light') && phase === 'start' && n % 3 === 0) uiBlip(PENTATONIC[(n / 3) % PENTATONIC.length] * 2, 0.03, 0.18, 'triangle');
+				if (sfx === 'flag' && name.includes('flag-plant') && phase === 'end') {
+					thud(0.25, 140); bell(1568, 0.06, 0.05);
+					const [x, y] = midOf(el);
+					burst(x, y + 10, { n: 22, kind: 'dot', speed: 4, g: 0.12, max: 35, size: 3, colors: ['#c8a46a', '#fff0c8', '#ffffff'] });
+				}
+				if (sfx === 'step' && name.includes('step-in') && phase === 'start') thud(0.07, n % 2 ? 190 : 210);
+				if (sfx === 'summit' && name.includes('summit') && phase === 'start') {
+					bell(1046.5, 0.07); bell(1318.5, 0.06, 0.1); bell(1568, 0.06, 0.2);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 24, kind: 'star', speed: 4, max: 40, size: 6, colors: ['#ffffff', '#ffd27a'] });
 				}
 				if (sfx === 'shutter' && name.includes('flash') && phase === 'start') { shutter(); flashCharge(0.12); }
 				if (sfx === 'burst' && name.includes('flash-mini') && (phase === 'start' || phase === 'repeat')) shutter();

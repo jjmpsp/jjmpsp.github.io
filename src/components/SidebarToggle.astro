@@ -1,7 +1,8 @@
 ---
 // Desktop only, on every page with the sidebar (BaseLayout puts this at the top of #content).
-// - Once the sidebar has scrolled out of view, the content widens into its space, and narrows
-//   again when you scroll back up to it.
+// - If the reader turns it on in Reader preferences ("Collapse the sidebar as I scroll"; off by
+//   default), once the sidebar has scrolled out of view the content widens into its space, and
+//   narrows again when you scroll back up to it.
 // - The round button on the content's left edge hides the sidebar for good (remembered between
 //   visits, on every page) or brings it back.
 // - The block of text you're reading stays where it is on screen while the text rewraps.
@@ -64,6 +65,21 @@ import Icon from './Icon.astro';
 		let hiddenPref = collapsed;
 		let autoOff = false; // the reader asked for the sidebar back, so stop widening on this page
 		let past = false; // scrolled beyond the sidebar
+		// Collapsing makes the text above shorter, so the page scrolls up to keep the reader's place.
+		// If the sidebar's end stayed at the same page position, that scroll alone would cross back
+		// over it and the sidebar would flick in and out for ever. So on collapsing, note the piece of
+		// content level with the sidebar's end, and while collapsed treat that as where it ends.
+		let marker: { el: HTMLElement; frac: number } | null = null;
+		let switchedAt = 0; // when the sidebar was last collapsed or expanded
+		// Which way the reader is scrolling. The page also moves by itself while a switch settles (the
+		// text rewraps and the browser adjusts the scroll), so that movement doesn't count. Collapsing
+		// only happens while scrolling down and expanding only while scrolling up, so the sidebar can
+		// never bounce back on its own.
+		let lastY = scrollY;
+		let dir = 0;
+		// Scroll-collapse is off unless switched on in Reader preferences.
+		const readAutoHide = () => (window as any).readerPrefs?.get?.().autoHide === 'on';
+		let autoHide = readAutoHide();
 		let sideBottom = 0; // page position where the sidebar's boxes end (not counting the sticky ad)
 
 		const measure = () => {
@@ -103,10 +119,38 @@ import Icon from './Icon.astro';
 			return { el, top, frac: (top - r.top) / r.height };
 		};
 
+		// The content block at a page position (the innermost one, for tall blocks such as card lists).
+		const blockAt = (y: number) => {
+			const list = [...document.querySelectorAll<HTMLElement>('[data-article-body] > *, #content > * > *, [data-wide] > * > *')]
+				.filter((el) => !el.closest('[data-sidebar-toggle]'));
+			const find = (els: Element[]): { el: HTMLElement; frac: number } | null => {
+				for (const el of els) {
+					const r = el.getBoundingClientRect();
+					const top = r.top + scrollY;
+					if (r.height === 0 || y < top || y >= top + r.height) continue;
+					const cols = getComputedStyle(el).columnCount;
+					if (r.height > innerHeight / 2 && el.children.length && (cols === 'auto' || cols === '1')) {
+						const inner = find([...el.children]);
+						if (inner) return inner;
+					}
+					return { el: el as HTMLElement, frac: (y - top) / r.height };
+				}
+				return null;
+			};
+			return find(list);
+		};
+		const sideEnd = () => {
+			if (!collapsed || !marker?.el.isConnected) return sideBottom;
+			const r = marker.el.getBoundingClientRect();
+			return r.top + scrollY + marker.frac * r.height;
+		};
+
 		const set = (on: boolean) => {
 			if (on === collapsed) return;
 			const a = anchor();
+			if (on && sideBottom) marker = blockAt(sideBottom);
 			collapsed = on;
+			switchedAt = performance.now();
 			if (!a) { grid.classList.toggle('sidebar-collapsed', on); label(); return; }
 			// Hold the anchor in place every frame until the width has finished changing and the
 			// layout has settled (late reflows can follow the transition). Let go at once if the
@@ -161,10 +205,21 @@ import Icon from './Icon.astro';
 			if (performance.now() < pausedUntil) { setTimeout(onScroll, pausedUntil - performance.now() + 20); return; }
 			if (!desktop.matches) return set(false);
 			const top = scrollY + HEADER;
+			const end = sideEnd(); // where the sidebar ends, in the page as it is now
 			// The gap either side stops it flickering at the edge.
-			if (sideBottom && top > sideBottom + 40) past = true;
-			else if (sideBottom && top < sideBottom - 40) { past = false; autoOff = false; }
-			set(hiddenPref || (past && !autoOff));
+			if (sideBottom && top > end + 40) past = true;
+			else if (sideBottom && top < end - 40) { past = false; autoOff = false; }
+			const want = hiddenPref || (autoHide && past && !autoOff);
+			const wait = switchedAt + DURATION + 150 - performance.now();
+			const dy = scrollY - lastY;
+			lastY = scrollY;
+			if (wait <= 0 && dy) dir = Math.sign(dy);
+			// Switches made by scrolling wait for the last switch to settle, and go with the reader's direction.
+			if (want !== collapsed && autoHide && !autoOff && !hiddenPref) {
+				if (wait > 0) { setTimeout(onScroll, wait); return; }
+				if (want ? dir <= 0 : dir >= 0) return;
+			}
+			set(want);
 		};
 
 		function label() {
@@ -232,6 +287,15 @@ import Icon from './Icon.astro';
 			} catch {}
 		});
 		const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+
+		// Follow the setting when it changes here or in another tab.
+		document.addEventListener('readerprefs', () => {
+			const now = readAutoHide();
+			if (now === autoHide) return;
+			autoHide = now;
+			autoOff = false;
+			onScroll();
+		});
 
 		measure();
 		update();
