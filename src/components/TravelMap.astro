@@ -977,6 +977,24 @@ const graticule = draw(geoGraticule10()) ?? '';
 				o.stop(t + 0.4);
 			});
 		};
+		// A cash register: "cha", the drawer's lever and bell hammer rattling, then "ching", the bell ringing out.
+		const chaChing = () => {
+			const a = audio();
+			if (!a || !master || muted) return;
+			const t = a.currentTime;
+			const lever = noise(a, 0.11, (x) => (x < 0.15 ? x / 0.15 : (1 - x) ** 2));
+			const bp = a.createBiquadFilter();
+			bp.type = 'bandpass';
+			bp.frequency.value = 3400;
+			bp.Q.value = 0.8;
+			const g = a.createGain();
+			g.gain.value = 0.32;
+			lever.connect(bp).connect(g).connect(master);
+			lever.start(t);
+			thud(0.06, 300, 0.05);
+			[[2093, 0.16], [2637, 0.13], [3136, 0.09], [4186, 0.05]].forEach(([f, level]) => bell(f, level, 0.13));
+			bell(2093, 0.05, 0.36); // a faint second ring as the drawer bangs open
+		};
 		// A playing card flicked down onto a table.
 		const cardFlick = () => {
 			const a = audio();
@@ -1552,6 +1570,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 					burst(x, y, { n: 5, kind: 'star', colors: ['#fff6d8', '#ffd27a'], speed: 3, g: 0.05, max: 30, size: 7 });
 				}
 				if (sfx === 'slam' && name.includes('badge-slam') && phase === 'end') {
+					if (el.closest('.s-money')) chaChing(); // the currencies slide: ka-ching!
 					boom(0.45);
 					quake(slides[slideAt]);
 					const [x, y] = midOf(el);
