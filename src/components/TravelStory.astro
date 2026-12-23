@@ -19,6 +19,12 @@ const { trips, stats, countries: countryCount } = Astro.props;
 // For the story slides at the start of the full-screen experience.
 const storySlides = Array.from({ length: 15 }); // one progress bar per slide below
 const landMillions = Math.round(stats.landKm2 / 100_000) / 10;
+// Regional settings: every distance and area is worked out in both units, and the page shows the one chosen.
+const KM_TO_MI = 0.621371;
+const KM2_TO_SQMI = 0.386102;
+const landMillionsMi = Math.round((stats.landKm2 * KM2_TO_SQMI) / 100_000) / 10;
+const furthestMi = Math.round((stats.records.furthest.km * KM_TO_MI) / 10) * 10;
+const fmt = (n: number) => n.toLocaleString('en-GB');
 const timesUk = Math.round(stats.landKm2 / 243_610);
 const aroundWorld = Math.round((stats.records.furthest.km / 40_075) * 100);
 const withPhotos = trips.filter((t) => (t.data.images?.length ?? 0) > 0);
@@ -226,6 +232,30 @@ const landMap = worldCountries()
 	.map((f) => ({ d: mapPath(f as never) ?? '', x: mapPath.bounds(f as never)[0][0] }))
 	.sort((a, b) => a.x - b.x);
 const graticule = mapPath(geoGraticule10()) ?? '';
+// A pin drops on every place visited as the beam passes it (places closer than a few pixels share one),
+// then a flight arc is drawn out to each from home.
+const at = (lat: number, lon: number) => mapProjection([lon, lat]) as [number, number];
+const [homeX, homeY] = at(...HOME.at);
+const landPins: { x: number; y: number }[] = [];
+for (const t of trips) {
+	const ll = PLACES[slugOf(t)]?.at;
+	if (!ll) continue;
+	const [x, y] = at(ll[0], ll[1]);
+	if (!landPins.some((q) => Math.hypot(q.x - x, q.y - y) < 7)) landPins.push({ x, y });
+}
+landPins.sort((a, b) => a.x - b.x);
+const pinAt = (x: number) => 0.85 + (x / 1000) * 1.9;
+const landArcs = landPins
+	.filter((q) => Math.hypot(q.x - homeX, q.y - homeY) > 12)
+	.map((q, k) => {
+		const lift = Math.min(160, Math.hypot(q.x - homeX, q.y - homeY) * 0.45);
+		return { d: `M${homeX.toFixed(1)} ${homeY.toFixed(1)}Q${((homeX + q.x) / 2).toFixed(1)} ${(Math.min(homeY, q.y) - lift).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`, delay: 3 + k * 0.04 };
+	});
+// Gold sparks drifting up the slide.
+const landMotes = Array.from({ length: 26 }, (_, k) => ({
+	x: +(rnd(k + 700) * 100).toFixed(1), size: +(3 + rnd(k + 730) * 6).toFixed(1),
+	delay: +(0.5 + rnd(k + 760) * 4).toFixed(2), dur: +(3.5 + rnd(k + 790) * 3).toFixed(2), sway: Math.round((rnd(k + 820) - 0.5) * 80),
+}));
 const ukFeature = worldCountries().find((f) => f.properties.name === 'United Kingdom')!;
 const ukPath = geoPath(geoMercator().fitSize([40, 60], ukFeature as never)).digits(1)(ukFeature as never) ?? '';
 const flagAt = { col: (stats.landPercent - 1) % 20, row: Math.floor((stats.landPercent - 1) / 20) };
@@ -249,6 +279,7 @@ const roundTripKm = Math.round(pins.reduce((sum, [lat, lon]) => sum + 2 * geoDis
 const moonShare = roundTripKm / 384_400;
 const moonPercent = Math.round(moonShare * 100);
 const earthTimes = Math.round((roundTripKm / 40_075) * 10) / 10;
+const roundTripMi = Math.round((roundTripKm * KM_TO_MI) / 100) * 100;
 
 // Fun facts: the first sentence of each place's summary, plain text. Three are picked at random each time.
 const facts = trips
@@ -372,6 +403,22 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</span>
 		<p class="a tap-hint" style="--d: 3.3s">Tap to explore my travels <span aria-hidden="true">→</span></p>
 			<p class="a note countdown" style="--d: 3.5s" data-countdown-line>…or wait <span data-countdown>10.0</span> seconds</p>
+		<button type="button" class="a settings-chip" style="--d: 3.7s" data-settings-open>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+			Settings <span class="settings-chip-units" data-km="· km" data-mi="· miles">· km</span>
+		</button>
+		<dialog class="settings" data-settings data-no-tap aria-labelledby="settings-title">
+			<form method="dialog">
+				<h2 id="settings-title" class="font-brand">Regional settings</h2>
+				<fieldset>
+					<legend>Distances and areas</legend>
+					<label><input type="radio" name="units" value="km" checked /> <span><b>Kilometres</b><small>km and km²</small></span></label>
+					<label><input type="radio" name="units" value="mi" /> <span><b>Miles</b><small>miles and square miles</small></span></label>
+				</fieldset>
+				<p class="settings-eg">My longest journey: <b data-km={`${fmt(stats.records.furthest.km)} km`} data-mi={`${fmt(furthestMi)} miles`}>{fmt(stats.records.furthest.km)} km</b></p>
+				<button type="submit" class="settings-done">Done</button>
+			</form>
+		</dialog>
 	</section>
 
 	<section class="slide s-travel" data-slide data-ms="9500">
@@ -464,6 +511,30 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</svg>
 	</section>
 
+	<section class="slide fx-slide s-continents" data-slide data-ms="7000">
+		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+		<p class="kicker typed">
+			<span class="sr-only">Continents</span>
+			<span aria-hidden="true">{typed('Continents', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
+		</p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.continentsVisited}>{stats.continentsVisited}</span><span class="text-white/50"> / {stats.continentsTotal}</span></p>
+		<ul class="mt-6 grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-3">
+			{stats.continents.map((c, i) => (
+				<li
+					class:list={['a continent', c.visited > 0 && 'lit']}
+					style={`--d: ${(0.5 + i * 0.28).toFixed(2)}s`}
+					data-sfx={c.visited > 0 ? 'tile' : 'nope'}
+					data-n={i}
+				>
+					<span class="c-icon" aria-hidden="true">{c.visited > 0 ? CONTINENT_ICON[c.label] ?? '🌍' : '🔒'}</span>
+					<span class="block font-semibold">{c.label}</span>
+					<span class="text-xs opacity-80">{c.visited > 0 ? `${c.visited} of ${c.total} countries` : 'Not yet'}</span>
+					<span class="shine" aria-hidden="true"></span>
+				</li>
+			))}
+		</ul>
+	</section>
+
 	<section class="slide s-countries" data-slide data-ms="13500">
 		<div class="fireworks" data-sfx="burst" aria-hidden="true">
 			{FIREWORKS.map((fw) => (
@@ -522,42 +593,29 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</div>
 	</section>
 
-	<section class="slide fx-slide s-continents" data-slide data-ms="7000">
-		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-		<p class="kicker typed">
-			<span class="sr-only">Continents</span>
-			<span aria-hidden="true">{typed('Continents', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
-		</p>
-		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.continentsVisited}>{stats.continentsVisited}</span><span class="text-white/50"> / {stats.continentsTotal}</span></p>
-		<ul class="mt-6 grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-3">
-			{stats.continents.map((c, i) => (
-				<li
-					class:list={['a continent', c.visited > 0 && 'lit']}
-					style={`--d: ${(0.5 + i * 0.28).toFixed(2)}s`}
-					data-sfx={c.visited > 0 ? 'tile' : 'nope'}
-					data-n={i}
-				>
-					<span class="c-icon" aria-hidden="true">{c.visited > 0 ? CONTINENT_ICON[c.label] ?? '🌍' : '🔒'}</span>
-					<span class="block font-semibold">{c.label}</span>
-					<span class="text-xs opacity-80">{c.visited > 0 ? `${c.visited} of ${c.total} countries` : 'Not yet'}</span>
-					<span class="shine" aria-hidden="true"></span>
-				</li>
-			))}
-		</ul>
-	</section>
-
-	<section class="slide fx-slide s-land" data-slide data-ms="8500">
+	<section class="slide fx-slide s-land" data-slide data-ms="9500">
 		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 		<svg class="land-map" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 			<path class="lm-grat" d={graticule} />
 			{landMap.map((c, k) => <path class="lm-land" d={c.d} style={`--d: ${(0.55 + (c.x / 1000) * 1.9).toFixed(2)}s`} data-sfx="land" data-n={k} />)}
 			<rect class="lm-beam" x="-60" y="0" width="60" height="520" data-sfx="scan" />
+			<g class="lm-arcs">{landArcs.map((a) => <path d={a.d} pathLength="1" style={`--d: ${a.delay.toFixed(2)}s`} />)}</g>
+			{landPins.map((q) => (
+				<g transform={`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(0.75)`} style={`--d: ${pinAt(q.x).toFixed(2)}s`}>
+					<circle class="lm-ripple" r="5" />
+					<g class="lm-pin"><path d="M0 0C-1.5-4-6-7-6-11.5a6 6 0 1 1 12 0C6-7 1.5-4 0 0z" /><circle cy="-11.5" r="2.2" /></g>
+				</g>
+			))}
+			<g class="lm-home" transform={`translate(${homeX.toFixed(1)} ${homeY.toFixed(1)})`}><circle class="lm-home-ring" r="6" /><circle r="4" /></g>
 		</svg>
+		<div class="land-motes" aria-hidden="true">
+			{landMotes.map((m) => <i style={`left: ${m.x}%; --s: ${m.size}px; --d: ${m.delay}s; --dur: ${m.dur}s; --sway: ${m.sway}px`} />)}
+		</div>
 		<p class="kicker typed">
 			<span class="sr-only">Land explored</span>
 			<span aria-hidden="true">{typed('Land explored', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
 		</p>
-		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={landMillions} data-decimals="1">{landMillions}</span><span class="unit">m km²</span></p>
+		<p class="a huge font-brand land-huge" style="--d: 0.15s"><span class="shimmer" data-count={landMillions} data-count-km={landMillions} data-count-mi={landMillionsMi} data-decimals="1">{landMillions}</span><span class="unit" data-km="m km²" data-mi="m sq mi">m km²</span></p>
 		<div class="a land-grid" style="--d: 0.4s" aria-hidden="true">
 			{Array.from({ length: 100 }, (_, i) => <i class:list={[i < stats.landPercent && 'on']} style={`--i: ${i}`} data-sfx={i < stats.landPercent ? 'coin' : undefined} data-n={i} />)}
 			<span class="land-flag" style={`left: ${((flagAt.col + 0.5) * 5).toFixed(1)}%; top: ${((flagAt.row + 0.5) * 20).toFixed(1)}%; --d: ${(0.85 + stats.landPercent * 0.035).toFixed(2)}s`} data-sfx="flag">🚩</span>
@@ -613,7 +671,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			<span class="sr-only">My longest journey away from home</span>
 			<span aria-hidden="true">{typed('My longest journey away from home', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
 		</p>
-		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.records.furthest.km}>{stats.records.furthest.km.toLocaleString('en-GB')}</span><span class="unit">km</span></p>
+		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.records.furthest.km} data-count-km={stats.records.furthest.km} data-count-mi={furthestMi}>{fmt(stats.records.furthest.km)}</span><span class="unit" data-km="km" data-mi="miles">km</span></p>
 		<svg class="a flight-scene" viewBox="0 0 320 120" style="--d: 0.3s" aria-hidden="true">
 			<path class="route" d="M30 100 Q160 -55 290 100" pathLength="1" />
 			<circle class="end" cx="30" cy="100" r="5" /><circle class="end far" cx="290" cy="100" r="5" />
@@ -701,11 +759,11 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		<div class="size-pair">
 			<figure class="a size-big" style="--d: 0.4s">
 				<svg viewBox="0 0 220 150" aria-hidden="true"><path class="land-shape" d={bigPath} pathLength="1" data-sfx="draw" /></svg>
-				<figcaption>{big.name}<small>{big.km2.toLocaleString('en-GB')} km²</small></figcaption>
+				<figcaption>{big.name}<small data-km={`${fmt(big.km2)} km²`} data-mi={`${fmt(Math.round(big.km2 * KM2_TO_SQMI))} sq mi`}>{fmt(big.km2)} km²</small></figcaption>
 			</figure>
 			<figure class="a size-small" style="--d: 0.6s">
 				<span class="tiny-spot" aria-hidden="true"><i class="tiny-dot"></i><span class="magnifier" data-sfx="tiny">🔍</span></span>
-				<figcaption>{small.name}<small>{small.km2.toLocaleString('en-GB')} km²</small></figcaption>
+				<figcaption>{small.name}<small data-km={`${fmt(small.km2)} km²`} data-mi={`${fmt(+(small.km2 * KM2_TO_SQMI).toFixed(2))} sq mi`}>{fmt(small.km2)} km²</small></figcaption>
 			</figure>
 		</div>
 		<p class="a lead" style="--d: 0.9s">The biggest and the smallest countries I've been to.</p>
@@ -744,7 +802,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			<span class="sr-only">Out to every place and home again</span>
 			<span aria-hidden="true">{typed('Out to every place and home again', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
 		</p>
-		<p class="a huge long font-brand" style="--d: 0.15s"><span data-count={roundTripKm}>{roundTripKm.toLocaleString('en-GB')}</span><span class="unit">km</span></p>
+		<p class="a huge long font-brand" style="--d: 0.15s"><span data-count={roundTripKm} data-count-km={roundTripKm} data-count-mi={roundTripMi}>{fmt(roundTripKm)}</span><span class="unit" data-km="km" data-mi="miles">km</span></p>
 		<div class="a space" style={`--d: 0.4s; --to: ${Math.min(100, moonPercent)}%`} aria-hidden="true">
 			<span class="space-earth">🌍</span>
 			<span class="space-track"><span class="space-trail"></span><span class="rocket" data-sfx="rocket">🚀</span></span>
@@ -874,7 +932,66 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	}
 </script>
 
+<script>
+	// Regional settings: kilometres or miles. Saved on this device; the first time, the US gets miles.
+	const KEY = 'travel-story-units';
+	type Units = 'km' | 'mi';
+	const saved = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
+	let units: Units = saved === 'mi' || saved === 'km' ? saved : navigator.language === 'en-US' ? 'mi' : 'km';
+	const apply = (u: Units) => {
+		units = u;
+		document.documentElement.dataset.units = u;
+		// Counters: the story counts up to data-count, so point it at the chosen unit's value.
+		document.querySelectorAll<HTMLElement>('[data-count-km]').forEach((el) => {
+			const value = (u === 'mi' ? el.dataset.countMi : el.dataset.countKm) ?? '0';
+			const decimals = Number(el.dataset.decimals ?? 0);
+			el.dataset.count = value;
+			el.textContent = Number(value).toLocaleString('en-GB', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+		});
+		document.querySelectorAll<HTMLElement>('[data-km]').forEach((el) => { el.textContent = (u === 'mi' ? el.dataset.mi : el.dataset.km) ?? ''; });
+		document.querySelectorAll<HTMLInputElement>('[data-settings] input[name="units"]').forEach((r) => { r.checked = r.value === u; });
+	};
+	apply(units);
+	const dialog = document.querySelector<HTMLDialogElement>('[data-settings]');
+	let pausedForSettings = false;
+	const pauseButton = () => document.querySelector<HTMLButtonElement>('[data-story-pause]');
+	const isPaused = () => pauseButton()?.getAttribute('aria-label') === 'Play the story';
+	document.querySelector('[data-settings-open]')?.addEventListener('click', () => {
+		if (!dialog) return;
+		// Hold the story still while the panel is open.
+		pausedForSettings = !isPaused();
+		if (pausedForSettings) pauseButton()?.click();
+		dialog.showModal();
+	});
+	dialog?.addEventListener('change', (e) => {
+		const input = e.target as HTMLInputElement;
+		if (input.name !== 'units') return;
+		apply(input.value as Units);
+		try { localStorage.setItem(KEY, units); } catch { /* private mode: the choice lasts for this visit */ }
+	});
+	dialog?.addEventListener('close', () => { if (pausedForSettings) pauseButton()?.click(); pausedForSettings = false; });
+	// A click on the backdrop closes it.
+	dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+</script>
+
 <style>
+	/* Regional settings, from the first slide. */
+	.settings-chip { margin-top: 1.1rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.85rem; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.35); background: rgb(0 0 0 / 0.18); color: rgb(255 255 255 / 0.85); font-size: 0.78rem; font-weight: 600; }
+	.settings-chip:hover { background: rgb(0 0 0 / 0.3); color: #fff; }
+	.settings-chip svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.settings { margin: auto; width: min(22rem, calc(100vw - 2rem)); padding: 1.4rem 1.4rem 1.2rem; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 1.1rem; background: rgb(22 26 40 / 0.96); color: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / 0.5); text-align: left; }
+	.settings::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(3px); }
+	.settings h2 { font-size: 1.35rem; margin: 0 0 0.9rem; }
+	.settings fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+	.settings legend { margin-bottom: 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.65); }
+	.settings label { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.8rem; border-radius: 0.75rem; border: 1px solid rgb(255 255 255 / 0.15); background: rgb(255 255 255 / 0.05); }
+	.settings label:has(input:checked) { border-color: #c6f29f; background: rgb(198 242 159 / 0.12); }
+	.settings input { accent-color: #c6f29f; width: 1.05rem; height: 1.05rem; }
+	.settings label span { display: flex; flex-direction: column; }
+	.settings label small { font-size: 0.75rem; color: rgb(255 255 255 / 0.65); }
+	.settings-eg { margin: 0.9rem 0 0; font-size: 0.8rem; color: rgb(255 255 255 / 0.7); }
+	.settings-eg b { color: #c6f29f; }
+	.settings-done { margin-top: 1rem; width: 100%; padding: 0.6rem; border-radius: 9999px; background: #fff; color: #111827; font-weight: 700; }
 	/* Flag images, put in by the script above (so not scoped). */
 	:global(.flag-img) { display: inline-block; flex: none; height: 0.8em; width: 1.0667em; max-width: none; object-fit: cover; vertical-align: -0.02em; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12); }
 	.bubble-flag :global(.flag-img) { height: 66%; width: 66%; border-radius: 9999px; }
@@ -1428,7 +1545,29 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	/* Land: a world map behind, lit country by country as a beam sweeps across. */
 	.land-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; }
 	.slide.is-on .land-map { animation: fade-in 0.8s ease-out 0.2s forwards; }
-	.s-land > :not(.land-map):not(.aurora):not(.footsteps) { position: relative; z-index: 1; }
+	.s-land > :not(.land-map):not(.aurora):not(.footsteps):not(.land-motes) { position: relative; z-index: 1; }
+	/* Pins drop onto each place as the beam passes, each with a ripple; then flight arcs fan out from home. */
+	.lm-pin { fill: #ff5a5f; stroke: #fff; stroke-width: 1; opacity: 0; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.4)); }
+	.lm-pin circle { fill: #fff; stroke: none; }
+	.slide.is-on .lm-pin { animation: pin-drop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) forwards; }
+	@keyframes pin-drop { from { opacity: 0; transform: translateY(-60px) scale(0.6); } 40% { opacity: 0.85; } to { opacity: 0.85; transform: none; } }
+	.lm-ripple { fill: none; stroke: #ffd27a; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+	.slide.is-on .lm-ripple { animation: pin-ripple 0.9s ease-out calc(var(--d) + 0.35s); }
+	@keyframes pin-ripple { from { opacity: 1; transform: scale(0.5); } to { opacity: 0; transform: scale(4); } }
+	.lm-arcs path { fill: none; stroke: #ffe9a8; stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.75; filter: drop-shadow(0 0 3px rgb(255 210 122 / 0.9)); }
+	.slide.is-on .lm-arcs path { animation: arc-draw 1.1s ease-in-out var(--d) forwards; }
+	@keyframes arc-draw { to { stroke-dashoffset: 0; } }
+	.lm-home circle { fill: #ffd27a; }
+	.lm-home .lm-home-ring { fill: none; stroke: #ffd27a; stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; }
+	.slide.is-on .lm-home .lm-home-ring { animation: pin-ripple 1.4s ease-out 2.9s 4; }
+	/* The number glints gold, and sparks drift up through the slide. */
+	.land-huge .shimmer { background: linear-gradient(100deg, #fff 35%, #ffe08a 48%, #fff7d6 52%, #fff 65%) 200% 0 / 250% 100% no-repeat, #fff; -webkit-background-clip: text; background-clip: text; color: transparent; }
+	.slide.is-on .land-huge .shimmer { animation: gold-glint 1.6s ease-in-out 2.2s 3; }
+	@keyframes gold-glint { from { background-position: 200% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+	.land-motes { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+	.land-motes i { position: absolute; bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #ffe9a8; box-shadow: 0 0 8px 2px rgb(255 210 122 / 0.8); opacity: 0; }
+	.slide.is-on .land-motes i { animation: mote-rise var(--dur) ease-in var(--d) infinite; }
+	@keyframes mote-rise { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--sway), -95vh); } }
 	.s-land > .footsteps { position: absolute; z-index: 1; }
 	.lm-grat { fill: none; stroke: rgb(255 255 255 / 0.1); stroke-width: 0.8; }
 	.lm-land { fill: rgb(255 210 122 / 0); stroke: rgb(255 240 200 / 0); stroke-width: 0.8; transform-box: fill-box; transform-origin: center; }
