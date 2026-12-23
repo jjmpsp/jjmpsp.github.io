@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joel-murphy.co.uk/sitemap-index.xml
+Sitemap: https://joel-murphy.co.uk/sitemap.xml
