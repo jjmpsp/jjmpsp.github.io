@@ -834,6 +834,12 @@ const graticule = draw(geoGraticule10()) ?? '';
 			o.stop(t + 0.2);
 		};
 		// A game-like power-up: a quick rising arpeggio.
+		// A bright "ta-da": a quick rising major arpeggio on bells, one step higher for each success in a row.
+		const success = (step: number) => {
+			const root = 523.25 * 2 ** ((step * 2) / 12);
+			[1, 1.26, 1.5, 2].forEach((m, k) => bell(root * m, k === 3 ? 0.1 : 0.075, k * 0.07));
+			bell(root * 3, 0.03, 0.28); // a sparkle on top
+		};
 		const powerUp = (step: number) => {
 			const a = audio();
 			if (!a || !master || muted) return;
@@ -1245,7 +1251,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 		// Numbers on a story slide count up from zero.
 		const countUp = (root: Element, onLand?: (el: HTMLElement) => void) => {
 			root.querySelectorAll<HTMLElement>('[data-count]').forEach((el, index) => {
-				const audible = index === 0 && experience; // one counter per slide makes the sound
+				const audible = (index === 0 || 'audible' in el.dataset) && experience; // the first counter on a slide ticks, and any marked data-audible
 				const end = Number(el.dataset.count);
 				const suffix = el.dataset.suffix ?? '';
 				const decimals = Number(el.dataset.decimals ?? 0);
@@ -1557,6 +1563,22 @@ const graticule = draw(geoGraticule10()) ?? '';
 				if (!sfx || intro.hidden) return;
 				const name = e.animationName;
 				const n = Number(el.dataset.n ?? 0);
+				// Continents: "4 of 6" lands, the confetti cannons fire.
+				if (sfx === 'party' && name.includes('cc-pop') && phase === 'start') {
+					boom(0.3);
+					[0, 0.09, 0.18, 0.3].forEach((d, k) => bell([1046.5, 1318.5, 1568, 2093][k], 0.08, d));
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 120, colors: ['#c6f29f', '#ffffff', '#7fd0ff', '#ffd27a', '#ff9ec4'], speed: 11, max: 120 });
+					ring(x, y, '#ffd27a', 60, 10);
+				}
+				// Photos: a shutter click as each print starts to fall.
+				if (sfx === 'snap' && name.includes('print-fall') && phase === 'start') shutter();
+				if (sfx === 'success' && name.includes('cr-light') && phase === 'start') {
+					success(n);
+					const [x, y] = midOf(el);
+					burst(x, y, { n: 40, colors: ['#c6f29f', '#ffffff', '#7fd0ff', '#ffd27a'], speed: 7, max: 60 });
+					ring(x, y, '#c6f29f', 26, 6);
+				}
 				if (sfx === 'tile' && name.includes('light') && phase === 'start') {
 					powerUp(n);
 					const [x, y] = midOf(el);
@@ -1618,6 +1640,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 				if (sfx === 'shutter' && name.includes('flash') && phase === 'start') { shutter(); flashCharge(0.12); }
 				if (sfx === 'burst' && name.includes('flash-mini') && (phase === 'start' || phase === 'repeat')) shutter();
 				if (sfx === 'eject' && name.includes('eject') && phase === 'start') {
+					shutter(); // the picture is taken, then it prints
 					printOut();
 					const [x, y] = midOf(el);
 					burst(x, y, { n: 10, kind: 'star', speed: 3, g: 0.02, max: 35, size: 7, colors: ['#ffffff', '#ffe9a3'] });
@@ -1853,7 +1876,7 @@ const graticule = draw(geoGraticule10()) ?? '';
 				startPad();
 				whoosh(1.6);
 				// The photo mosaic's 158 thumbnails load now, while the first slides play.
-				intro.querySelectorAll<HTMLImageElement>('.mosaic img[data-src], .polaroid img[data-src]').forEach((img) => { img.src = img.dataset.src!; img.removeAttribute('data-src'); });
+				intro.querySelectorAll<HTMLImageElement>('.mosaic img[data-src], .polaroid img[data-src], .film img[data-src], .print img[data-src]').forEach((img) => { img.src = img.dataset.src!; img.removeAttribute('data-src'); });
 				intro.hidden = false;
 				setPaused(false);
 				slideAt = 0;

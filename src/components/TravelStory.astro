@@ -31,6 +31,8 @@ const withPhotos = trips.filter((t) => (t.data.images?.length ?? 0) > 0);
 const photoPlaces = withPhotos.length;
 // Every travel photo, as a tiny thumbnail, taking each place in turn so one trip doesn't fill a corner.
 const mosaic: string[] = [];
+// Photos slide extras, filled in once the mosaic is built (below).
+const pick = (k: number) => mosaic[(k * 7919) % Math.max(1, mosaic.length)];
 for (let n = 0; mosaic.length < stats.photos; n++) {
 	for (const t of withPhotos) if (n < t.data.images!.length) mosaic.push(`/static/img/thumbs/travel-photos/${t.id}/${n + 1}.webp`);
 }
@@ -83,6 +85,32 @@ const stamps = STAMP_SPOTS.map((spot, k) => {
 // Take-off slide extras. A seeded "random" so the page is the same on every build.
 const rnd = (n: number) => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); };
 const CONFETTI_COLOURS = ['#e8590c', '#ffd66b', '#2563c9', '#b4232a', '#047857', '#7e22ce', '#ffffff', '#ec4899'];
+// Continents slide: two confetti cannons fire from the bottom corners as "4 of 6" lands, then it rains.
+const cannon = Array.from({ length: 90 }, (_, k) => {
+	const left = k % 2 === 0;
+	const reach = 18 + rnd(k + 1300) * 50; // how far across the screen, in vw
+	return {
+		side: left ? 'left' : 'right',
+		x: +((left ? 1 : -1) * reach).toFixed(1),
+		up: +(45 + rnd(k + 1330) * 45).toFixed(1), // peak height, in vh
+		delay: +(2.05 + rnd(k + 1360) * 0.35).toFixed(2),
+		dur: +(2.6 + rnd(k + 1390) * 1.4).toFixed(2),
+		spin: Math.round(rnd(k + 1420) * 1400 - 700),
+		w: +(6 + rnd(k + 1450) * 7).toFixed(1),
+		c: CONFETTI_COLOURS[k % CONFETTI_COLOURS.length],
+		round: k % 6 === 0,
+	};
+});
+const contRain = Array.from({ length: 50 }, (_, k) => ({
+	x: +(rnd(k + 1500) * 100).toFixed(1),
+	delay: +(3.6 + rnd(k + 1530) * 2.4).toFixed(2),
+	dur: +(2.8 + rnd(k + 1560) * 2).toFixed(2),
+	spin: Math.round(rnd(k + 1590) * 900 - 450),
+	sway: Math.round(rnd(k + 1620) * 80 - 40),
+	w: +(5 + rnd(k + 1650) * 6).toFixed(1),
+	c: CONFETTI_COLOURS[(k + 3) % CONFETTI_COLOURS.length],
+	round: k % 5 === 0,
+}));
 const confetti = Array.from({ length: 56 }, (_, k) => ({
 	x: +(rnd(k + 1) * 100).toFixed(1),
 	delay: +(2.6 + rnd(k + 60) * 1.6).toFixed(2),
@@ -336,6 +364,22 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		<svg class="mx-0.5 inline-block h-[1.15em] w-[1.15em] align-[-0.25em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
 		to mute.
 	</p>
+	<button type="button" class="settings-chip" data-settings-open>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+		Settings <span class="settings-chip-units" data-km="· km" data-mi="· miles">· km</span>
+	</button>
+	<dialog class="settings" data-settings data-no-tap aria-labelledby="settings-title">
+		<form method="dialog">
+			<h2 id="settings-title" class="font-brand">Regional settings</h2>
+			<fieldset>
+				<legend>Distances and areas</legend>
+				<label><input type="radio" name="units" value="km" checked /> <span><b>Kilometres</b><small>km and km²</small></span></label>
+				<label><input type="radio" name="units" value="mi" /> <span><b>Miles</b><small>miles and square miles</small></span></label>
+			</fieldset>
+			<p class="settings-eg">My longest journey: <b data-km={`${fmt(stats.records.furthest.km)} km`} data-mi={`${fmt(furthestMi)} miles`}>{fmt(stats.records.furthest.km)} km</b></p>
+			<button type="submit" class="settings-done">Done</button>
+		</form>
+	</dialog>
 	<a class="note mt-6 underline" href={pageUrl('/travel')}>Skip it and go to the travel page</a>
 </div>
 <a class="story-back absolute bottom-3 left-3 z-[15] inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold" href={pageUrl('/travel')}>
@@ -403,22 +447,6 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</span>
 		<p class="a tap-hint" style="--d: 3.3s">Tap to explore my travels <span aria-hidden="true">→</span></p>
 			<p class="a note countdown" style="--d: 3.5s" data-countdown-line>…or wait <span data-countdown>10.0</span> seconds</p>
-		<button type="button" class="a settings-chip" style="--d: 3.7s" data-settings-open>
-			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
-			Settings <span class="settings-chip-units" data-km="· km" data-mi="· miles">· km</span>
-		</button>
-		<dialog class="settings" data-settings data-no-tap aria-labelledby="settings-title">
-			<form method="dialog">
-				<h2 id="settings-title" class="font-brand">Regional settings</h2>
-				<fieldset>
-					<legend>Distances and areas</legend>
-					<label><input type="radio" name="units" value="km" checked /> <span><b>Kilometres</b><small>km and km²</small></span></label>
-					<label><input type="radio" name="units" value="mi" /> <span><b>Miles</b><small>miles and square miles</small></span></label>
-				</fieldset>
-				<p class="settings-eg">My longest journey: <b data-km={`${fmt(stats.records.furthest.km)} km`} data-mi={`${fmt(furthestMi)} miles`}>{fmt(stats.records.furthest.km)} km</b></p>
-				<button type="submit" class="settings-done">Done</button>
-			</form>
-		</dialog>
 	</section>
 
 	<section class="slide s-travel" data-slide data-ms="9500">
@@ -511,25 +539,30 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</svg>
 	</section>
 
-	<section class="slide fx-slide s-continents" data-slide data-ms="7000">
+	<section class="slide fx-slide s-continents" data-slide data-ms="8500">
 		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-		<p class="kicker typed">
-			<span class="sr-only">Continents</span>
-			<span aria-hidden="true">{typed('Continents', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
+		<p class="sr-only">So far I've visited {stats.continentsVisited} of {stats.continentsTotal} continents.</p>
+		<div class="cannons" aria-hidden="true">
+			{cannon.map((p) => <i class:list={[p.side, p.round && 'dot']} style={`--x: ${p.x}vw; --up: ${p.up}vh; --d: ${p.delay}s; --dur: ${p.dur}s; --spin: ${p.spin}deg; --w: ${p.w}px; background: ${p.c}`} />)}
+		</div>
+		<div class="confetti cont-rain" aria-hidden="true">
+			{contRain.map((p) => <i class:list={[p.round && 'dot']} style={`left: ${p.x}%; --d: ${p.delay}s; --dur: ${p.dur}s; --spin: ${p.spin}deg; --sway: ${p.sway}px; --w: ${p.w}px; background: ${p.c}`} />)}
+		</div>
+		<p class="kicker typed" aria-hidden="true">{typed("So far I've visited", 0.3).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</p>
+		<p class="a huge font-brand cont-count" style="--d: 0.6s" aria-hidden="true">
+			<span class="cc-num" data-count={stats.continentsVisited} data-delay="600" data-sfx="party">{stats.continentsVisited}</span><span class="cc-of">of</span><span class="cc-total">{stats.continentsTotal}</span>
 		</p>
-		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.continentsVisited}>{stats.continentsVisited}</span><span class="text-white/50"> / {stats.continentsTotal}</span></p>
-		<ul class="mt-6 grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-3">
+		<p class="a lead cc-word" style="--d: 0.9s" aria-hidden="true">continents</p>
+		<!-- Each continent as a dial: the ring closes round the ones I've been to; the rest stay locked. -->
+		<ul class="cont-rings">
 			{stats.continents.map((c, i) => (
-				<li
-					class:list={['a continent', c.visited > 0 && 'lit']}
-					style={`--d: ${(0.5 + i * 0.28).toFixed(2)}s`}
-					data-sfx={c.visited > 0 ? 'tile' : 'nope'}
-					data-n={i}
-				>
-					<span class="c-icon" aria-hidden="true">{c.visited > 0 ? CONTINENT_ICON[c.label] ?? '🌍' : '🔒'}</span>
-					<span class="block font-semibold">{c.label}</span>
-					<span class="text-xs opacity-80">{c.visited > 0 ? `${c.visited} of ${c.total} countries` : 'Not yet'}</span>
-					<span class="shine" aria-hidden="true"></span>
+				<li class:list={['a cring', c.visited > 0 ? 'lit' : 'locked']} style={`--d: ${(1.9 + i * 0.3).toFixed(2)}s; --p: ${c.visited > 0 ? 100 : 0}`} data-sfx={c.visited > 0 ? undefined : 'nope'} data-n={i}>
+					<span class="cr-dial" aria-hidden="true" data-sfx={c.visited > 0 ? 'success' : undefined} data-n={i}>
+						<svg viewBox="0 0 80 80"><circle class="cr-track" cx="40" cy="40" r="34" /><circle class="cr-fill" cx="40" cy="40" r="34" pathLength="100" /></svg>
+						<span class="cr-icon">{c.visited > 0 ? CONTINENT_ICON[c.label] ?? '🌍' : '🔒'}</span>
+					</span>
+					<span class="cr-name">{c.label}</span>
+					<span class="cr-stat">{c.visited > 0 ? <b>✓ Visited</b> : 'Not yet'}</span>
 				</li>
 			))}
 		</ul>
@@ -544,8 +577,8 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			))}
 		</div>
 		<p class="kicker typed">
-			<span class="sr-only">So far I've been to</span>
-			<span aria-hidden="true">{[...'So far I\'ve been to'].map((ch, k) => <span class="tch" style={`--t: ${(0.3 + k * 0.06).toFixed(2)}s`} data-sfx="key" data-n={ch === ' ' ? -1 : k}>{ch === ' ' ? '\u00a0' : ch}</span>)}</span>
+			<span class="sr-only">And been to</span>
+			<span aria-hidden="true">{[...'And been to'].map((ch, k) => <span class="tch" style={`--t: ${(0.3 + k * 0.06).toFixed(2)}s`} data-sfx="key" data-n={ch === ' ' ? -1 : k}>{ch === ' ' ? '\u00a0' : ch}</span>)}</span>
 		</p>
 		<p class="a huge font-brand countries-huge" style="--d: 1.5s">
 			<span class="orbit" aria-hidden="true">
@@ -565,7 +598,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 				<circle cx="60" cy="60" r="52" class="story-ring-track" />
 				<circle cx="60" cy="60" r="52" class="story-ring" style={`--to: ${(326.73 * (1 - stats.worldPercent / 100)).toFixed(1)}`} />
 			</svg>
-			<span class="ring-label font-brand"><span data-count={stats.worldPercent} data-suffix="%" data-delay="3300">{stats.worldPercent}%</span></span>
+			<span class="ring-label font-brand"><span data-count={stats.worldPercent} data-suffix="%" data-delay="3300" data-audible>{stats.worldPercent}%</span></span>
 		</div>
 		<p class="a lead" style="--d: 4.6s">of the world's {stats.sovereignTotal} countries</p>
 		<p class="a note" style="--d: 4.9s">({stats.sovereign} countries, counting the UK once)</p>
@@ -583,7 +616,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 					</span>
 					<span class="cb-stat">
 						{c.visited > 0
-							? <><span><b>{c.visited}</b> of {c.total}</span><span class="cb-pc">{c.percent}%</span></>
+							? <><span><b data-count={c.visited} data-delay={Math.round((5.3 + i * 0.22 + 0.25) * 1000 - 300)} data-audible>{c.visited}</b> of {c.total}</span><span class="cb-pc">{c.percent}%</span></>
 							: <><span>0 of {c.total}</span><span class="cb-pc">Not yet</span></>}
 					</span>
 				</li>
@@ -628,12 +661,25 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		</div>
 	</section>
 
-	<section class="slide fx-slide s-photos" data-slide data-ms="6500">
+	<section class="slide fx-slide s-photos" data-slide data-ms="8500">
 		<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 		{[0.6, 1.3, 2.0].map((d) => <div class="flash" style={`--d: ${d}s`} data-sfx="shutter" aria-hidden="true"></div>)}
 		<div class="flash flash-burst" data-sfx="burst" aria-hidden="true"></div>
 		<div class="mosaic" aria-hidden="true">
 			{mosaic.map((src, i) => <img data-src={src} alt="" width="72" height="72" decoding="async" style={`--d: ${(0.15 + ((i * 53) % mosaic.length) * (2.2 / mosaic.length)).toFixed(2)}s; --r: ${((i * 37) % 13) - 6}deg`} />)}
+		</div>
+		<!-- Two strips of film rolling across, a shower of prints, and paparazzi flashes round the edges. -->
+		<div class="film film-a" aria-hidden="true"><div class="film-run">{Array.from({ length: 24 }, (_, k) => <img data-src={pick(k)} alt="" width="72" height="54" decoding="async" />)}</div></div>
+		<div class="film film-b" aria-hidden="true"><div class="film-run">{Array.from({ length: 24 }, (_, k) => <img data-src={pick(k + 40)} alt="" width="72" height="54" decoding="async" />)}</div></div>
+		<div class="print-rain" aria-hidden="true">
+			{Array.from({ length: 10 }, (_, k) => (
+				<span class="print" data-sfx="snap" style={`left: ${(4 + k * 9.6 + (rnd(k + 900) - 0.5) * 5).toFixed(1)}%; --d: ${(2.6 + rnd(k + 930) * 1.6).toFixed(2)}s; --r: ${Math.round((rnd(k + 960) - 0.5) * 70)}deg; --sway: ${Math.round((rnd(k + 990) - 0.5) * 140)}px; --dur: ${(3.2 + rnd(k + 1020) * 1.6).toFixed(2)}s`}>
+					<img data-src={pick(k + 90)} alt="" width="60" height="60" decoding="async" />
+				</span>
+			))}
+		</div>
+		<div class="pap-flashes" aria-hidden="true">
+			{Array.from({ length: 14 }, (_, k) => <i style={`left: ${(rnd(k + 1100) < 0.5 ? 2 + rnd(k + 1130) * 18 : 80 + rnd(k + 1130) * 18).toFixed(1)}%; top: ${(10 + rnd(k + 1160) * 80).toFixed(1)}%; --d: ${(1.2 + rnd(k + 1190) * 5).toFixed(2)}s`} data-sfx="burst" />)}
 		</div>
 		<div class="cam-wrap" aria-hidden="true">
 			<svg class="camera" viewBox="0 0 120 90">
@@ -661,7 +707,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			<span class="sr-only">Along the way I took</span>
 			<span aria-hidden="true">{typed('Along the way I took', 0.30).map((c) => <span class="tch" style={`--t: ${c.t}s`} data-sfx="key" data-n={c.n}>{c.ch}</span>)}</span>
 		</p>
-		<p class="a huge font-brand" style="--d: 0.15s"><span data-count={stats.photos}>{stats.photos}</span></p>
+		<p class="a huge font-brand photo-huge" style="--d: 0.15s"><span class="viewfinder" aria-hidden="true"><i /><i /><i /><i /><b>● REC</b></span><span data-count={stats.photos}>{stats.photos}</span></p>
 		<p class="a lead" style="--d: 0.3s">photos, from {photoPlaces} places</p>
 	</section>
 
@@ -953,15 +999,8 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	};
 	apply(units);
 	const dialog = document.querySelector<HTMLDialogElement>('[data-settings]');
-	let pausedForSettings = false;
-	const pauseButton = () => document.querySelector<HTMLButtonElement>('[data-story-pause]');
-	const isPaused = () => pauseButton()?.getAttribute('aria-label') === 'Play the story';
 	document.querySelector('[data-settings-open]')?.addEventListener('click', () => {
-		if (!dialog) return;
-		// Hold the story still while the panel is open.
-		pausedForSettings = !isPaused();
-		if (pausedForSettings) pauseButton()?.click();
-		dialog.showModal();
+		dialog?.showModal();
 	});
 	dialog?.addEventListener('change', (e) => {
 		const input = e.target as HTMLInputElement;
@@ -969,7 +1008,6 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		apply(input.value as Units);
 		try { localStorage.setItem(KEY, units); } catch { /* private mode: the choice lasts for this visit */ }
 	});
-	dialog?.addEventListener('close', () => { if (pausedForSettings) pauseButton()?.click(); pausedForSettings = false; });
 	// A click on the backdrop closes it.
 	dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 </script>
@@ -1158,10 +1196,12 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	.takeoff { width: min(30rem, 92vw); overflow: visible; }
 	.takeoff .sun { fill: #ffd66b; filter: drop-shadow(0 0 12px #ffd66b); }
 	.takeoff .clouds path { fill: #fff; opacity: 0.9; }
-	.slide.is-on .clouds path { animation: drift 7s linear infinite; }
-	.slide.is-on .clouds .c2 { animation-duration: 10s; }
-	.slide.is-on .clouds .c3 { animation-duration: 8.5s; }
-	@keyframes drift { from { transform: translateX(30px); } to { transform: translateX(-60px); } }
+	/* Clouds drift gently to and fro without ever jumping back, each at its own pace, already moving when the slide opens. */
+	.takeoff .clouds path { will-change: transform; }
+	.slide.is-on .clouds path { animation: drift 6s ease-in-out -3s infinite alternate; }
+	.slide.is-on .clouds .c2 { animation-duration: 8s; animation-delay: -1s; }
+	.slide.is-on .clouds .c3 { animation-duration: 7s; animation-delay: -5s; }
+	@keyframes drift { from { transform: translate3d(28px, 0, 0); } to { transform: translate3d(-28px, 0, 0); } }
 	.takeoff .runway { fill: #3b4552; }
 	.takeoff .runway-lines rect { fill: #f4f4f4; }
 	.slide.is-on .runway-lines { animation: rush 0.6s linear 6; }
@@ -1417,7 +1457,51 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	.mosaic img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; opacity: 0; transform: scale(0.4) rotate(var(--r)); }
 	.slide.is-on .mosaic img { animation: pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) var(--d) forwards; }
 	@keyframes pop { to { opacity: 1; transform: scale(1) rotate(var(--r)); } }
-	.s-photos > :not(.mosaic) { position: relative; }
+	.s-photos > :not(.mosaic):not(.film):not(.print-rain):not(.pap-flashes) { position: relative; }
+	/* Film strips: a band of frames with sprocket holes, rolling across at a tilt. */
+	.film { position: absolute; left: -10%; right: -10%; z-index: 0; height: 4.6rem; padding: 0.7rem 0; overflow: hidden; pointer-events: none; opacity: 0;
+		background: #141018 radial-gradient(circle, rgb(255 255 255 / 0.85) 0 2.5px, transparent 3px) 0 0.28rem / 1.1rem 100% repeat-x;
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.45); -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+	.film::after { content: ''; position: absolute; inset: auto 0 0.28rem; height: 6px; background: radial-gradient(circle, rgb(255 255 255 / 0.85) 0 2.5px, transparent 3px) 0 0 / 1.1rem 100% repeat-x; }
+	.film-a { top: 12%; rotate: -8deg; }
+	.film-b { bottom: 9%; rotate: 6deg; }
+	.film-run { display: flex; gap: 0.45rem; width: max-content; height: 100%; }
+	.film-run img { height: 100%; width: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; filter: sepia(0.25) saturate(1.2); }
+	.slide.is-on .film { animation: fade-in 0.6s ease-out 0.4s forwards; }
+	.slide.is-on .film-a .film-run { animation: film-roll 16s linear infinite; }
+	.slide.is-on .film-b .film-run { animation: film-roll 19s linear infinite reverse; }
+	@keyframes film-roll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+	/* Prints tumbling down like confetti, fluttering as they fall. */
+	.print-rain { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+	.print { position: absolute; top: -8rem; width: clamp(3.2rem, 8vw, 4.6rem); padding: 0.2rem 0.2rem 0.7rem; background: #fff; border-radius: 2px; box-shadow: 0 6px 16px rgb(0 0 0 / 0.4); opacity: 0; }
+	.print img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #ddd; }
+	.slide.is-on .print { animation: print-fall var(--dur) cubic-bezier(0.35, 0.1, 0.6, 1) var(--d) forwards; }
+	@keyframes print-fall {
+		0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)) rotateY(0); }
+		25% { transform: translate(calc(var(--sway) * 0.6), 30vh) rotate(calc(var(--r) * -1)) rotateY(180deg); }
+		50% { transform: translate(calc(var(--sway) * -0.4), 60vh) rotate(var(--r)) rotateY(360deg); }
+		85% { opacity: 1; }
+		100% { opacity: 0; transform: translate(var(--sway), 115vh) rotate(calc(var(--r) * -1.5)) rotateY(540deg); }
+	}
+	/* Paparazzi: little starbursts of flash popping round the edges. */
+	.pap-flashes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+	.pap-flashes i { position: absolute; width: 3.5rem; height: 3.5rem; margin: -1.75rem; opacity: 0;
+		background: radial-gradient(circle, #fff 0 12%, rgb(255 255 255 / 0.6) 18%, transparent 55%), conic-gradient(from 0deg, transparent 0 40deg, rgb(255 255 255 / 0.7) 45deg, transparent 50deg 130deg, rgb(255 255 255 / 0.7) 135deg, transparent 140deg 220deg, rgb(255 255 255 / 0.7) 225deg, transparent 230deg 310deg, rgb(255 255 255 / 0.7) 315deg, transparent 320deg); border-radius: 50%; }
+	.slide.is-on .pap-flashes i { animation: pap-flash-mini 0.35s ease-out var(--d); }
+	@keyframes pap-flash-mini { 0% { opacity: 0; transform: scale(0.3) rotate(0); } 30% { opacity: 1; transform: scale(1.2) rotate(20deg); } 100% { opacity: 0; transform: scale(0.6) rotate(45deg); } }
+	/* A camera viewfinder snaps in round the number and locks focus. */
+	.photo-huge { position: relative; }
+	.viewfinder { position: absolute; inset: 0.05em -0.35em -0.02em; pointer-events: none; opacity: 0; }
+	.viewfinder i { position: absolute; width: 0.28em; height: 0.28em; border: 0 solid #fff; filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.7)); }
+	.viewfinder i:nth-child(1) { top: 0; left: 0; border-width: 4px 0 0 4px; }
+	.viewfinder i:nth-child(2) { top: 0; right: 0; border-width: 4px 4px 0 0; }
+	.viewfinder i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 4px 4px; }
+	.viewfinder i:nth-child(4) { bottom: 0; right: 0; border-width: 0 4px 4px 0; }
+	.viewfinder b { position: absolute; top: -0.05em; right: 0.35em; translate: 0 -100%; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.11em; font-weight: 700; letter-spacing: 0.15em; color: #ff4d5e; }
+	.slide.is-on .viewfinder { animation: focus-lock 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 1.5s forwards; }
+	.slide.is-on .viewfinder b { animation: rec-blink 1s steps(1) 2.4s infinite; }
+	@keyframes focus-lock { 0% { opacity: 0; transform: scale(1.6); } 60% { opacity: 1; transform: scale(0.94); } 80% { transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
+	@keyframes rec-blink { 50% { opacity: 0; } }
 	/* Furthest: a flight drawn from home. */
 	.flight-scene { margin-top: 2.5rem; width: min(32rem, 90vw); overflow: visible; }
 	.flight-scene .route { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; }
@@ -1512,6 +1596,62 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	.slide.is-on .aurora i:nth-child(3) { animation-duration: 13s; animation-delay: -6s; }
 	@keyframes aurora { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(12vmax, 8vmax) scale(1.25); } 100% { transform: translate(-8vmax, 14vmax) scale(0.9); } }
 	.s-continents { --a1: #4fc3ff; --a2: #9b7bff; --a3: #c6f29f; }
+	/* "So far I've visited 4 of 6 continents": the 4 counts up and lands with a pop. */
+	.cont-count { display: flex; align-items: baseline; justify-content: center; gap: 0.18em; }
+	.cc-num { color: #c6f29f; text-shadow: 0 0 40px rgb(198 242 159 / 0.55); }
+	.slide.is-on .cc-num { display: inline-block; animation: cc-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) 2.1s; }
+	@keyframes cc-pop { 40% { transform: scale(1.25) rotate(-4deg); } }
+	.cc-of { font-size: 0.32em; color: rgb(255 255 255 / 0.7); }
+	.cc-total { color: rgb(255 255 255 / 0.55); }
+	.cc-word { margin-top: -0.4rem; font-size: clamp(1.2rem, 3.4vw, 1.6rem); letter-spacing: 0.04em; }
+	/* Confetti cannons: each piece flies up from its corner, slows at the top and tumbles down. */
+	.cannons { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+	.cannons i { position: absolute; bottom: -2%; width: var(--w); height: calc(var(--w) * 0.45); border-radius: 1px; opacity: 0; }
+	.cannons i.left { left: 2%; } .cannons i.right { right: 2%; }
+	.cannons i.dot { height: var(--w); border-radius: 9999px; }
+	.slide.is-on .cannons i { animation: cannon-x var(--dur) cubic-bezier(0.1, 0.6, 0.4, 1) var(--d) forwards, cannon-y var(--dur) linear var(--d) forwards; }
+	@keyframes cannon-x { 0% { opacity: 1; translate: 0 0; } 90% { opacity: 1; } 100% { opacity: 0; translate: var(--x) 0; } }
+	@keyframes cannon-y {
+		0% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(0.1, 0.8, 0.4, 1); }
+		35% { transform: translateY(calc(var(--up) * -1)) rotate(calc(var(--spin) * 0.4)) rotateX(180deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+		100% { transform: translateY(10vh) rotate(var(--spin)) rotateX(720deg); }
+	}
+	.s-continents .cont-rain { z-index: 3; }
+	.slide.is-on .cont-rain { animation: none; }
+	/* Six dials, one per continent. */
+	.cont-rings { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; width: min(46rem, 94vw); }
+	.cring { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; text-align: center; }
+	.cr-dial { position: relative; width: clamp(4.2rem, 9vw, 5.6rem); aspect-ratio: 1; }
+	.cr-dial svg { width: 100%; height: 100%; rotate: -90deg; overflow: visible; }
+	.cr-track { fill: rgb(255 255 255 / 0.06); stroke: rgb(255 255 255 / 0.18); stroke-width: 6; }
+	.cr-fill { fill: none; stroke: #c6f29f; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 6px rgb(198 242 159 / 0.8)); }
+	.locked .cr-track { stroke-dasharray: 4 5; }
+	.cr-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(1.5rem, 3.4vw, 2.1rem); }
+	.cr-name { font-weight: 700; font-size: 0.9rem; line-height: 1.15; }
+	.cr-stat { font-size: 0.72rem; color: rgb(255 255 255 / 0.75); font-variant-numeric: tabular-nums; }
+	.cr-stat b { color: #c6f29f; }
+	.locked { color: rgb(255 255 255 / 0.5); }
+	.slide.is-on .cring { animation: cr-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) both; }
+	.slide.is-on .cring.locked { animation: cr-in 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) both, nope-shake 0.45s ease-in-out calc(var(--d) + 0.7s); }
+	@keyframes cr-in { from { opacity: 0; transform: translateY(1.5rem) scale(0.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+	.slide.is-on .lit .cr-fill { animation: cr-fill 1.2s cubic-bezier(0.3, 0.8, 0.3, 1) calc(var(--d) + 0.3s) forwards; }
+	@keyframes cr-fill { to { stroke-dashoffset: calc(100 - var(--p)); } }
+	.slide.is-on .lit .cr-dial { animation: cr-light 0.5s ease-out calc(var(--d) + 0.35s) both, cr-beat 1.8s ease-in-out calc(var(--d) + 1.6s) infinite; border-radius: 50%; }
+	@keyframes cr-light { from { box-shadow: 0 0 0 0 rgb(198 242 159 / 0.9); } to { box-shadow: 0 0 0 18px rgb(198 242 159 / 0); } }
+	@keyframes cr-beat { 50% { transform: scale(1.06); } }
+	.slide.is-on .lit .cr-icon { animation: icon-hop 0.6s cubic-bezier(0.2, 2, 0.4, 1) calc(var(--d) + 0.4s) both; }
+	.s-continents .huge.cont-count { font-size: clamp(4rem, 12vw, 7.5rem); line-height: 1; }
+	@media (max-height: 760px) {
+		.s-continents .huge.cont-count { font-size: clamp(3.5rem, 10vw, 5.5rem); }
+		.cont-rings { margin-top: 1.2rem; }
+		.cr-dial { width: clamp(3.4rem, 7vw, 4.4rem); }
+		.cr-icon { font-size: 1.4rem; }
+	}
+	/* Phones: three dials to a row. */
+	@media (max-width: 640px) {
+		.cont-rings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.6rem; margin-top: 1.4rem; width: min(24rem, 94vw); }
+		.cr-dial { width: 4.2rem; }
+	}
 	.s-land { --a1: #ffcf5a; --a2: #ff7b47; --a3: #fff0a8; }
 	.s-photos { --a1: #ff6fb5; --a2: #ffb36b; --a3: #b98bff; }
 	.s-furthest { --a1: #8f7bff; --a2: #4fd1ff; --a3: #ff8fd8; }
@@ -1847,6 +1987,9 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		.orbit-fill { width: var(--to); }
 		.compass .c-rays line { stroke-dashoffset: 0; }
 		.aurora, .flash, .shine { display: none; }
+		.print-rain, .pap-flashes, .cannons, .cont-rain { display: none; }
+		.lit .cr-fill { stroke-dashoffset: calc(100 - var(--p)); }
+		.film, .viewfinder { opacity: 1; }
 		.camera { opacity: 1; }
 		.land-map, .land-flag { opacity: 1; }
 		.lm-land { fill: rgb(255 210 122 / 0.42); }
