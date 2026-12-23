@@ -123,17 +123,22 @@ const HELLO: [string, string][] = [
 	['Scots', 'Awrite'], ['Scottish Gaelic', 'Halò'], ['Serbian', 'Здраво'], ['Slovak', 'Dobrý deň'], ['Slovene', 'Živjo'],
 	['Spanish', '¡Hola!'], ['Swedish', 'Hej'], ['Turkish', 'Merhaba'], ['Welsh', 'Shwmae'],
 ];
+// Flags are kept as flag-icons codes ('fr', 'gb-wls'): shown as emoji, or as the self-hosted SVGs in
+// /theme/img/flags/ where the device can't draw flag emoji (Windows shows letters; some miss Wales).
 // A flag for each language, from a place I heard it (Catalan in Andorra, Latin in Vatican City...).
 const ENG = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}';
 const SCT = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}';
 const WLS = '\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}';
+const SUBDIVISION_EMOJI: Record<string, string> = { 'gb-eng': ENG, 'gb-sct': SCT, 'gb-wls': WLS };
+const emojiOf = (code: string) =>
+	SUBDIVISION_EMOJI[code] ?? (code.length === 2 ? String.fromCodePoint(...[...code.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65)) : '');
 const LANGUAGE_FLAG: Record<string, string> = {
-	Arabic: '🇵🇸', Basque: '🇪🇸', Bosnian: '🇧🇦', Bulgarian: '🇧🇬', Catalan: '🇦🇩', Croatian: '🇭🇷', Czech: '🇨🇿',
-	Danish: '🇩🇰', Dutch: '🇳🇱', English: ENG, Estonian: '🇪🇪', Finnish: '🇫🇮', French: '🇫🇷', Galician: '🇪🇸',
-	German: '🇩🇪', Greek: '🇬🇷', Hebrew: '🇮🇱', Hungarian: '🇭🇺', Icelandic: '🇮🇸', Irish: '🇮🇪', Italian: '🇮🇹',
-	Latin: '🇻🇦', Latvian: '🇱🇻', Lithuanian: '🇱🇹', Maltese: '🇲🇹', Norwegian: '🇳🇴', Polish: '🇵🇱', Portuguese: '🇵🇹',
-	Romanian: '🇷🇴', Romansh: '🇨🇭', Scots: SCT, 'Scottish Gaelic': SCT, Serbian: '🇷🇸', Slovak: '🇸🇰', Slovene: '🇸🇮',
-	Spanish: '🇪🇸', Swedish: '🇸🇪', Turkish: '🇹🇷', Welsh: WLS,
+	Arabic: 'ps', Basque: 'es', Bosnian: 'ba', Bulgarian: 'bg', Catalan: 'ad', Croatian: 'hr', Czech: 'cz',
+	Danish: 'dk', Dutch: 'nl', English: 'gb-eng', Estonian: 'ee', Finnish: 'fi', French: 'fr', Galician: 'es',
+	German: 'de', Greek: 'gr', Hebrew: 'il', Hungarian: 'hu', Icelandic: 'is', Irish: 'ie', Italian: 'it',
+	Latin: 'va', Latvian: 'lv', Lithuanian: 'lt', Maltese: 'mt', Norwegian: 'no', Polish: 'pl', Portuguese: 'pt',
+	Romanian: 'ro', Romansh: 'ch', Scots: 'gb-sct', 'Scottish Gaelic': 'gb-sct', Serbian: 'rs', Slovak: 'sk', Slovene: 'si',
+	Spanish: 'es', Swedish: 'se', Turkish: 'tr', Welsh: 'gb-wls',
 };
 const languageText = trips.map((t) => factOf(t, /^Languages?$/)).join(' | ');
 const heard = HELLO.filter(([name]) => new RegExp(`\\b${name}\\b`).test(languageText));
@@ -173,19 +178,17 @@ const visitedCountries = new Map<string, string>();
 for (const t of trips) { const c = PLACES[slugOf(t)]?.country; if (c && !visitedCountries.has(c)) visitedCountries.set(c, placeName(t)); }
 // Countries slide: up to 12 of the places, spread through the list, orbit the big number with their flags.
 const SLUG_FLAG: Record<string, string> = {
-	england: ENG, scotland: SCT, wales: WLS, johannesburg: 'ZA', israel: 'IL', palestine: 'PS', andorra: 'AD', austria: 'AT',
-	belgium: 'BE', 'bosnia-herzegovina': 'BA', bulgaria: 'BG', croatia: 'HR', cyprus: 'CY', 'czech-republic': 'CZ', denmark: 'DK',
-	estonia: 'EE', finland: 'FI', france: 'FR', germany: 'DE', 'great-britain': 'GB', greece: 'GR', hungary: 'HU', iceland: 'IS',
-	ireland: 'IE', italy: 'IT', latvia: 'LV', liechtenstein: 'LI', lithuania: 'LT', malta: 'MT', netherlands: 'NL', norway: 'NO',
-	poland: 'PL', portugal: 'PT', romania: 'RO', serbia: 'RS', slovakia: 'SK', slovenia: 'SI', spain: 'ES', sweden: 'SE',
-	switzerland: 'CH', turkey: 'TR', 'vatican-city': 'VA', canada: 'CA', 'united-states': 'US',
+	england: 'gb-eng', scotland: 'gb-sct', wales: 'gb-wls', johannesburg: 'za', israel: 'il', palestine: 'ps', andorra: 'ad', austria: 'at',
+	belgium: 'be', 'bosnia-herzegovina': 'ba', bulgaria: 'bg', croatia: 'hr', cyprus: 'cy', 'czech-republic': 'cz', denmark: 'dk',
+	estonia: 'ee', finland: 'fi', france: 'fr', germany: 'de', 'great-britain': 'gb', greece: 'gr', hungary: 'hu', iceland: 'is',
+	ireland: 'ie', italy: 'it', latvia: 'lv', liechtenstein: 'li', lithuania: 'lt', malta: 'mt', netherlands: 'nl', norway: 'no',
+	poland: 'pl', portugal: 'pt', romania: 'ro', serbia: 'rs', slovakia: 'sk', slovenia: 'si', spain: 'es', sweden: 'se',
+	switzerland: 'ch', turkey: 'tr', 'vatican-city': 'va', canada: 'ca', 'united-states': 'us',
 };
-// Two-letter codes become flag emoji (regional indicator letters); England, Scotland and Wales are already emoji.
-const flagOf = (slug: string) => {
-	const f = SLUG_FLAG[slug];
-	if (!f || f.length !== 2) return f ?? '';
-	return String.fromCodePoint(...[...f].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
-};
+const flagOf = (slug: string) => SLUG_FLAG[slug] ?? '';
+// Slide 7: the flags for home and the furthest place (its slug is the last part of its page URL).
+const homeFlag = 'gb-wls';
+const furthestFlag = flagOf((stats.records.furthest.href.split('/').pop() ?? '').replace(/\.html$/, ''));
 const orbitSeen = new Set<string>();
 const orbitAll = trips.flatMap((t) => {
 	const c = PLACES[slugOf(t)]?.country;
@@ -325,7 +328,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			<span class="wave" aria-hidden="true">👋</span>
 		</div>
 		<h2 class="a big-title font-brand" style="--d: 0.55s">Hi, I'm Joel</h2>
-		<p class="a lead" style="--d: 0.8s">I'm from {stats.home}, in Wales. <span class="wales-flag" role="img" aria-label="Welsh flag">{WLS}</span></p>
+		<p class="a lead" style="--d: 0.8s">I'm from {stats.home}, in Wales. <span class="wales-flag" role="img" aria-label="Welsh flag" data-flag="gb-wls">{WLS}</span></p>
 		<div class="love-travel font-brand" data-love>
 			<span class="sr-only">I like to travel</span>
 			<svg class="love-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -465,7 +468,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		<p class="a huge font-brand countries-huge" style="--d: 1.5s">
 			<span class="orbit" aria-hidden="true">
 				<span class="orbit-spin">
-					{orbitNames.map((p, k) => <span class="orbit-name" style={`--a: ${((k * 360) / orbitNames.length).toFixed(1)}deg`}><span class="orbit-flag">{p.flag}</span>{p.name}</span>)}
+					{orbitNames.map((p, k) => <span class="orbit-name" style={`--a: ${((k * 360) / orbitNames.length).toFixed(1)}deg`}><span class="orbit-flag" data-flag={p.flag}>{emojiOf(p.flag)}</span>{p.name}</span>)}
 				</span>
 			</span>
 			<span class="shock" aria-hidden="true"><i /><i /><i /></span>
@@ -603,10 +606,10 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 			<circle class="end-ring far" cx="290" cy="100" r="5" data-sfx="arrive" />
 			<path class="route-glow" d="M30 100 Q160 -55 290 100" pathLength="1" />
 			<path class="jet" data-sfx="jet" d="M-9 0 9 0M3-1 0-8h-3l2 7M3 1 0 8h-3l2-7M-9 0l-3-4h-2l1.5 4-1.5 4h2z" />
-			<text x="30" y="120" text-anchor="middle">{stats.home}</text>
-			<text x="290" y="120" text-anchor="middle">{stats.records.furthest.name}</text>
+			<text class="place-tag" x="18" y="120" text-anchor="start"><tspan data-flag={homeFlag}>{emojiOf(homeFlag)} </tspan>{stats.home}</text>
+			<text class="place-tag far" x="302" y="120" text-anchor="end"><tspan data-flag={furthestFlag}>{emojiOf(furthestFlag)} </tspan>{stats.records.furthest.name}</text>
 		</svg>
-		<p class="a lead" style="--d: 0.9s">All the way from {stats.home} to {stats.records.furthest.name}.<span class="sr-only"> That's {aroundWorld}% of the way around the world.</span></p>
+		<p class="a lead furthest-lead" style="--d: 0.9s">All the way from <span class="place-hl" style="--hd: 1.3s"><span class="hl-flag" data-flag={homeFlag}>{emojiOf(homeFlag)}</span> {stats.home}</span> to <span class="place-hl far" style="--hd: 2.7s"><span class="hl-flag" data-flag={furthestFlag}>{emojiOf(furthestFlag)}</span> {stats.records.furthest.name}</span>.<span class="sr-only"> That's {aroundWorld}% of the way around the world.</span></p>
 		<div class="a orbit" style="--d: 1.2s" aria-hidden="true">
 			<span class="orbit-fill" style={`--to: ${aroundWorld}%`} data-sfx="sweep"><b>✈</b></span>
 			<span class="orbit-label">{aroundWorld}% of the way around the world</span>
@@ -638,7 +641,7 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 		<div class="bubbles" aria-hidden="true">
 			{bubbles.map((b, k) => (
 				<span class="bubble" style={`left: ${b.x.toFixed(1)}%; top: ${b.y.toFixed(1)}%; --h: ${b.hue}; --d: ${(0.45 + k * 0.075).toFixed(2)}s`} data-sfx="hello" data-n={k}>
-					{LANGUAGE_FLAG[b.lang] && <span class="bubble-flag">{LANGUAGE_FLAG[b.lang]}</span>}
+					{LANGUAGE_FLAG[b.lang] && <span class="bubble-flag" data-flag={LANGUAGE_FLAG[b.lang]}>{emojiOf(LANGUAGE_FLAG[b.lang])}</span>}
 					<b>{b.hi}</b><small>{b.lang}</small>
 				</span>
 			))}
@@ -815,7 +818,46 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	<div class="tap-zone tz-next" aria-hidden="true"><span>›</span></div>
 </div>
 
+<script>
+	// Flag emoji only draw as flags on some systems (not on Windows, and Wales is missing on some phones).
+	// Draw a UK and a Welsh flag on a canvas: if either comes out without colour, swap every
+	// [data-flag] for its SVG. Add ?flags=img to the URL to see the images anywhere.
+	function emojiFlagWorks(text: string): boolean {
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = 40;
+		const ctx = canvas.getContext('2d', { willReadFrequently: true });
+		if (!ctx) return true;
+		ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+		ctx.textBaseline = 'top';
+		ctx.fillText(text, 0, 0);
+		const px = ctx.getImageData(0, 0, 40, 40).data;
+		for (let i = 0; i < px.length; i += 4) {
+			if (px[i + 3] > 100 && Math.max(px[i], px[i + 1], px[i + 2]) - Math.min(px[i], px[i + 1], px[i + 2]) > 60) return true;
+		}
+		return false;
+	}
+	const forced = new URLSearchParams(location.search).get('flags') === 'img';
+	if (forced || !emojiFlagWorks('\u{1F1EC}\u{1F1E7}') || !emojiFlagWorks('\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}')) {
+		document.documentElement.classList.add('flag-images');
+		for (const el of document.querySelectorAll<HTMLElement | SVGElement>('[data-flag]')) {
+			const code = el.dataset.flag;
+			if (!code) continue;
+			if (el instanceof SVGElement) { el.textContent = ''; continue; } // SVG labels: the sentence below has the flags
+			const img = document.createElement('img');
+			img.src = `/theme/img/flags/${code}.svg`;
+			img.alt = '';
+			img.className = 'flag-img';
+			img.decoding = 'async';
+			el.replaceChildren(img);
+		}
+	}
+</script>
+
 <style>
+	/* Flag images, put in by the script above (so not scoped). */
+	:global(.flag-img) { display: inline-block; flex: none; height: 0.8em; width: 1.0667em; max-width: none; object-fit: cover; vertical-align: -0.02em; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12); }
+	.bubble-flag :global(.flag-img) { height: 66%; width: 66%; border-radius: 9999px; }
+	.wales-flag :global(.flag-img) { height: 0.75em; width: 1em; }
 	.story-gate { background: radial-gradient(ellipse at 50% 40%, rgb(16 38 64 / 0.8), rgb(4 10 20 / 0.96)); }
 	.story-gate[hidden] { display: none; }
 	.gate-photo { width: 7rem; height: 7rem; border-radius: 9999px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 0 0 8px rgb(255 255 255 / 0.12), 0 10px 40px rgb(0 0 0 / 0.4); animation: gate-in 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
@@ -1246,6 +1288,19 @@ const REACTIONS = ['👍', '❤️', '😍', '🌍', '✈️', '😮', '🎉', '
 	.slide.is-on .flight-scene .jet { animation: fly 2s ease-in-out 0.6s forwards; }
 	@keyframes fly { 0% { opacity: 1; offset-distance: 0%; } 92% { opacity: 1; } 100% { opacity: 0; offset-distance: 100%; } }
 	.flight-scene text { fill: rgb(255 255 255 / 0.85); font-size: 11px; font-weight: 600; }
+	.flight-scene .place-tag { fill: #ffd27a; font-size: 12px; font-weight: 700; }
+	.flight-scene .place-tag.far { fill: #c6f29f; }
+	/* Slide 7: the two place names swept with a highlighter, each with its flag; the far one as the jet lands. */
+	.furthest-lead { line-height: 1.9; }
+	.place-hl { padding: 0.1em 0.45em; border-radius: 0.45em; font-weight: 700; white-space: nowrap; color: #fff; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+		background: linear-gradient(100deg, rgb(255 190 80 / 0.95), rgb(255 120 160 / 0.95)) no-repeat left / 0% 100%; }
+	.place-hl.far { background-image: linear-gradient(100deg, rgb(130 230 160 / 0.95), rgb(90 190 255 / 0.95)); }
+	.slide.is-on .place-hl { animation: hl-sweep 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) var(--hd) forwards; }
+	@keyframes hl-sweep { to { background-size: 100% 100%; text-shadow: 0 1px 2px rgb(0 0 0 / 0.25); } }
+	.hl-flag { display: inline-block; }
+	.slide.is-on .hl-flag { animation: hl-flag-pop 0.6s cubic-bezier(0.3, 1.8, 0.5, 1) var(--hd) both; }
+	@keyframes hl-flag-pop { from { transform: scale(0.2) rotate(-25deg); } to { transform: scale(1) rotate(0); } }
+	@media (prefers-reduced-motion: reduce) { .place-hl { background-size: 100% 100%; } }
 	/* Compass: the four furthest places in each direction around a turning rose. */
 	.compass { position: relative; margin-top: 1rem; width: min(22rem, 86vw); aspect-ratio: 1; }
 	.rose { position: absolute; inset: 22%; }
